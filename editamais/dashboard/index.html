@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edita+ ao vivo</title>
+<meta name="description" content="Painel ao vivo da sala de edição da EditaMais.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23D4FF3A'/%3E%3Ctext x='50' y='69' text-anchor='middle' font-family='Arial' font-weight='700' font-size='58' fill='%230B0B0C'%3Ee+%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de edição ao vivo, confiante e rápida, como a marca edita+
+   IDEA: a mesa de edição — cada editor é uma timeline com playhead andando
+   PICTURE: três timelines com faixas de vídeo, legenda e áudio e playhead verde
+   COLOUR and TYPE: preto #0B0B0C, superfícies #141416, verde-limão #D4FF3A; Space Grotesk + Inter
+   LAYOUT: filtro e números no topo, três editores lado a lado, depois gráfico, placar e atividade */
+:root{color-scheme:dark;--bg:#0B0B0C;--s1:#111113;--s2:#141416;--ln:#222226;--ln2:#2A2A2F;--ink:#F4F4F5;--mute:#B4B4BB;--dim:#8A8A93;--lime:#D4FF3A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--lime)}
+h1,h2,.num,.logo{font-family:'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px);max-width:1320px;margin:0 auto}
+header{border-bottom:1px solid #1F1F23}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-block:16px}
+.logo{font-weight:700;font-size:28px;line-height:1;color:var(--ink);text-decoration:none}.logo b{color:var(--lime)}
+.live{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid var(--ln2);border-radius:999px;font-size:14px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--lime);animation:pulse 1.4s infinite}.dot.off{background:#55555E;animation:none}
+@keyframes pulse{50%{opacity:.3}}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--ln2);border-radius:999px;padding:3px}
+button,input,select{font:600 15px Inter,sans-serif;color:var(--ink)}
+button{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--ln2);background:transparent;cursor:pointer}
+.seg button{border:0}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+button.on{background:var(--lime);color:#0B0B0C;border-color:var(--lime)}
+input,select{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--ln2);background:var(--s2);font-size:16px;color-scheme:dark}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;margin-top:24px}
+h1{margin:0;font-size:clamp(28px,4.2vw,46px);line-height:1.05;text-wrap:balance;max-width:780px}
+.clock{font-size:15px;color:var(--dim)}.clock .num{font-size:22px;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:22px}
+.kpi{background:var(--s2);border:1px solid var(--ln);border-radius:18px;padding:18px 20px}
+.kpi span{font-size:14px;color:var(--dim)}.kpi .num{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi small{font-size:13px;color:var(--mute)}
+.bump{animation:bump .6s}@keyframes bump{30%{color:var(--lime)}}
+.eds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.ed{background:var(--s2);border:1px solid var(--ln);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;transition:border-color .4s}
+.ed.done{border-color:var(--lime)}
+.eh{display:flex;align-items:center;gap:12px}
+.av{width:46px;height:46px;flex:none;border-radius:12px;display:grid;place-items:center;font:700 17px 'Space Grotesk',sans-serif;background:#1F1F23;color:var(--lime);border:1px solid var(--ln2)}
+.eh div{flex:1}.eh strong{display:block;font-size:17px}.eh em{font-style:normal;font-size:13px;color:var(--dim)}
+.st{font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:#1C1C20;color:var(--lime);white-space:nowrap}
+.st.idle{color:var(--dim)}
+.job{font-size:15px;color:var(--mute);min-height:24px}.job b{color:var(--ink);font-weight:600}
+.tl{position:relative;height:118px;background:var(--s1);border:1px solid var(--ln);border-radius:12px;overflow:hidden;padding:22px 10px 8px}
+.ruler{position:absolute;inset:0 0 auto;height:16px;border-bottom:1px solid var(--ln);background:repeating-linear-gradient(90deg,var(--ln2) 0 1px,transparent 1px 10%)}
+.trk{height:24px;margin-bottom:5px;display:flex;gap:2px}
+.trk i{display:block;height:100%;border-radius:4px;opacity:.25;transition:opacity .3s}
+.trk.v i{background:#4A4A55}.trk.s i{background:var(--lime);height:60%;margin-top:5px}.trk.a i{background:#3E4A2A}
+.trk i.lit{opacity:1}.trk.s i.lit{opacity:.85}
+.ph{position:absolute;top:0;bottom:0;width:2px;background:var(--lime);box-shadow:0 0 12px var(--lime);left:10px}
+.ph::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top:8px solid var(--lime)}
+.stages{display:flex;gap:4px}
+.stages span{flex:1;height:6px;border-radius:3px;background:#24242A}
+.stages span.ok{background:var(--lime)}.stages span.cur{background:linear-gradient(90deg,var(--lime) var(--p,0%),#24242A var(--p,0%))}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--dim);flex-wrap:wrap}
+.meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.ef{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--ln);padding-top:12px}
+.ef div{font-size:12px;color:var(--dim)}.ef .num{display:block;font-size:22px;color:var(--ink);font-weight:700}
+.ed.sum .tl,.ed.sum .stages,.ed.sum .meta{display:none}
+.share{height:10px;border-radius:5px;background:#1F1F23;overflow:hidden;display:none}.share i{display:block;height:100%;background:var(--lime)}
+.ed.sum .share{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--s2);border:1px solid var(--ln);border-radius:20px;padding:20px}
+h2{margin:0 0 4px;font-size:22px}.panel p{margin:0 0 14px;font-size:14px;color:var(--dim)}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.feed{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
+.feed li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;font-size:14px;padding:8px 0;border-bottom:1px solid #1C1C20}
+.feed time{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}.feed b{color:var(--lime);font-weight:600}
+.feed .empty{display:block;color:var(--dim)}
+.rank{display:flex;flex-direction:column;gap:12px;margin:6px 0 22px}
+.rk{display:grid;grid-template-columns:80px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14px}
+.bar{height:10px;border-radius:5px;background:#1F1F23;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);border-radius:5px}
+.rk .num{text-align:right;font-weight:700}
+.note{font-size:13px;color:var(--dim)}
+@media(max-width:600px){.filters{width:100%}.filters>*{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="band top">
+  <a class="logo" href="/editamais/">edita<b>+</b></a>
+  <span class="live"><span class="dot" id="dot"></span><span id="liveTxt">Sala de edição ao vivo</span></span>
+</div></header>
+
+<main>
+<section class="band">
+  <div class="filters" role="group" aria-label="Filtro de período">
+    <div class="seg"><button data-v="day" class="on">Dia</button><button data-v="month">Mês</button><button data-v="year">Ano</button></div>
+    <input type="date" id="fDay" aria-label="Escolher dia">
+    <input type="month" id="fMonth" aria-label="Escolher mês" hidden>
+    <select id="fYear" aria-label="Escolher ano" hidden></select>
+    <button id="today">Hoje</button>
+    <button id="replay" aria-pressed="false" title="Repassa o dia de hoje em velocidade acelerada">Replay acelerado</button>
+  </div>
+  <div class="hero">
+    <h1 id="title">Carregando…</h1>
+    <div class="clock" id="clockBox">Agora <span class="num" id="clk">--:--</span></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span>Reels entregues</span><b class="num" id="kDone">0</b><small id="kDoneS">no período</small></div>
+    <div class="kpi"><span id="kNowL">Em edição agora</span><b class="num" id="kNow">0</b><small id="kNowS">editores trabalhando</small></div>
+    <div class="kpi"><span>Tempo médio por reel</span><b class="num" id="kAvg">—</b><small>do bruto à entrega</small></div>
+    <div class="kpi"><span>Ajustes pedidos</span><b class="num" id="kAdj">0</b><small id="kAdjS">pelos clientes</small></div>
+    <div class="kpi"><span>Acumulado</span><b class="num" id="kCum">0</b><small id="kCumS">reels desde o início</small></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="eds" id="eds"></div>
+  <p class="note" style="margin-top:12px">Dados fictícios de demonstração. Editores, clientes e entregas são simulados e somam sozinhos a cada dia.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="grid2">
+    <div class="panel">
+      <h2 id="cTitle">Entregas por hora</h2>
+      <p id="cSub">Reels finalizados em cada hora, somando os três editores.</p>
+      <div class="fig"><svg id="chart" role="img" aria-label="Gráfico de barras de entregas"></svg></div>
+    </div>
+    <div class="panel">
+      <h2>Placar</h2>
+      <p>Reels entregues por editor no período.</p>
+      <div class="rank" id="rank"></div>
+      <h2 id="fTitle">Atividade</h2>
+      <ul class="feed" id="feed" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+/* ===== Configuração — troque aqui quando tiver dados reais ===== */
+const START='2026-11-01';            // dia em que o painel começa a acumular
+const EDS=[
+  {n:'Editor 1',r:'Reels e cortes dinâmicos',ini:'1',speed:1.15},
+  {n:'Editor 2',r:'Legendas e motion',ini:'2',speed:1},
+  {n:'Editor 3',r:'Cortes rápidos e áudio',ini:'3',speed:.9}
+];
+const CLIENTS=['Pizzaria Forno Velho','Clínica Sorriso Leve','Barbearia Navalha','Studio Pilates Ritmo','Café Grão Fino','Loja Bella Moda','Auto Center Pista','Imobiliária Lar Novo','Academia Força Total','Doceria Mel & Cia'];
+const STAGES=['Decupagem','Cortes','Legendas','Trilha e áudio','Cor','Render','Revisão'];
+const W8=[4,7,5.5,4,3,2.5,3];        // peso de cada etapa no tempo do reel
+const HOURS={1:[540,1080],2:[540,1080],3:[540,1080],4:[540,1080],5:[540,1080],6:[540,780]}; // seg–sex 9h–18h, sáb 9h–13h, dom folga
+const LUNCH=[720,780];
+/* =============================================================== */
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d||1)};
+const hhmm=m=>pad(Math.floor(m/60))+':'+pad(Math.floor(m%60));
+const fmt=n=>n.toLocaleString('pt-BR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function seed(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+
+/* Cada dia é gerado sempre igual a partir da data: todo visitante vê os mesmos números,
+   e um dia novo entra no acumulado sozinho, sem servidor nem banco de dados. */
+const cache={};
+function genDay(ds){
+  if(cache[ds])return cache[ds];
+  const d=parse(ds),win=HOURS[d.getDay()],out={ds,open:win?win[0]:null,close:win?win[1]:null,eds:[]};
+  EDS.forEach((e,i)=>{
+    const r=seed(ds+'|'+i),jobs=[];
+    if(win){
+      let t=win[0]+r()*8;
+      while(true){
+        const dur=(18+r()*20)/e.speed;
+        if(t<LUNCH[0]&&t+dur>LUNCH[0]+10&&win[1]>LUNCH[1])t=LUNCH[1]+r()*5;
+        if(t>=LUNCH[0]&&t<LUNCH[1])t=LUNCH[1]+r()*5;
+        if(t+dur>win[1])break;
+        const tot=W8.reduce((a,b)=>a+b,0);let acc=t;const ends=W8.map(w=>acc+=w/tot*dur);
+        jobs.push({s:t,e:t+dur,ends,client:CLIENTS[Math.floor(r()*CLIENTS.length)],len:15+Math.floor(r()*16),adj:r()<.16,ed:i,
+          clips:Array.from({length:6+Math.floor(r()*5)},()=>.6+r()),subs:Array.from({length:7+Math.floor(r()*6)},()=>.5+r()*.8)});
+        t+=dur+1+r()*3;
+      }
+    }
+    out.eds.push(jobs);
+  });
+  out.all=out.eds.flat().sort((a,b)=>a.e-b.e);
+  return cache[ds]=out;
+}
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+function daysBetween(a,b){const r=[];for(let d=parse(a);ymd(d)<=b;d=addDays(d,1))r.push(ymd(d));return r}
+
+// números de reel contínuos desde o início
+const base={};
+function reelBase(ds){
+  if(base[ds]!=null)return base[ds];
+  let n=1000;for(const x of daysBetween(START,ymd(addDays(parse(ds),-1)))){base[x]=n;n+=genDay(x).all.length}
+  return base[ds]=n;
+}
+
+/* ===== Estado ===== */
+let view='day',sel=ymd(new Date()),replay=false,rMin=0,lastKey='';
+const todayStr=()=>ymd(new Date());
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
+const curMin=()=>replay?rMin:nowMin();
+
+// filtros
+const fDay=$('fDay'),fMonth=$('fMonth'),fYear=$('fYear');
+function setLimits(){
+  const t=todayStr();fDay.min=START;fDay.max=t;fMonth.min=START.slice(0,7);fMonth.max=t.slice(0,7);
+  const y0=+START.slice(0,4),y1=+t.slice(0,4);
+  if(fYear.options.length!==y1-y0+1)fYear.innerHTML=Array.from({length:y1-y0+1},(_,k)=>`<option>${y1-k}</option>`).join('');
+}
+setLimits();fDay.value=sel;fMonth.value=sel.slice(0,7);fYear.value=sel.slice(0,4);
+try{const s=JSON.parse(localStorage.getItem('editamais-dash')||'null');if(s&&s.view)view=s.view}catch(e){}
+function save(){try{localStorage.setItem('editamais-dash',JSON.stringify({view}))}catch(e){}}
+
+function periodDays(){
+  const t=todayStr();let a,b;
+  if(view==='day'){a=b=fDay.value||t}
+  else if(view==='month'){const [y,m]=(fMonth.value||t.slice(0,7)).split('-').map(Number);a=`${y}-${pad(m)}-01`;b=ymd(new Date(y,m,0))}
+  else{const y=fYear.value||t.slice(0,4);a=y+'-01-01';b=y+'-12-31'}
+  return{a,b,days:daysBetween(a<START?START:a,b>t?t:b)};
+}
+// entregas de um dia até agora
+function delivered(ds){const g=genDay(ds),t=todayStr();if(ds>t)return[];if(ds<t)return g.all;const m=curMin();return g.all.filter(j=>j.e<=m)}
+
+/* ===== Cartões dos editores ===== */
+$('eds').innerHTML=EDS.map((e,i)=>`<article class="ed" id="ed${i}">
+  <div class="eh"><span class="av">${esc(e.ini)}</span><div><strong>${esc(e.n)}</strong><em>${esc(e.r)}</em></div><span class="st">—</span></div>
+  <div class="job"></div><div class="tl"></div>
+  <div class="stages">${STAGES.map(()=>'<span></span>').join('')}</div>
+  <div class="meta"><span>Etapa <b class="sg">—</b></span><span>Progresso <b class="pc">0%</b></span><span>Duração <b class="ln">—</b></span></div>
+  <div class="share"><i></i></div>
+  <div class="ef"><div>Entregues<b class="num d">0</b></div><div>Tempo médio<b class="num t">—</b></div><div>Ajustes<b class="num a">0</b></div></div>
+</article>`).join('');
+const cardJob=[];
+function drawTracks(i,j){
+  const row=(c,a)=>`<div class="trk ${c}">${a.map(w=>`<i style="flex:${w.toFixed(2)}"></i>`).join('')}</div>`;
+  $('ed'+i).querySelector('.tl').innerHTML=`<div class="ruler"></div>${j?row('v',j.clips)+row('s',j.subs)+row('a',[1]):''}<div class="ph"></div>`;
+}
+function liveCard(i,g,m){
+  const el=$('ed'+i),jobs=g.eds[i],q=s=>el.querySelector(s);
+  el.classList.remove('sum');
+  const cur=jobs.find(j=>j.s<=m&&m<j.e),prev=[...jobs].reverse().find(j=>j.e<=m);
+  let st,idle=false,job='';
+  if(!g.open){st='Folga';idle=true;job='Domingo sem expediente.'}
+  else if(cur){st=STAGES[cur.ends.findIndex(x=>m<x)];job=`Reel <b>#${reelBase(g.ds)+g.all.indexOf(cur)+1}</b> · ${esc(cur.client)}`}
+  else if(m<g.open){st='Começa às '+hhmm(g.open);idle=true;job='Aguardando o expediente.'}
+  else if(prev&&m-prev.e<4&&jobs.indexOf(prev)<jobs.length-1){st='Entregue ✓';job=`Reel <b>#${reelBase(g.ds)+g.all.indexOf(prev)+1}</b> · ${esc(prev.client)}`}
+  else if(m>=LUNCH[0]&&m<LUNCH[1]&&jobs.some(j=>j.s>=LUNCH[1])){st='Almoço';idle=true;job='Volta às 13:00.'}
+  else if(prev&&jobs.indexOf(prev)===jobs.length-1){st='Expediente encerrado';idle=true;job='Todos os reels do dia entregues.'}
+  else{st='Abrindo projeto';idle=true;job='Preparando o próximo reel.'}
+  const show=cur||(st==='Entregue ✓'?prev:null);
+  if(cardJob[i]!==show){cardJob[i]=show;drawTracks(i,show)}
+  el.classList.toggle('done',st==='Entregue ✓');
+  q('.st').textContent=st;q('.st').classList.toggle('idle',idle);q('.job').innerHTML=job;
+  let stage=-1,p=0,prog=0;
+  if(show){stage=show.ends.findIndex(x=>m<x);if(stage<0){stage=STAGES.length;prog=1}else{const s0=stage?show.ends[stage-1]:show.s;p=(m-s0)/(show.ends[stage]-s0);prog=(m-show.s)/(show.e-show.s)}}
+  q('.sg').textContent=!show?'—':stage>=STAGES.length?'Concluído':`${stage+1} de ${STAGES.length}`;
+  q('.pc').textContent=Math.round(prog*100)+'%';q('.ln').textContent=show?show.len+' s':'—';
+  el.querySelectorAll('.stages span').forEach((s,k)=>{s.className=k<stage?'ok':k===stage?'cur':'';if(k===stage)s.style.setProperty('--p',Math.round(p*100)+'%')});
+  const tl=q('.tl'),x=!show?0:stage>=STAGES.length?1:stage<=3?p:prog;
+  q('.ph').style.left=`calc(10px + (100% - 22px) * ${x.toFixed(3)})`;
+  const lit=(c,full,f)=>{const it=tl.querySelectorAll(c+' i');it.forEach((n,k)=>n.classList.toggle('lit',full||(f!=null&&k<f*it.length)))};
+  lit('.v',stage>1,stage===1?p:null);lit('.s',stage>2,stage===2?p:null);lit('.a',stage>3,stage===3?p:null);
+  return !!cur;
+}
+
+/* ===== Gráfico ===== */
+const svg=$('chart');let chartData={labels:[],vals:[],hi:-1};
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const {labels,vals,hi}=chartData,n=Math.max(1,vals.length),mx=Math.max(4,...vals),L=30,B=26,T=16,cw=(W-L)/n,small=W<520||n>16;
+  const step=Math.ceil(mx/4);let g='';
+  for(let k=0;k<=mx;k+=step){const y=H-B-(H-B-T)*k/mx;g+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#222226"/><text x="${L-6}" y="${y+4}" fill="#8A8A93" font-size="12" text-anchor="end">${k}</text>`}
+  const every=n>16?(W<520?7:3):(W<520&&n>8?2:1);
+  vals.forEach((v,i)=>{const bh=(H-B-T)*v/mx,x=L+i*cw+cw*.16,w=cw*.68,y=H-B-bh;
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,bh)}" rx="${Math.min(4,w/3)}" fill="${i===hi?'#D4FF3A':'#4A4A55'}"><title>${esc(labels[i])}: ${v}</title></rect>`;
+    if(v&&!small)g+=`<text x="${x+w/2}" y="${y-5}" fill="#F4F4F5" font-size="12" text-anchor="middle">${v}</text>`;
+    if(i%every===0)g+=`<text x="${x+w/2}" y="${H-8}" fill="#8A8A93" font-size="12" text-anchor="middle">${esc(labels[i])}</text>`});
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+/* ===== Render ===== */
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const avg=a=>a.length?Math.round(a.reduce((s,j)=>s+(j.e-j.s),0)/a.length)+' min':'—';
+function setNum(id,v){const el=$(id);if(el.textContent!==String(v)){el.textContent=v;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
+function render(){
+  setLimits();
+  const t=todayStr(),P=periodDays(),isToday=view==='day'&&P.a===t,m=curMin();
+  const list=P.days.flatMap(delivered);
+  // live
+  $('replay').hidden=!isToday;
+  $('clockBox').hidden=!isToday;$('clk').textContent=hhmm(m);
+  $('dot').classList.toggle('off',!isToday);
+  $('liveTxt').textContent=isToday?(replay?'Replay acelerado de hoje':'Sala de edição ao vivo'):'Histórico';
+  let working=0;
+  if(isToday){const g=genDay(t);EDS.forEach((_,i)=>{if(liveCard(i,g,m))working++})}
+  // cartões em modo resumo
+  const per=EDS.map((_,i)=>list.filter(j=>j.ed===i)),mx=Math.max(1,...per.map(a=>a.length));
+  EDS.forEach((_,i)=>{const el=$('ed'+i),q=s=>el.querySelector(s);
+    if(!isToday){el.classList.add('sum');el.classList.remove('done');const st=q('.st');st.textContent=per[i].length?fmt(per[i].length)+' entregues':'Sem entregas';st.classList.toggle('idle',!per[i].length);
+      q('.job').textContent=view==='day'?(genDay(P.a).open?'Dia encerrado.':'Sem expediente neste dia.'):'Resumo do período.';q('.share i').style.width=per[i].length/mx*100+'%'}
+    q('.d').textContent=fmt(per[i].length);q('.t').textContent=avg(per[i]).replace(' min','′');q('.a').textContent=fmt(per[i].filter(j=>j.adj).length)});
+  // KPIs
+  const worked=P.days.filter(d=>genDay(d).open&&delivered(d).length).length;
+  setNum('kDone',fmt(list.length));
+  $('kDoneS').textContent=view==='day'?(isToday?'até agora':'no dia'):`em ${worked} ${worked===1?'dia trabalhado':'dias trabalhados'}`;
+  if(isToday){$('kNowL').textContent='Em edição agora';setNum('kNow',working);$('kNowS').textContent=working===1?'editor trabalhando':'editores trabalhando'}
+  else{$('kNowL').textContent='Média por dia';setNum('kNow',worked?fmt(Math.round(list.length/worked)):'—');$('kNowS').textContent='nos dias trabalhados'}
+  $('kAvg').textContent=avg(list);
+  setNum('kAdj',fmt(list.filter(j=>j.adj).length));
+  const last=P.b>t?t:P.b,cum=last<START?0:reelBase(last)-1000+delivered(last).length;
+  setNum('kCum',fmt(cum));$('kCumS').textContent=`reels desde ${parse(START).toLocaleDateString('pt-BR')}`;
+  // título
+  const dLabel=s=>parse(s).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+  const n=list.length,rs=n===1?'reel entregue':'reels entregues';
+  $('title').textContent=view==='day'?(isToday?`Hoje: ${fmt(n)} ${rs} até agora`:`${dLabel(P.a)}: ${fmt(n)} ${rs}`)
+    :view==='month'?`${parse(P.a).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}: ${fmt(n)} ${rs}`
+    :`${P.a.slice(0,4)}: ${fmt(n)} ${rs}`;
+  // gráfico
+  let labels=[],vals=[],hi=-1;
+  if(view==='day'){for(let h=9;h<18;h++){labels.push(h+'h');vals.push(list.filter(j=>Math.floor(j.e/60)===h).length)}if(isToday)hi=Math.floor(m/60)-9;
+    $('cTitle').textContent='Entregas por hora';$('cSub').textContent='Reels finalizados em cada hora, somando os três editores.'}
+  else if(view==='month'){const end=parse(P.b).getDate();for(let k=1;k<=end;k++){const ds=P.a.slice(0,8)+pad(k);labels.push(String(k));vals.push(ds>=START&&ds<=t?delivered(ds).length:0);if(ds===t)hi=k-1}
+    $('cTitle').textContent='Entregas por dia';$('cSub').textContent='Reels finalizados em cada dia do mês. Domingos são folga.'}
+  else{for(let k=0;k<12;k++)labels.push(MES[k]);
+    const byM=Array(12).fill(0);P.days.forEach(ds=>{byM[+ds.slice(5,7)-1]+=delivered(ds).length});vals=byM;if(P.a.slice(0,4)===t.slice(0,4))hi=+t.slice(5,7)-1;
+    $('cTitle').textContent='Entregas por mês';$('cSub').textContent='Reels finalizados em cada mês do ano.'}
+  const key=view+P.a+vals.join(',')+hi+svg.clientWidth;
+  if(key!==lastKey){lastKey=key;chartData={labels,vals,hi};draw()}
+  // placar
+  const order=EDS.map((e,i)=>({e,c:per[i].length})).sort((a,b)=>b.c-a.c);
+  $('rank').innerHTML=order.map(o=>`<div class="rk"><span>${esc(o.e.n)}</span><div class="bar"><i style="width:${o.c/mx*100}%"></i></div><b class="num">${fmt(o.c)}</b></div>`).join('');
+  // atividade
+  let feed;
+  if(view==='day'){$('fTitle').textContent='Atividade';const b=reelBase(P.a),all=genDay(P.a).all;
+    feed=list.slice().reverse().slice(0,40).map(j=>`<li><time>${hhmm(j.e)}</time><span><b>${esc(EDS[j.ed].n)}</b> entregou o reel #${b+all.indexOf(j)+1} · ${esc(j.client)}${j.adj?' (com 1 ajuste)':''}</span></li>`)}
+  else{$('fTitle').textContent='Melhores dias';
+    feed=P.days.map(d=>({d,c:delivered(d).length})).filter(x=>x.c).sort((a,b)=>b.c-a.c).slice(0,8)
+      .map(x=>`<li><time>${x.d.slice(8)}/${x.d.slice(5,7)}</time><span><b>${fmt(x.c)}</b> reels entregues</span></li>`)}
+  const html=feed.length?feed.join(''):'<li><span class="empty">Nenhuma entrega no período.</span></li>';
+  if($('feed').dataset.h!==html){$('feed').innerHTML=html;$('feed').dataset.h=html}
+}
+
+/* ===== Eventos ===== */
+function setView(v){view=v;save();document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  fDay.hidden=v!=='day';fMonth.hidden=v!=='month';fYear.hidden=v!=='year';if(v!=='day')stopReplay();render()}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+[fDay,fMonth,fYear].forEach(el=>el.addEventListener('change',()=>{if(el===fDay&&fDay.value<START)fDay.value=START;stopReplay();render()}));
+$('today').addEventListener('click',()=>{const t=todayStr();fDay.value=t;fMonth.value=t.slice(0,7);fYear.value=t.slice(0,4);render()});
+function stopReplay(){replay=false;$('replay').classList.remove('on');$('replay').setAttribute('aria-pressed','false');$('replay').textContent='Replay acelerado'}
+$('replay').addEventListener('click',()=>{if(replay){stopReplay();render();return}
+  const g=genDay(todayStr());replay=true;rMin=g.open||540;$('replay').classList.add('on');$('replay').setAttribute('aria-pressed','true');$('replay').textContent='Voltar ao vivo';render()});
+
+let lastT=performance.now(),lastDay=todayStr();
+setInterval(()=>{
+  const now=performance.now(),dt=(now-lastT)/1000;lastT=now;
+  if(replay){rMin+=dt*6;const g=genDay(todayStr());if(rMin>=Math.min((g.close||1080)+2,nowMin())){stopReplay()}}
+  // virada do dia: se o filtro estava em "hoje", acompanha o novo dia sozinho
+  const t=todayStr();if(t!==lastDay){if(fDay.value===lastDay)fDay.value=t;if(fMonth.value===lastDay.slice(0,7))fMonth.value=t.slice(0,7);if(fYear.value===lastDay.slice(0,4))fYear.value=t.slice(0,4);lastDay=t}
+  render();
+},200);
+setView(view);
+}
+</script>
+</body>
+</html>
