@@ -149,7 +149,7 @@ const EDS=[
   {n:'Editor 2',r:'Legendas e motion',ini:'2',speed:1},
   {n:'Editor 3',r:'Cortes rápidos e áudio',ini:'3',speed:.9}
 ];
-const CLIENTS=['Pizzaria Forno Velho','Clínica Sorriso Leve','Barbearia Navalha','Studio Pilates Ritmo','Café Grão Fino','Loja Bella Moda','Auto Center Pista','Imobiliária Lar Novo','Academia Força Total','Doceria Mel & Cia'];
+const CLIENTS=Array.from({length:28},(_,k)=>'CLI-'+String(1003+k*41).padStart(4,'0')); // códigos de cliente, sem nomes
 const STAGES=['Decupagem','Cortes','Legendas','Trilha e áudio','Cor','Render','Revisão'];
 const W8=[4,7,5.5,4,3,2.5,3];        // peso de cada etapa no tempo do reel
 const WEEK=[540,1080];               // seg–sex 9h–18h (cada editor chega com variação de alguns minutos)
@@ -273,9 +273,9 @@ function liveCard(i,g,m){
   let st,idle=false,job='';
   const w=g.wins[i];
   if(!w){st='Folga';idle=true;job=g.label?g.label+': não está no plantão.':'De folga hoje.'}
-  else if(cur){st=STAGES[cur.ends.findIndex(x=>m<x)];job=`Reel <b>#${reelBase(g.ds)+g.all.indexOf(cur)+1}</b> · ${esc(cur.client)}`}
+  else if(cur){st=STAGES[cur.ends.findIndex(x=>m<x)];job=`Pedido <b>#${reelBase(g.ds)+g.all.indexOf(cur)+1}</b> · cliente ${esc(cur.client)}`}
   else if(m<w[0]){st='Começa às '+hhmm(w[0]);idle=true;job=g.label?g.label+' · entra às '+hhmm(w[0])+'.':'Aguardando o expediente.'}
-  else if(prev&&m-prev.e<4&&jobs.indexOf(prev)<jobs.length-1){st='Entregue ✓';job=`Reel <b>#${reelBase(g.ds)+g.all.indexOf(prev)+1}</b> · ${esc(prev.client)}`}
+  else if(prev&&m-prev.e<4&&jobs.indexOf(prev)<jobs.length-1){st='Entregue ✓';job=`Pedido <b>#${reelBase(g.ds)+g.all.indexOf(prev)+1}</b> · cliente ${esc(prev.client)}`}
   else if(m>=LUNCH[0]&&m<LUNCH[1]&&jobs.some(j=>j.s>=LUNCH[1])){st='Almoço';idle=true;job='Volta às 13:00.'}
   else if(prev&&jobs.indexOf(prev)===jobs.length-1){st=g.label?'Plantão encerrado':'Expediente encerrado';idle=true;job='Todos os reels do dia entregues.'}
   else{st='Abrindo projeto';idle=true;job='Preparando o próximo reel.'}
@@ -367,7 +367,7 @@ function render(){
   // atividade
   let feed;
   if(view==='day'){$('fTitle').textContent='Atividade';const b=reelBase(P.a),all=genDay(P.a).all;
-    feed=list.slice().reverse().slice(0,40).map(j=>`<li><time>${hhmm(j.e)}</time><span><b>${esc(EDS[j.ed].n)}</b> entregou o reel #${b+all.indexOf(j)+1} · ${esc(j.client)}${j.adj?' (com 1 ajuste)':''}</span></li>`)}
+    feed=list.slice().reverse().slice(0,40).map(j=>`<li><time>${hhmm(j.e)}</time><span><b>${esc(EDS[j.ed].n)}</b> entregou o pedido #${b+all.indexOf(j)+1} · cliente ${esc(j.client)}${j.adj?' (com 1 ajuste)':''}</span></li>`)}
   else{$('fTitle').textContent='Melhores dias';
     feed=P.days.map(d=>({d,c:delivered(d).length})).filter(x=>x.c).sort((a,b)=>b.c-a.c).slice(0,8)
       .map(x=>`<li><time>${x.d.slice(8)}/${x.d.slice(5,7)}</time><span><b>${fmt(x.c)}</b> reels entregues</span></li>`)}
