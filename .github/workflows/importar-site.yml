@@ -1,0 +1,33 @@
+name: Importar arquivos do site atual
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/importar-site.yml"]
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar arquivos de studiovortex.com.br
+        run: |
+          set -e
+          base=https://studiovortex.com.br
+          files="editamais/index.html islblade/index.html islblade/icon.png islblade/islweb.js"
+          for n in geral halteres aluno1 aluna2 aluno3 coque; do
+            files="$files editamais/media/corelab-$n.mp4 editamais/media/corelab-$n.jpg"
+          done
+          for f in $files; do
+            url="$base/$f"; url="${url%index.html}"
+            mkdir -p "$(dirname "$f")"
+            curl -fsSL --retry 3 -o "$f" "$url"
+            echo "ok $f $(stat -c%s "$f")"
+          done
+      - name: Salvar no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A editamais islblade
+          git diff --cached --quiet || git commit -m "Importa EditaMais e ISL Blade do site atual"
+          git push
