@@ -36,6 +36,7 @@ button.on{background:var(--lime);color:#0B0B0C;border-color:var(--lime)}
 input,select{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--ln2);background:var(--s2);font-size:16px;color-scheme:dark}
 .hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;margin-top:24px}
 h1{margin:0;font-size:clamp(28px,4.2vw,46px);line-height:1.05;text-wrap:balance;max-width:780px}
+.tag{display:inline-block;margin-bottom:10px;padding:5px 12px;border-radius:999px;background:#1C1C20;border:1px solid var(--ln2);color:var(--lime);font-size:13px;font-weight:600}
 .clock{font-size:15px;color:var(--dim)}.clock .num{font-size:22px;color:var(--ink)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:22px}
 .kpi{background:var(--s2);border:1px solid var(--ln);border-radius:18px;padding:18px 20px}
@@ -104,7 +105,7 @@ h2{margin:0 0 4px;font-size:22px}.panel p{margin:0 0 14px;font-size:14px;color:v
     <button id="replay" aria-pressed="false" title="Repassa o dia de hoje em velocidade acelerada">Replay acelerado</button>
   </div>
   <div class="hero">
-    <h1 id="title">Carregando…</h1>
+    <div><span class="tag" id="dayTag" hidden></span><h1 id="title">Carregando…</h1></div>
     <div class="clock" id="clockBox">Agora <span class="num" id="clk">--:--</span></div>
   </div>
   <div class="kpis">
@@ -151,8 +152,25 @@ const EDS=[
 const CLIENTS=['Pizzaria Forno Velho','Clínica Sorriso Leve','Barbearia Navalha','Studio Pilates Ritmo','Café Grão Fino','Loja Bella Moda','Auto Center Pista','Imobiliária Lar Novo','Academia Força Total','Doceria Mel & Cia'];
 const STAGES=['Decupagem','Cortes','Legendas','Trilha e áudio','Cor','Render','Revisão'];
 const W8=[4,7,5.5,4,3,2.5,3];        // peso de cada etapa no tempo do reel
-const HOURS={1:[540,1080],2:[540,1080],3:[540,1080],4:[540,1080],5:[540,1080],6:[540,780]}; // seg–sex 9h–18h, sáb 9h–13h, dom folga
+const WEEK=[540,1080];               // seg–sex 9h–18h (cada editor chega com variação de alguns minutos)
+const P_OFF_WEEKDAY=.05;             // chance de um editor tirar folga num dia útil
+const PLANTAO={                      // chance de cada editor trabalhar e janelas possíveis do plantão
+  sab:{p:.55,wins:[[540,780],[540,900],[600,840]]},
+  dom:{p:.22,wins:[[600,780],[660,900]]},
+  feriado:{p:.35,wins:[[540,780],[600,900],[600,840]]}
+};
 const LUNCH=[720,780];
+// feriados nacionais (fixos + móveis pela Páscoa)
+const FIXOS={'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'Nossa Senhora Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-25':'Natal'};
+const holCache={};
+function feriados(y){
+  if(holCache[y])return holCache[y];
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  const pas=new Date(y,Math.floor((h+l-7*m+114)/31)-1,(h+l-7*m+114)%31+1),map={};
+  for(const k2 in FIXOS)map[y+'-'+k2]=FIXOS[k2];
+  [[-48,'Carnaval'],[-47,'Carnaval'],[-2,'Sexta-feira Santa'],[60,'Corpus Christi']].forEach(([n,nm])=>{const x=new Date(pas);x.setDate(x.getDate()+n);map[ymd(x)]=nm});
+  return holCache[y]=map;
+}
 /* =============================================================== */
 
 const $=id=>document.getElementById(id);
@@ -169,9 +187,14 @@ function seed(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=M
 const cache={};
 function genDay(ds){
   if(cache[ds])return cache[ds];
-  const d=parse(ds),win=HOURS[d.getDay()],out={ds,open:win?win[0]:null,close:win?win[1]:null,eds:[]};
+  const d=parse(ds),dow=d.getDay(),hol=feriados(d.getFullYear())[ds];
+  const kind=hol?'feriado':dow===0?'dom':dow===6?'sab':'util';
+  const out={ds,kind,label:hol?'Feriado · '+hol:kind==='sab'?'Plantão de sábado':kind==='dom'?'Plantão de domingo':'',eds:[],wins:[]};
   EDS.forEach((e,i)=>{
-    const r=seed(ds+'|'+i),jobs=[];
+    const r=seed(ds+'|'+i),q=seed(ds+'|escala|'+i),jobs=[];let win=null;
+    if(kind==='util'){if(q()>=P_OFF_WEEKDAY)win=[WEEK[0]+Math.floor(q()*20)-5,WEEK[1]+Math.floor(q()*30)-10]}
+    else{const pl=PLANTAO[kind];if(q()<pl.p)win=pl.wins[Math.floor(q()*pl.wins.length)]}
+    out.wins.push(win);
     if(win){
       let t=win[0]+r()*8;
       while(true){
@@ -188,6 +211,7 @@ function genDay(ds){
     out.eds.push(jobs);
   });
   out.all=out.eds.flat().sort((a,b)=>a.e-b.e);
+  const on=out.wins.filter(Boolean);out.open=on.length?Math.min(...on.map(w=>w[0])):null;out.close=on.length?Math.max(...on.map(w=>w[1])):null;
   return cache[ds]=out;
 }
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
@@ -247,12 +271,13 @@ function liveCard(i,g,m){
   el.classList.remove('sum');
   const cur=jobs.find(j=>j.s<=m&&m<j.e),prev=[...jobs].reverse().find(j=>j.e<=m);
   let st,idle=false,job='';
-  if(!g.open){st='Folga';idle=true;job='Domingo sem expediente.'}
+  const w=g.wins[i];
+  if(!w){st='Folga';idle=true;job=g.label?g.label+': não está no plantão.':'De folga hoje.'}
   else if(cur){st=STAGES[cur.ends.findIndex(x=>m<x)];job=`Reel <b>#${reelBase(g.ds)+g.all.indexOf(cur)+1}</b> · ${esc(cur.client)}`}
-  else if(m<g.open){st='Começa às '+hhmm(g.open);idle=true;job='Aguardando o expediente.'}
+  else if(m<w[0]){st='Começa às '+hhmm(w[0]);idle=true;job=g.label?g.label+' · entra às '+hhmm(w[0])+'.':'Aguardando o expediente.'}
   else if(prev&&m-prev.e<4&&jobs.indexOf(prev)<jobs.length-1){st='Entregue ✓';job=`Reel <b>#${reelBase(g.ds)+g.all.indexOf(prev)+1}</b> · ${esc(prev.client)}`}
   else if(m>=LUNCH[0]&&m<LUNCH[1]&&jobs.some(j=>j.s>=LUNCH[1])){st='Almoço';idle=true;job='Volta às 13:00.'}
-  else if(prev&&jobs.indexOf(prev)===jobs.length-1){st='Expediente encerrado';idle=true;job='Todos os reels do dia entregues.'}
+  else if(prev&&jobs.indexOf(prev)===jobs.length-1){st=g.label?'Plantão encerrado':'Expediente encerrado';idle=true;job='Todos os reels do dia entregues.'}
   else{st='Abrindo projeto';idle=true;job='Preparando o próximo reel.'}
   const show=cur||(st==='Entregue ✓'?prev:null);
   if(cardJob[i]!==show){cardJob[i]=show;drawTracks(i,show)}
@@ -305,7 +330,7 @@ function render(){
   const per=EDS.map((_,i)=>list.filter(j=>j.ed===i)),mx=Math.max(1,...per.map(a=>a.length));
   EDS.forEach((_,i)=>{const el=$('ed'+i),q=s=>el.querySelector(s);
     if(!isToday){el.classList.add('sum');el.classList.remove('done');const st=q('.st');st.textContent=per[i].length?fmt(per[i].length)+' entregues':'Sem entregas';st.classList.toggle('idle',!per[i].length);
-      q('.job').textContent=view==='day'?(genDay(P.a).open?'Dia encerrado.':'Sem expediente neste dia.'):'Resumo do período.';q('.share i').style.width=per[i].length/mx*100+'%'}
+      const gd=genDay(P.a);q('.job').textContent=view==='day'?(!gd.wins[i]?(gd.label?'Fora do plantão neste dia.':'De folga neste dia.'):(gd.label?'Trabalhou no plantão ('+hhmm(gd.wins[i][0])+'–'+hhmm(gd.wins[i][1])+').':'Dia encerrado.')):'Resumo do período.';q('.share i').style.width=per[i].length/mx*100+'%'}
     q('.d').textContent=fmt(per[i].length);q('.t').textContent=avg(per[i]).replace(' min','′');q('.a').textContent=fmt(per[i].filter(j=>j.adj).length)});
   // KPIs
   const worked=P.days.filter(d=>genDay(d).open&&delivered(d).length).length;
@@ -323,12 +348,14 @@ function render(){
   $('title').textContent=view==='day'?(isToday?`Hoje: ${fmt(n)} ${rs} até agora`:`${dLabel(P.a)}: ${fmt(n)} ${rs}`)
     :view==='month'?`${parse(P.a).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}: ${fmt(n)} ${rs}`
     :`${P.a.slice(0,4)}: ${fmt(n)} ${rs}`;
+  // etiqueta de plantão/feriado
+  if(view==='day'){const gd=genDay(P.a),on=gd.wins.filter(Boolean).length;$('dayTag').hidden=!gd.label;$('dayTag').textContent=gd.label?`${gd.label} · ${on?on+' de '+EDS.length+' editores escalados':'ninguém escalado'}`:''}else $('dayTag').hidden=true;
   // gráfico
   let labels=[],vals=[],hi=-1;
   if(view==='day'){for(let h=9;h<18;h++){labels.push(h+'h');vals.push(list.filter(j=>Math.floor(j.e/60)===h).length)}if(isToday)hi=Math.floor(m/60)-9;
     $('cTitle').textContent='Entregas por hora';$('cSub').textContent='Reels finalizados em cada hora, somando os três editores.'}
   else if(view==='month'){const end=parse(P.b).getDate();for(let k=1;k<=end;k++){const ds=P.a.slice(0,8)+pad(k);labels.push(String(k));vals.push(ds>=START&&ds<=t?delivered(ds).length:0);if(ds===t)hi=k-1}
-    $('cTitle').textContent='Entregas por dia';$('cSub').textContent='Reels finalizados em cada dia do mês. Domingos são folga.'}
+    $('cTitle').textContent='Entregas por dia';$('cSub').textContent='Reels finalizados em cada dia do mês. Fins de semana e feriados têm plantão com parte da equipe.'}
   else{for(let k=0;k<12;k++)labels.push(MES[k]);
     const byM=Array(12).fill(0);P.days.forEach(ds=>{byM[+ds.slice(5,7)-1]+=delivered(ds).length});vals=byM;if(P.a.slice(0,4)===t.slice(0,4))hi=+t.slice(5,7)-1;
     $('cTitle').textContent='Entregas por mês';$('cSub').textContent='Reels finalizados em cada mês do ano.'}
