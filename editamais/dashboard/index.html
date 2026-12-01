@@ -10,10 +10,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sala de edição ao vivo, confiante e rápida, como a marca edita+
-   IDEA: a mesa de edição — cada editor é uma timeline com playhead andando
+   IDEA: a mesa de edição — cada agente de IA é uma timeline com playhead andando
    PICTURE: três timelines com faixas de vídeo, legenda e áudio e playhead verde
    COLOUR and TYPE: preto #0B0B0C, superfícies #141416, verde-limão #D4FF3A; Space Grotesk + Inter
-   LAYOUT: filtro e números no topo, três editores lado a lado, depois gráfico, placar e atividade */
+   LAYOUT: filtro e números no topo, três agentes de IA lado a lado, depois gráfico, placar e atividade */
 :root{color-scheme:dark;--bg:#0B0B0C;--s1:#111113;--s2:#141416;--ln:#222226;--ln2:#2A2A2F;--ink:#F4F4F5;--mute:#B4B4BB;--dim:#8A8A93;--lime:#D4FF3A}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -86,6 +86,7 @@ h2{margin:0 0 4px;font-size:22px}.panel p{margin:0 0 14px;font-size:14px;color:v
 .note{font-size:13px;color:var(--dim)}
 @media(max-width:600px){.filters{width:100%}.filters>*{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -110,7 +111,7 @@ h2{margin:0 0 4px;font-size:22px}.panel p{margin:0 0 14px;font-size:14px;color:v
   </div>
   <div class="kpis">
     <div class="kpi"><span>Reels entregues</span><b class="num" id="kDone">0</b><small id="kDoneS">no período</small></div>
-    <div class="kpi"><span id="kNowL">Em edição agora</span><b class="num" id="kNow">0</b><small id="kNowS">editores trabalhando</small></div>
+    <div class="kpi"><span id="kNowL">Em edição agora</span><b class="num" id="kNow">0</b><small id="kNowS">agentes editando</small></div>
     <div class="kpi"><span>Tempo médio por reel</span><b class="num" id="kAvg">—</b><small>do bruto à entrega</small></div>
     <div class="kpi"><span>Ajustes pedidos</span><b class="num" id="kAdj">0</b><small id="kAdjS">pelos clientes</small></div>
     <div class="kpi"><span>Acumulado</span><b class="num" id="kCum">0</b><small id="kCumS">reels desde o início</small></div>
@@ -119,19 +120,19 @@ h2{margin:0 0 4px;font-size:22px}.panel p{margin:0 0 14px;font-size:14px;color:v
 
 <section class="band" style="padding-top:0">
   <div class="eds" id="eds"></div>
-  <p class="note" style="margin-top:12px">Dados fictícios de demonstração. Editores, clientes e entregas são simulados e somam sozinhos a cada dia.</p>
+  <p class="note" style="margin-top:12px">Três agentes de IA editando 24 horas por dia, todos os dias. Painel de demonstração: clientes e entregas são simulados e somam sozinhos a cada dia.</p>
 </section>
 
 <section class="band" style="padding-top:0">
   <div class="grid2">
     <div class="panel">
       <h2 id="cTitle">Entregas por hora</h2>
-      <p id="cSub">Reels finalizados em cada hora, somando os três editores.</p>
+      <p id="cSub">Reels finalizados em cada hora, somando os três agentes de IA.</p>
       <div class="fig"><svg id="chart" role="img" aria-label="Gráfico de barras de entregas"></svg></div>
     </div>
     <div class="panel">
       <h2>Placar</h2>
-      <p>Reels entregues por editor no período.</p>
+      <p>Reels entregues por agente de IA no período.</p>
       <div class="rank" id="rank"></div>
       <h2 id="fTitle">Atividade</h2>
       <ul class="feed" id="feed" aria-live="polite"></ul>
@@ -145,21 +146,13 @@ h2{margin:0 0 4px;font-size:22px}.panel p{margin:0 0 14px;font-size:14px;color:v
 /* ===== Configuração — troque aqui quando tiver dados reais ===== */
 const START='2026-11-01';            // dia em que o painel começa a acumular
 const EDS=[
-  {n:'Editor 1',r:'Reels e cortes dinâmicos',ini:'1',speed:1.15},
-  {n:'Editor 2',r:'Legendas e motion',ini:'2',speed:1},
-  {n:'Editor 3',r:'Cortes rápidos e áudio',ini:'3',speed:.9}
+  {n:'IA 1',r:'Agente de IA · Reels e cortes dinâmicos',ini:'IA1',speed:1.15},
+  {n:'IA 2',r:'Agente de IA · Legendas e motion',ini:'IA2',speed:1},
+  {n:'IA 3',r:'Agente de IA · Cortes rápidos e áudio',ini:'IA3',speed:.9}
 ];
 const CLIENTS=Array.from({length:28},(_,k)=>'CLI-'+String(1003+k*41).padStart(4,'0')); // códigos de cliente, sem nomes
 const STAGES=['Decupagem','Cortes','Legendas','Trilha e áudio','Cor','Render','Revisão'];
 const W8=[4,7,5.5,4,3,2.5,3];        // peso de cada etapa no tempo do reel
-const WEEK=[540,1080];               // seg–sex 9h–18h (cada editor chega com variação de alguns minutos)
-const P_OFF_WEEKDAY=.05;             // chance de um editor tirar folga num dia útil
-const PLANTAO={                      // chance de cada editor trabalhar e janelas possíveis do plantão
-  sab:{p:.55,wins:[[540,780],[540,900],[600,840]]},
-  dom:{p:.22,wins:[[600,780],[660,900]]},
-  feriado:{p:.35,wins:[[540,780],[600,900],[600,840]]}
-};
-const LUNCH=[720,780];
 // feriados nacionais (fixos + móveis pela Páscoa)
 const FIXOS={'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'Nossa Senhora Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-25':'Natal'};
 const holCache={};
@@ -189,23 +182,20 @@ function genDay(ds){
   if(cache[ds])return cache[ds];
   const d=parse(ds),dow=d.getDay(),hol=feriados(d.getFullYear())[ds];
   const kind=hol?'feriado':dow===0?'dom':dow===6?'sab':'util';
-  const out={ds,kind,label:hol?'Feriado · '+hol:kind==='sab'?'Plantão de sábado':kind==='dom'?'Plantão de domingo':'',eds:[],wins:[]};
+  const out={ds,kind,label:hol?'Feriado · '+hol:'',eds:[],wins:[]};
   EDS.forEach((e,i)=>{
     const r=seed(ds+'|'+i),q=seed(ds+'|escala|'+i),jobs=[];let win=null;
-    if(kind==='util'){if(q()>=P_OFF_WEEKDAY)win=[WEEK[0]+Math.floor(q()*20)-5,WEEK[1]+Math.floor(q()*30)-10]}
-    else{const pl=PLANTAO[kind];if(q()<pl.p)win=pl.wins[Math.floor(q()*pl.wins.length)]}
+    win=[0,1440]; // agentes de IA: 24h por dia, todos os dias, sem folga
     out.wins.push(win);
     if(win){
-      let t=win[0]+r()*8;
+      let t=win[0]+r()*90;
       while(true){
-        const dur=(18+r()*20)/e.speed;
-        if(t<LUNCH[0]&&t+dur>LUNCH[0]+10&&win[1]>LUNCH[1])t=LUNCH[1]+r()*5;
-        if(t>=LUNCH[0]&&t<LUNCH[1])t=LUNCH[1]+r()*5;
+        const dur=(55+r()*50)/e.speed; // ~80 min de edição por reel
         if(t+dur>win[1])break;
         const tot=W8.reduce((a,b)=>a+b,0);let acc=t;const ends=W8.map(w=>acc+=w/tot*dur);
         jobs.push({s:t,e:t+dur,ends,client:CLIENTS[Math.floor(r()*CLIENTS.length)],len:15+Math.floor(r()*16),adj:r()<.16,ed:i,
           clips:Array.from({length:6+Math.floor(r()*5)},()=>.6+r()),subs:Array.from({length:7+Math.floor(r()*6)},()=>.5+r()*.8)});
-        t+=dur+1+r()*3;
+        t+=dur+95+r()*60; // fila: aguardando o material do próximo cliente (~600–700 reels/mês no total)
       }
     }
     out.eds.push(jobs);
@@ -252,7 +242,7 @@ function periodDays(){
 // entregas de um dia até agora
 function delivered(ds){const g=genDay(ds),t=todayStr();if(ds>t)return[];if(ds<t)return g.all;const m=curMin();return g.all.filter(j=>j.e<=m)}
 
-/* ===== Cartões dos editores ===== */
+/* ===== Cartões dos agentes de IA ===== */
 $('eds').innerHTML=EDS.map((e,i)=>`<article class="ed" id="ed${i}">
   <div class="eh"><span class="av">${esc(e.ini)}</span><div><strong>${esc(e.n)}</strong><em>${esc(e.r)}</em></div><span class="st">—</span></div>
   <div class="job"></div><div class="tl"></div>
@@ -272,13 +262,9 @@ function liveCard(i,g,m){
   const cur=jobs.find(j=>j.s<=m&&m<j.e),prev=[...jobs].reverse().find(j=>j.e<=m);
   let st,idle=false,job='';
   const w=g.wins[i];
-  if(!w){st='Folga';idle=true;job=g.label?g.label+': não está no plantão.':'De folga hoje.'}
-  else if(cur){st=STAGES[cur.ends.findIndex(x=>m<x)];job=`Pedido <b>#${reelBase(g.ds)+g.all.indexOf(cur)+1}</b> · cliente ${esc(cur.client)}`}
-  else if(m<w[0]){st='Começa às '+hhmm(w[0]);idle=true;job=g.label?g.label+' · entra às '+hhmm(w[0])+'.':'Aguardando o expediente.'}
+  if(cur){st=STAGES[cur.ends.findIndex(x=>m<x)];job=`Pedido <b>#${reelBase(g.ds)+g.all.indexOf(cur)+1}</b> · cliente ${esc(cur.client)}`}
   else if(prev&&m-prev.e<4&&jobs.indexOf(prev)<jobs.length-1){st='Entregue ✓';job=`Pedido <b>#${reelBase(g.ds)+g.all.indexOf(prev)+1}</b> · cliente ${esc(prev.client)}`}
-  else if(m>=LUNCH[0]&&m<LUNCH[1]&&jobs.some(j=>j.s>=LUNCH[1])){st='Almoço';idle=true;job='Volta às 13:00.'}
-  else if(prev&&jobs.indexOf(prev)===jobs.length-1){st=g.label?'Plantão encerrado':'Expediente encerrado';idle=true;job='Todos os reels do dia entregues.'}
-  else{st='Abrindo projeto';idle=true;job='Preparando o próximo reel.'}
+  else{st='Na fila';idle=true;job='Online · aguardando o material do próximo cliente.'}
   const show=cur||(st==='Entregue ✓'?prev:null);
   if(cardJob[i]!==show){cardJob[i]=show;drawTracks(i,show)}
   el.classList.toggle('done',st==='Entregue ✓');
@@ -313,7 +299,7 @@ const ro=new ResizeObserver(draw);ro.observe(svg);
 
 /* ===== Render ===== */
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-const avg=a=>a.length?Math.round(a.reduce((s,j)=>s+(j.e-j.s),0)/a.length)+' min':'—';
+const avg=a=>{if(!a.length)return'—';const v=Math.round(a.reduce((s,j)=>s+(j.e-j.s),0)/a.length);return v<60?v+' min':Math.floor(v/60)+'h'+pad(v%60)};
 function setNum(id,v){const el=$(id);if(el.textContent!==String(v)){el.textContent=v;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
 function render(){
   setLimits();
@@ -330,13 +316,13 @@ function render(){
   const per=EDS.map((_,i)=>list.filter(j=>j.ed===i)),mx=Math.max(1,...per.map(a=>a.length));
   EDS.forEach((_,i)=>{const el=$('ed'+i),q=s=>el.querySelector(s);
     if(!isToday){el.classList.add('sum');el.classList.remove('done');const st=q('.st');st.textContent=per[i].length?fmt(per[i].length)+' entregues':'Sem entregas';st.classList.toggle('idle',!per[i].length);
-      const gd=genDay(P.a);q('.job').textContent=view==='day'?(!gd.wins[i]?(gd.label?'Fora do plantão neste dia.':'De folga neste dia.'):(gd.label?'Trabalhou no plantão ('+hhmm(gd.wins[i][0])+'–'+hhmm(gd.wins[i][1])+').':'Dia encerrado.')):'Resumo do período.';q('.share i').style.width=per[i].length/mx*100+'%'}
+      const gd=genDay(P.a);q('.job').textContent=view==='day'?'Online 24h neste dia.':'Resumo do período.';q('.share i').style.width=per[i].length/mx*100+'%'}
     q('.d').textContent=fmt(per[i].length);q('.t').textContent=avg(per[i]).replace(' min','′');q('.a').textContent=fmt(per[i].filter(j=>j.adj).length)});
   // KPIs
   const worked=P.days.filter(d=>genDay(d).open&&delivered(d).length).length;
   setNum('kDone',fmt(list.length));
   $('kDoneS').textContent=view==='day'?(isToday?'até agora':'no dia'):`em ${worked} ${worked===1?'dia trabalhado':'dias trabalhados'}`;
-  if(isToday){$('kNowL').textContent='Em edição agora';setNum('kNow',working);$('kNowS').textContent=working===1?'editor trabalhando':'editores trabalhando'}
+  if(isToday){$('kNowL').textContent='Em edição agora';setNum('kNow',working);$('kNowS').textContent=working===1?'agente editando':'agentes editando'}
   else{$('kNowL').textContent='Média por dia';setNum('kNow',worked?fmt(Math.round(list.length/worked)):'—');$('kNowS').textContent='nos dias trabalhados'}
   $('kAvg').textContent=avg(list);
   setNum('kAdj',fmt(list.filter(j=>j.adj).length));
@@ -349,13 +335,13 @@ function render(){
     :view==='month'?`${parse(P.a).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}: ${fmt(n)} ${rs}`
     :`${P.a.slice(0,4)}: ${fmt(n)} ${rs}`;
   // etiqueta de plantão/feriado
-  if(view==='day'){const gd=genDay(P.a),on=gd.wins.filter(Boolean).length;$('dayTag').hidden=!gd.label;$('dayTag').textContent=gd.label?`${gd.label} · ${on?on+' de '+EDS.length+' editores escalados':'ninguém escalado'}`:''}else $('dayTag').hidden=true;
+  if(view==='day'){const gd=genDay(P.a),on=gd.wins.filter(Boolean).length;$('dayTag').hidden=!gd.label;$('dayTag').textContent=gd.label?`${gd.label} · os ${EDS.length} agentes de IA seguem editando`:''}else $('dayTag').hidden=true;
   // gráfico
   let labels=[],vals=[],hi=-1;
-  if(view==='day'){for(let h=9;h<18;h++){labels.push(h+'h');vals.push(list.filter(j=>Math.floor(j.e/60)===h).length)}if(isToday)hi=Math.floor(m/60)-9;
-    $('cTitle').textContent='Entregas por hora';$('cSub').textContent='Reels finalizados em cada hora, somando os três editores.'}
+  if(view==='day'){for(let h=0;h<24;h++){labels.push(h+'h');vals.push(list.filter(j=>Math.floor(j.e/60)===h).length)}if(isToday)hi=Math.floor(m/60);
+    $('cTitle').textContent='Entregas por hora';$('cSub').textContent='Reels finalizados em cada hora, somando os três agentes de IA.'}
   else if(view==='month'){const end=parse(P.b).getDate();for(let k=1;k<=end;k++){const ds=P.a.slice(0,8)+pad(k);labels.push(String(k));vals.push(ds>=START&&ds<=t?delivered(ds).length:0);if(ds===t)hi=k-1}
-    $('cTitle').textContent='Entregas por dia';$('cSub').textContent='Reels finalizados em cada dia do mês. Fins de semana e feriados têm plantão com parte da equipe.'}
+    $('cTitle').textContent='Entregas por dia';$('cSub').textContent='Reels finalizados em cada dia do mês. Os agentes de IA editam todos os dias, inclusive fins de semana e feriados.'}
   else{for(let k=0;k<12;k++)labels.push(MES[k]);
     const byM=Array(12).fill(0);P.days.forEach(ds=>{byM[+ds.slice(5,7)-1]+=delivered(ds).length});vals=byM;if(P.a.slice(0,4)===t.slice(0,4))hi=+t.slice(5,7)-1;
     $('cTitle').textContent='Entregas por mês';$('cSub').textContent='Reels finalizados em cada mês do ano.'}
