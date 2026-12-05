@@ -1,0 +1,831 @@
+{
+ "channels": {
+  "edita.mais.video": "6b0c8d8e8541f09ecbea062e",
+  "editamais.br": "6b0c8e928541f09ecbea0df0"
+ },
+ "organizationId": "6b0c8816bfd455a7fc3fa878",
+ "posts": [
+  {
+   "n": 1,
+   "dueAt": "2026-12-05T19:00:00-03:00",
+   "type": "post",
+   "text": "Aquele vídeo que você gravou e nunca postou tem jeito. 📱➡️🎬\n\nVocê manda o material bruto, a EditaMais devolve o Reel com cortes, legenda, trilha e ritmo — em até 2 dias úteis.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/01.png",
+     "metadata": {
+      "altText": "Post EditaMais: Seu celular está cheio de vídeo parado?"
+     }
+    }
+   }
+  },
+  {
+   "n": 2,
+   "dueAt": "2026-12-05T21:00:00-03:00",
+   "type": "reel",
+   "text": "Trabalho recente ⚡ Compilado de Reels que editamos para a CoreLab EMS, estúdio de treino com eletroestimulação.\n\nUm vídeo por aluno, no ritmo da música e com a identidade do estúdio.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #portfolio #academia #eletroestimulacao",
+   "asset": {
+    "video": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/reels/corelab-geral.mp4"
+    }
+   }
+  },
+  {
+   "n": 3,
+   "dueAt": "2026-12-06T12:00:00-03:00",
+   "type": "post",
+   "text": "Seu Reel não engaja? Confere se não está caindo num desses 5 erros 👇\n\nA boa notícia: todos se resolvem na edição. É exatamente o que a gente faz.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/03.png",
+     "metadata": {
+      "altText": "Post EditaMais: 5 erros que derrubam seu Reel"
+     }
+    }
+   }
+  },
+  {
+   "n": 4,
+   "dueAt": "2026-12-06T19:00:00-03:00",
+   "type": "post",
+   "text": "R$ 690 por 30 Reels = R$ 23 cada. 💚\n\nReels de até 30s, legenda animada, trilha, 3 rodadas de ajuste e entrega em até 2 dias úteis.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #edicaodereels #promocao #empreendedorismo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/04.png",
+     "metadata": {
+      "altText": "Post EditaMais: R$ 23 por Reel."
+     }
+    }
+   }
+  },
+  {
+   "n": 5,
+   "dueAt": "2026-12-07T12:00:00-03:00",
+   "type": "post",
+   "text": "A pergunta que mais recebemos 😄\n\nNão precisa de câmera cara. Celular na vertical, luz de frente e som limpo já é meio caminho. A outra metade é com a gente.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #edicaodevideo #reelsinstagram #criadordeconteudo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/05.png",
+     "metadata": {
+      "altText": "Post EditaMais: Preciso de câmera profissional?"
+     }
+    }
+   }
+  },
+  {
+   "n": 6,
+   "dueAt": "2026-12-07T19:00:00-03:00",
+   "type": "post",
+   "text": "Na CoreLab EMS, cada aluno ganhou o seu Reel. 🏋️\n\nIdeia simples que gera conteúdo toda semana e faz o aluno compartilhar o próprio treino.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #portfolio #academia #eletroestimulacao",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/06.png",
+     "metadata": {
+      "altText": "Post EditaMais: Um Reel para cada aluno"
+     }
+    }
+   }
+  },
+  {
+   "n": 7,
+   "dueAt": "2026-12-08T12:00:00-03:00",
+   "type": "post",
+   "text": "Mesmo vídeo, resultado diferente. 🎬\n\nA edição é o que separa um vídeo que passa batido de um Reel que segura a pessoa até o final.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/07.png",
+     "metadata": {
+      "altText": "Post EditaMais: A DIFERENÇA"
+     }
+    }
+   }
+  },
+  {
+   "n": 8,
+   "dueAt": "2026-12-08T19:00:00-03:00",
+   "type": "post",
+   "text": "Simples assim 👇\n1️⃣ Você grava\n2️⃣ Manda o material\n3️⃣ Recebe a prévia e ajusta\n4️⃣ Posta em até 2 dias úteis\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/08.png",
+     "metadata": {
+      "altText": "Post EditaMais: Do celular ao feed"
+     }
+    }
+   }
+  },
+  {
+   "n": 9,
+   "dueAt": "2026-12-09T12:00:00-03:00",
+   "type": "post",
+   "text": "O gancho é a parte mais importante do Reel. ⏱️\n\nEm vez de começar com apresentação, abra com a frase mais forte do vídeo. Na edição, a gente reorganiza pra isso acontecer.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/09.png",
+     "metadata": {
+      "altText": "Post EditaMais: Os primeiros 3 segundos decidem tudo"
+     }
+    }
+   }
+  },
+  {
+   "n": 10,
+   "dueAt": "2026-12-09T19:00:00-03:00",
+   "type": "post",
+   "text": "Mandou o material hoje, recebe em até 2 dias úteis. ⚡\n\nPrazo claro desde o primeiro contato.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/10.png",
+     "metadata": {
+      "altText": "Post EditaMais: 2 dias úteis — para receber seu Reel pronto"
+     }
+    }
+   }
+  },
+  {
+   "n": 11,
+   "dueAt": "2026-12-10T12:00:00-03:00",
+   "type": "post",
+   "text": "Academia, estúdio ou personal: o melhor conteúdo já acontece todo dia no seu espaço. 💪\n\nGrave os treinos, a gente transforma em Reels.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #marketinglocal #pequenosnegocios #videomarketing",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/11.png",
+     "metadata": {
+      "altText": "Post EditaMais: Seu aluno treinando vende mais que anúncio"
+     }
+    }
+   }
+  },
+  {
+   "n": 12,
+   "dueAt": "2026-12-10T19:00:00-03:00",
+   "type": "post",
+   "text": "Tudo isso em cada Reel da EditaMais ✅\n\nSem taxa escondida, sem complicação.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/12.png",
+     "metadata": {
+      "altText": "Post EditaMais: O que vem incluso"
+     }
+    }
+   }
+  },
+  {
+   "n": 13,
+   "dueAt": "2026-12-11T12:00:00-03:00",
+   "type": "reel",
+   "text": "Mais um da CoreLab EMS 🔥\n\nCortes no ritmo da batida, foco no movimento e a identidade visual do estúdio do início ao fim.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #portfolio #academia #eletroestimulacao",
+   "asset": {
+    "video": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/reels/corelab-halteres.mp4"
+    }
+   }
+  },
+  {
+   "n": 14,
+   "dueAt": "2026-12-11T19:00:00-03:00",
+   "type": "post",
+   "text": "Seu Reel só sai quando você aprovar. ✔️\n\nTodo pacote inclui prévia e até 3 rodadas de ajuste.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #edicaodevideo #reelsinstagram #criadordeconteudo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/14.png",
+     "metadata": {
+      "altText": "Post EditaMais: E se eu não gostar da edição?"
+     }
+    }
+   }
+  },
+  {
+   "n": 15,
+   "dueAt": "2026-12-12T12:00:00-03:00",
+   "type": "post",
+   "text": "Restaurante, hamburgueria, cafeteria: vídeo de comida é um dos conteúdos mais compartilhados. 🍔\n\nGrava o preparo, a gente deixa com cara de comercial.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #marketinglocal #pequenosnegocios #videomarketing",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/15.png",
+     "metadata": {
+      "altText": "Post EditaMais: Prato bonito em movimento dá fome"
+     }
+    }
+   }
+  },
+  {
+   "n": 16,
+   "dueAt": "2026-12-12T19:00:00-03:00",
+   "type": "post",
+   "text": "Combos mensais de Reels 🎬\n▫️ 10 Reels — R$ 390\n▫️ 20 Reels — R$ 590\n▫️ 30 Reels — R$ 690\n\nPagamento 50% no início e 50% na entrega, via Pix.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #edicaodereels #promocao #empreendedorismo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/16.png",
+     "metadata": {
+      "altText": "Post EditaMais: 10, 20 ou 30 Reels"
+     }
+    }
+   }
+  },
+  {
+   "n": 17,
+   "dueAt": "2026-12-13T12:00:00-03:00",
+   "type": "post",
+   "text": "Checklist rápido antes de apertar o REC 🎥\n\nMaterial bem gravado = Reel ainda melhor.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/17.png",
+     "metadata": {
+      "altText": "Post EditaMais: Grave melhor em 1 minuto"
+     }
+    }
+   }
+  },
+  {
+   "n": 18,
+   "dueAt": "2026-12-13T19:00:00-03:00",
+   "type": "post",
+   "text": "Bastidores de um Reel 🎞️\n\nO estúdio grava o treino, a gente cuida da decupagem, cortes, legenda, trilha e entrega.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #portfolio #academia #eletroestimulacao",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/18.png",
+     "metadata": {
+      "altText": "Post EditaMais: Do treino ao feed"
+     }
+    }
+   }
+  },
+  {
+   "n": 19,
+   "dueAt": "2026-12-14T12:00:00-03:00",
+   "type": "post",
+   "text": "Nossos combos são de Reels de até 30 segundos ⏱️\n\nTempo suficiente para passar a mensagem e curto o bastante para a pessoa assistir até o fim.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/19.png",
+     "metadata": {
+      "altText": "Post EditaMais: 30s por Reel — o tempo certo para prender a atenção"
+     }
+    }
+   }
+  },
+  {
+   "n": 20,
+   "dueAt": "2026-12-14T19:00:00-03:00",
+   "type": "post",
+   "text": "Constância vence perfeição. 📅\n\nCom um combo mensal você garante Reel novo toda semana sem perder tempo editando.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/20.png",
+     "metadata": {
+      "altText": "Post EditaMais: POSTAR SEM CONSTÂNCIA × COM CONSTÂNCIA"
+     }
+    }
+   }
+  },
+  {
+   "n": 21,
+   "dueAt": "2026-12-15T12:00:00-03:00",
+   "type": "reel",
+   "text": "Reel individual de aluno ⚡ CoreLab EMS\n\nCada aluno vira conteúdo — e conteúdo que o próprio aluno quer compartilhar.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #portfolio #academia #eletroestimulacao",
+   "asset": {
+    "video": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/reels/corelab-aluno1.mp4"
+    }
+   }
+  },
+  {
+   "n": 22,
+   "dueAt": "2026-12-15T19:00:00-03:00",
+   "type": "post",
+   "text": "Clínica, estética, salão: as pessoas querem ver como é ser atendido por você. ✨\n\nReels de bastidor aproximam e geram confiança.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #marketinglocal #pequenosnegocios #videomarketing",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/22.png",
+     "metadata": {
+      "altText": "Post EditaMais: Mostre o processo, não só o resultado"
+     }
+    }
+   }
+  },
+  {
+   "n": 23,
+   "dueAt": "2026-12-16T12:00:00-03:00",
+   "type": "post",
+   "text": "Roteiro de 4 partes para qualquer Reel 📝\n\nGancho → problema → solução → chamada para ação. Grava assim e manda pra gente editar.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/23.png",
+     "metadata": {
+      "altText": "Post EditaMais: Estrutura de um Reel que funciona"
+     }
+    }
+   }
+  },
+  {
+   "n": 24,
+   "dueAt": "2026-12-16T19:00:00-03:00",
+   "type": "post",
+   "text": "Enviar o material é fácil 📤\n\nDrive, WeTransfer ou WhatsApp — do jeito que for melhor pra você.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #edicaodevideo #reelsinstagram #criadordeconteudo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/24.png",
+     "metadata": {
+      "altText": "Post EditaMais: Como envio os vídeos?"
+     }
+    }
+   }
+  },
+  {
+   "n": 25,
+   "dueAt": "2026-12-17T12:00:00-03:00",
+   "type": "post",
+   "text": "Combo 20: R$ 590 por 20 Reels 🎬\n\nPostar quase todo dia útil do mês, com capa para o feed inclusa.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #edicaodereels #promocao #empreendedorismo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/25.png",
+     "metadata": {
+      "altText": "Post EditaMais: R$ 29,50 por Reel"
+     }
+    }
+   }
+  },
+  {
+   "n": 26,
+   "dueAt": "2026-12-17T19:00:00-03:00",
+   "type": "post",
+   "text": "Personal trainer: cada aula pode virar um Reel que mostra seu método. 🏃‍♀️\n\nVocê grava, a gente edita.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #marketinglocal #pequenosnegocios #videomarketing",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/26.png",
+     "metadata": {
+      "altText": "Post EditaMais: Seu treino é o seu portfólio"
+     }
+    }
+   }
+  },
+  {
+   "n": 27,
+   "dueAt": "2026-12-18T12:00:00-03:00",
+   "type": "post",
+   "text": "Não é só Reel 🎬\n\nTambém editamos institucionais, depoimentos, tutoriais e vídeos de produto.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/27.png",
+     "metadata": {
+      "altText": "Post EditaMais: O que a EditaMais edita"
+     }
+    }
+   }
+  },
+  {
+   "n": 28,
+   "dueAt": "2026-12-18T19:00:00-03:00",
+   "type": "post",
+   "text": "Quantas vezes você assistiu um Reel no mudo? 🔇\n\nLegenda animada faz a mensagem chegar mesmo sem som — e está inclusa em todos os nossos Reels.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/28.png",
+     "metadata": {
+      "altText": "Post EditaMais: Legenda não é detalhe. É alcance."
+     }
+    }
+   }
+  },
+  {
+   "n": 29,
+   "dueAt": "2026-12-19T12:00:00-03:00",
+   "type": "post",
+   "text": "Seu Reel do jeito que você imaginou ✔️\n\n3 rodadas de ajuste inclusas em todos os combos.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/29.png",
+     "metadata": {
+      "altText": "Post EditaMais: 3 rodadas de ajuste — inclusas em todos os pacotes"
+     }
+    }
+   }
+  },
+  {
+   "n": 30,
+   "dueAt": "2026-12-19T19:00:00-03:00",
+   "type": "post",
+   "text": "Seu tempo vale mais do que horas no editor. ⏳\n\nDeixa a edição com a gente e foca no seu negócio.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/30.png",
+     "metadata": {
+      "altText": "Post EditaMais: EDITAR SOZINHO × EDITAMAIS"
+     }
+    }
+   }
+  },
+  {
+   "n": 31,
+   "dueAt": "2026-12-20T12:00:00-03:00",
+   "type": "reel",
+   "text": "CoreLab EMS 💙 Mais um Reel de aluna, com cortes no ritmo e legenda.\n\nQuer algo assim pro seu negócio?\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #portfolio #academia #eletroestimulacao",
+   "asset": {
+    "video": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/reels/corelab-aluna2.mp4"
+    }
+   }
+  },
+  {
+   "n": 32,
+   "dueAt": "2026-12-20T19:00:00-03:00",
+   "type": "post",
+   "text": "Corretor e imobiliária: tour em vídeo prende muito mais que carrossel de fotos. 🏡\n\nGrava andando pelo imóvel, a gente monta o Reel.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #marketinglocal #pequenosnegocios #videomarketing",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/32.png",
+     "metadata": {
+      "altText": "Post EditaMais: Tour em vídeo vende imóvel"
+     }
+    }
+   }
+  },
+  {
+   "n": 33,
+   "dueAt": "2026-12-21T12:00:00-03:00",
+   "type": "post",
+   "text": "Pagamento simples e seguro 💳\n\nMetade para iniciar, metade na entrega, tudo via Pix.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #edicaodevideo #reelsinstagram #criadordeconteudo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/33.png",
+     "metadata": {
+      "altText": "Post EditaMais: Como funciona o pagamento?"
+     }
+    }
+   }
+  },
+  {
+   "n": 34,
+   "dueAt": "2026-12-21T19:00:00-03:00",
+   "type": "post",
+   "text": "5 ideias de Reel para gravar ainda hoje 💡\n\nEscolhe uma, grava e manda pra gente.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/34.png",
+     "metadata": {
+      "altText": "Post EditaMais: Sem ideia do que gravar?"
+     }
+    }
+   }
+  },
+  {
+   "n": 35,
+   "dueAt": "2026-12-22T12:00:00-03:00",
+   "type": "post",
+   "text": "Cada Reel da CoreLab segue a identidade visual do estúdio: preto e azul royal. 🎨\n\nSua marca também pode ter um padrão próprio nos vídeos.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #portfolio #academia #eletroestimulacao",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/35.png",
+     "metadata": {
+      "altText": "Post EditaMais: Força, ritmo e identidade"
+     }
+    }
+   }
+  },
+  {
+   "n": 36,
+   "dueAt": "2026-12-22T19:00:00-03:00",
+   "type": "post",
+   "text": "Primeira vez contratando edição? Começa pelo Combo 10. 🚀\n\n10 Reels de até 30s por R$ 390.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #edicaodereels #promocao #empreendedorismo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/36.png",
+     "metadata": {
+      "altText": "Post EditaMais: Comece com 10"
+     }
+    }
+   }
+  },
+  {
+   "n": 37,
+   "dueAt": "2026-12-23T12:00:00-03:00",
+   "type": "post",
+   "text": "Salão e barbearia: o antes e depois é conteúdo pronto. ✂️\n\nGrava o processo, a gente acelera, corta e coloca trilha.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #marketinglocal #pequenosnegocios #videomarketing",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/37.png",
+     "metadata": {
+      "altText": "Post EditaMais: Transformação em 15 segundos"
+     }
+    }
+   }
+  },
+  {
+   "n": 38,
+   "dueAt": "2026-12-23T19:00:00-03:00",
+   "type": "post",
+   "text": "Contratar é rápido 👇\nChama no WhatsApp, escolhe o combo, envia o material e recebe os Reels prontos.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/38.png",
+     "metadata": {
+      "altText": "Post EditaMais: Como contratar"
+     }
+    }
+   }
+  },
+  {
+   "n": 39,
+   "dueAt": "2026-12-24T12:00:00-03:00",
+   "type": "post",
+   "text": "Vídeo deitado no Reels perde espaço na tela. 📱\n\nEntregamos sempre no formato vertical 9:16, pronto para cada rede.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/39.png",
+     "metadata": {
+      "altText": "Post EditaMais: 9:16 formato vertical — o formato certo para Reels, TikTok e Shorts"
+     }
+    }
+   }
+  },
+  {
+   "n": 40,
+   "dueAt": "2026-12-24T19:00:00-03:00",
+   "type": "post",
+   "text": "Uma ideia por Reel. ✂️\n\nVídeo longo? A gente transforma em vários Reels curtos.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/40.png",
+     "metadata": {
+      "altText": "Post EditaMais: VÍDEO LONGO × REEL CURTO"
+     }
+    }
+   }
+  },
+  {
+   "n": 41,
+   "dueAt": "2026-12-25T12:00:00-03:00",
+   "type": "reel",
+   "text": "Supino, ritmo e legenda 💪 Mais um Reel da série CoreLab EMS.\n\nConteúdo de treino que dá vontade de assistir até o fim.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #portfolio #academia #eletroestimulacao",
+   "asset": {
+    "video": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/reels/corelab-aluno3.mp4"
+    }
+   }
+  },
+  {
+   "n": 42,
+   "dueAt": "2026-12-25T19:00:00-03:00",
+   "type": "post",
+   "text": "Inversor, placas, economia na conta: vídeo explica melhor que texto. ☀️\n\nFazemos Reels explicativos com animação para empresas de energia solar.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #marketinglocal #pequenosnegocios #videomarketing",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/42.png",
+     "metadata": {
+      "altText": "Post EditaMais: Explique o que é complicado"
+     }
+    }
+   }
+  },
+  {
+   "n": 43,
+   "dueAt": "2026-12-26T12:00:00-03:00",
+   "type": "post",
+   "text": "Nosso foco é edição 🎬\n\nVocê grava (com nossas dicas), a gente transforma em Reel profissional.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #edicaodevideo #reelsinstagram #criadordeconteudo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/43.png",
+     "metadata": {
+      "altText": "Post EditaMais: Vocês gravam também?"
+     }
+    }
+   }
+  },
+  {
+   "n": 44,
+   "dueAt": "2026-12-26T19:00:00-03:00",
+   "type": "post",
+   "text": "Áudio ruim faz a pessoa passar o Reel em segundos. 🎙️\n\nCapricha na gravação — e o tratamento de áudio fica com a gente.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/44.png",
+     "metadata": {
+      "altText": "Post EditaMais: Som limpo prende mais"
+     }
+    }
+   }
+  },
+  {
+   "n": 45,
+   "dueAt": "2026-12-27T12:00:00-03:00",
+   "type": "post",
+   "text": "Rapidez sem perder qualidade ⚡\n\nEntrega em até 2 dias úteis em todos os combos.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #edicaodereels #promocao #empreendedorismo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/45.png",
+     "metadata": {
+      "altText": "Post EditaMais: Até 2 dias úteis."
+     }
+    }
+   }
+  },
+  {
+   "n": 46,
+   "dueAt": "2026-12-27T19:00:00-03:00",
+   "type": "post",
+   "text": "Série de Reels = perfil sempre ativo 📈\n\nFoi assim com a CoreLab EMS: um Reel por aluno, semana após semana.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #portfolio #academia #eletroestimulacao",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/46.png",
+     "metadata": {
+      "altText": "Post EditaMais: Constância que aparece"
+     }
+    }
+   }
+  },
+  {
+   "n": 47,
+   "dueAt": "2026-12-28T12:00:00-03:00",
+   "type": "post",
+   "text": "Loja física ou online: vídeo do produto sendo usado converte mais que foto parada. 🛍️\n\nGrava, manda, a gente edita.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #marketinglocal #pequenosnegocios #videomarketing",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/47.png",
+     "metadata": {
+      "altText": "Post EditaMais: Produto na mão vende mais"
+     }
+    }
+   }
+  },
+  {
+   "n": 48,
+   "dueAt": "2026-12-28T19:00:00-03:00",
+   "type": "post",
+   "text": "Começar a postar com constância custa menos do que parece. 💚\n\nCombo 10 por R$ 390.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #edicaodereels #promocao #empreendedorismo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/48.png",
+     "metadata": {
+      "altText": "Post EditaMais: R$ 390 Combo 10 — o jeito mais fácil de começar"
+     }
+    }
+   }
+  },
+  {
+   "n": 49,
+   "dueAt": "2026-12-29T12:00:00-03:00",
+   "type": "post",
+   "text": "O segredo de quem posta todo dia: gravar em lote. 📅\n\nUm dia de gravação rende o mês inteiro de Reels.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/49.png",
+     "metadata": {
+      "altText": "Post EditaMais: 30 Reels sem estresse"
+     }
+    }
+   }
+  },
+  {
+   "n": 50,
+   "dueAt": "2026-12-29T19:00:00-03:00",
+   "type": "post",
+   "text": "Divisão justa 🤝\n\nVocê aparece, a gente cuida de todo o resto.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/50.png",
+     "metadata": {
+      "altText": "Post EditaMais: O QUE VOCÊ FAZ × O QUE A GENTE FAZ"
+     }
+    }
+   }
+  },
+  {
+   "n": 51,
+   "dueAt": "2026-12-30T12:00:00-03:00",
+   "type": "reel",
+   "text": "Último da série que mostramos por aqui 🎬 CoreLab EMS.\n\nQuer ver o seu negócio com Reels assim? Chama a gente.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #portfolio #academia #eletroestimulacao",
+   "asset": {
+    "video": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/reels/corelab-coque.mp4"
+    }
+   }
+  },
+  {
+   "n": 52,
+   "dueAt": "2026-12-30T19:00:00-03:00",
+   "type": "post",
+   "text": "Cada dúvida que seu cliente pergunta pode virar um Reel. ⚖️🦷📊\n\nVocê grava a resposta, a gente edita com legenda e identidade visual.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #marketinglocal #pequenosnegocios #videomarketing",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/52.png",
+     "metadata": {
+      "altText": "Post EditaMais: Responda uma dúvida por Reel"
+     }
+    }
+   }
+  },
+  {
+   "n": 53,
+   "dueAt": "2026-12-31T12:00:00-03:00",
+   "type": "post",
+   "text": "Combo 30: o favorito de quem quer crescer rápido ⭐\n\n30 Reels por R$ 690, com capa e prioridade na fila.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/53.png",
+     "metadata": {
+      "altText": "Post EditaMais: O pacote mais escolhido"
+     }
+    }
+   }
+  },
+  {
+   "n": 54,
+   "dueAt": "2026-12-31T19:00:00-03:00",
+   "type": "post",
+   "text": "De Itu para todo o Brasil 🇧🇷\n\nO material chega online e os Reels voltam prontos, onde você estiver.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #edicaodevideo #reelsinstagram #criadordeconteudo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/54.png",
+     "metadata": {
+      "altText": "Post EditaMais: Atendem só Itu?"
+     }
+    }
+   }
+  },
+  {
+   "n": 55,
+   "dueAt": "2027-01-01T12:00:00-03:00",
+   "type": "post",
+   "text": "Nossa promessa em uma frase. 🎬\n\nVocê grava, a gente edita.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/55.png",
+     "metadata": {
+      "altText": "Post EditaMais: Você grava. A gente edita."
+     }
+    }
+   }
+  },
+  {
+   "n": 56,
+   "dueAt": "2027-01-01T19:00:00-03:00",
+   "type": "post",
+   "text": "Reel sem chamada para ação desperdiça a atenção que conquistou. 📣\n\nNo final do vídeo, diga claramente o próximo passo.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/56.png",
+     "metadata": {
+      "altText": "Post EditaMais: Termine com uma ação clara"
+     }
+    }
+   }
+  },
+  {
+   "n": 57,
+   "dueAt": "2027-01-02T12:00:00-03:00",
+   "type": "post",
+   "text": "Ano novo, perfil novo. 🎆\n\nGaranta seu combo de Reels e comece janeiro com conteúdo todo dia.\n\n👉 Chama no WhatsApp pelo link da bio.\n\n#reels #edicaodevideo #editamais #edicaodereels #promocao #empreendedorismo",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/57.png",
+     "metadata": {
+      "altText": "Post EditaMais: Janeiro com Reel todo dia?"
+     }
+    }
+   }
+  },
+  {
+   "n": 58,
+   "dueAt": "2027-01-02T19:00:00-03:00",
+   "type": "post",
+   "text": "Tudo online, sem sair de casa. 💬\n\nVocê manda o material, aprova pelo WhatsApp e recebe o Reel pronto — esteja onde estiver.\n\n👉 Fale com a gente pelo link da bio.\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/58.png",
+     "metadata": {
+      "altText": "Post EditaMais: 100% online — do primeiro contato à entrega do Reel"
+     }
+    }
+   }
+  },
+  {
+   "n": 59,
+   "dueAt": "2027-01-03T12:00:00-03:00",
+   "type": "post",
+   "text": "Conteúdo com intenção 🎯\n\nCada Reel que editamos tem gancho, mensagem e chamada para ação.\n\n💬 Manda um direct ou chama no WhatsApp (link na bio).\n\n#reels #edicaodevideo #editamais #dicasdereels #marketingdigital #instagramparanegocios",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/59.png",
+     "metadata": {
+      "altText": "Post EditaMais: POSTAR POR POSTAR × COM ESTRATÉGIA"
+     }
+    }
+   }
+  },
+  {
+   "n": 60,
+   "dueAt": "2027-01-03T19:00:00-03:00",
+   "type": "post",
+   "text": "Se você chegou até aqui, já sabe como funciona. 😉\n\nChama a gente e começa a postar com constância.\n\n👉 Orçamento sem compromisso no link da bio.\n\n#reels #edicaodevideo #editamais #videomaker #socialmedia #conteudodigital",
+   "asset": {
+    "image": {
+     "url": "https://raw.githubusercontent.com/contatoamauriramirez-dotcom/studiovortex-site/main/editamais/instagram/agenda/posts/60.png",
+     "metadata": {
+      "altText": "Post EditaMais: Bora começar?"
+     }
+    }
+   }
+  }
+ ]
+}
