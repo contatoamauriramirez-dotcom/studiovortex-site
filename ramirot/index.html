@@ -4,277 +4,337 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RamirOT — Servidor de Tibia 15 com magias exclusivas</title>
-<meta name="description" content="RamirOT: servidor de Tibia 15.11 com magias exclusivas, rates amigáveis e novos sistemas a caminho. Em fase de testes.">
-<meta name="theme-color" content="#0b0907">
+<meta name="description" content="RamirOT: servidor de Tibia 15.11 em beta aberto, com magias exclusivas, exp 10x e novos sistemas a caminho. Crie sua conta e baixe o jogo.">
+<meta name="theme-color" content="#120c07">
 <meta property="og:title" content="RamirOT — Tibia 15 com magias exclusivas">
-<meta property="og:description" content="Servidor de Tibia em testes: magias próprias, exp 10x e sistemas novos a caminho.">
+<meta property="og:description" content="Beta aberto: crie sua conta, baixe o jogo e teste as magias que só existem aqui.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='22' fill='%23f5b041'/%3E%3Cg stroke='%23f5b041' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M50 8v14M50 78v14M8 50h14M78 50h14M20 20l10 10M70 70l10 10M80 20L70 30M30 70L20 80'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Merriweather:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
- --bg:#0b0907;--bg2:#120e0a;--card:#16110c;--line:#2e241a;--txt:#f3ece2;--mute:#b3a594;
- --gold:#f5b041;--ember:#ff6a2b;--deep:#7a2a0c;
- --fire:#ff7a2f;--nature:#5fd38a;--earth:#c9a26b;--holy:#ffe08a;--arcane:#9b8cff;
+ --noite:#0d0a07;--pedra:#2a2118;--pedra2:#3a2d20;--bronze:#9c7a44;--ouro:#f2c062;--brasa:#ff7a2f;
+ --perg:#f1e3c8;--perg2:#e6d3ae;--tinta:#2b1d10;--tinta2:#5b4630;--linha:#b99b6b;--verde:#2f7d32;--vermelho:#a33a22;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-h1,h2,h3,.logo{font-family:Cinzel,Georgia,serif}
+html{scroll-behavior:smooth;background:#0d0a07}
+body{margin:0;color:var(--tinta);font:15px/1.6 Merriweather,Georgia,serif;
+ background:
+  radial-gradient(ellipse 80% 40% at 50% 0%,rgba(242,160,60,.25),transparent 70%),
+  radial-gradient(ellipse 60% 50% at 10% 100%,rgba(255,106,43,.10),transparent 70%),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 6px),
+  linear-gradient(180deg,#1b120a,#0d0a07 40%,#0d0a07);
+ background-color:#0d0a07}
+a{color:#7a3b10}
+h1,h2,h3,.cab{font-family:Cinzel,Georgia,serif}
 
-/* topo */
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;position:relative;z-index:2}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;font-size:22px;letter-spacing:.06em}
-.logo b{color:var(--gold)}
-nav a{color:var(--mute);text-decoration:none;font-size:15px;margin-left:22px}
-nav a:hover{color:var(--txt)}
+/* ===== topo com paisagem ===== */
+.topo{position:relative;height:260px;overflow:hidden;border-bottom:3px solid var(--bronze);box-shadow:0 6px 30px rgba(0,0,0,.6)}
+.topo svg.paisagem{position:absolute;inset:0;width:100%;height:100%}
+.marca{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;color:#fff3d6;text-shadow:0 4px 18px rgba(0,0,0,.8),0 0 30px rgba(242,160,60,.45)}
+.marca .nome{font:800 clamp(46px,8vw,86px)/1 Cinzel,serif;letter-spacing:.06em}
+.marca .nome b{color:var(--ouro)}
+.marca .sub{font:600 13px Inter,sans-serif;letter-spacing:.32em;white-space:nowrap;text-transform:uppercase;color:#f5dcae;margin-top:6px}
 
-/* hero */
-.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-.hero:before{content:"";position:absolute;inset:0;background:
- radial-gradient(ellipse 60% 55% at 72% 38%,rgba(245,176,65,.22),transparent 70%),
- radial-gradient(ellipse 50% 60% at 15% 100%,rgba(255,106,43,.14),transparent 70%),
- linear-gradient(180deg,#0b0907,#120c07 70%,#0b0907)}
-.embers{position:absolute;inset:0;pointer-events:none}
-.embers i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--ember);box-shadow:0 0 8px var(--ember);opacity:0;animation:sobe linear infinite}
-@keyframes sobe{0%{transform:translateY(0);opacity:0}10%{opacity:.9}100%{transform:translateY(-520px) translateX(30px);opacity:0}}
-.hero-in{position:relative;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:30px;padding:40px 0 70px}
-.badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(245,176,65,.35);padding:6px 13px;border-radius:99px;background:rgba(245,176,65,.06)}
-.badge:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pisca 1.6s infinite}
-@keyframes pisca{50%{opacity:.3}}
-h1{font-weight:800;font-size:clamp(40px,6.2vw,74px);line-height:1.02;letter-spacing:.01em;margin:20px 0 16px}
-h1 span{background:linear-gradient(90deg,var(--gold),var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{color:var(--mute);font-size:18px;max-width:560px;margin:0 0 28px}
-.ctas{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:12px;font-weight:600;text-decoration:none;transition:transform .2s,box-shadow .2s}
-.btn:hover{transform:translateY(-2px)}
-.btn.gold{background:linear-gradient(180deg,#ffc35a,#e0901f);color:#1a1006;box-shadow:0 10px 30px rgba(245,176,65,.25)}
-.btn.ghost{border:1px solid var(--line);background:rgba(255,255,255,.02)}
-.sol{width:100%;max-width:400px;justify-self:center;filter:drop-shadow(0 0 40px rgba(245,176,65,.35))}
-.sol .raios{transform-origin:200px 200px;animation:gira 40s linear infinite}
-@keyframes gira{to{transform:rotate(360deg)}}
+/* ===== grade ===== */
+.grade{max-width:1180px;margin:-34px auto 0;padding:0 14px 40px;display:grid;grid-template-columns:210px 1fr 240px;gap:16px;position:relative;z-index:2}
 
-/* status */
-.status{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:-36px 0 0;position:relative;z-index:2}
-.status div{background:var(--card);padding:18px 20px}
-.status small{display:block;color:var(--mute);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
-.status strong{font-size:20px;font-family:Cinzel,serif}
-.status .on strong{color:var(--gold)}
+/* caixas de pedra (laterais) */
+.caixa{background:linear-gradient(180deg,var(--pedra2),var(--pedra));border:2px solid #120c06;outline:1px solid var(--bronze);outline-offset:-4px;border-radius:6px;margin-bottom:14px;box-shadow:0 8px 20px rgba(0,0,0,.45);overflow:hidden}
+.caixa .cab{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:14px;font-weight:800;letter-spacing:.06em;color:var(--ouro);background:linear-gradient(180deg,#4a3826,#2c2116);border-bottom:1px solid var(--bronze);text-shadow:0 1px 0 #000}
+.caixa .cab:before{content:"";width:8px;height:8px;transform:rotate(45deg);background:var(--brasa);box-shadow:0 0 8px var(--brasa)}
+.menu a{display:block;padding:7px 14px 7px 22px;color:#e9d9bb;text-decoration:none;font:600 13px Inter,sans-serif;border-bottom:1px solid rgba(0,0,0,.35);position:relative}
+.menu a:before{content:"›";position:absolute;left:10px;color:var(--bronze)}
+.menu a:hover{background:rgba(242,192,98,.08);color:#fff}
 
-/* seções */
-section{padding:80px 0 0}
-.sec-head{max-width:640px;margin-bottom:30px}
-.kicker{color:var(--ember);font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
-h2{font-size:clamp(28px,4vw,40px);margin:8px 0 10px;letter-spacing:.01em}
-.sec-head p{color:var(--mute);margin:0}
+.acoes{padding:12px;display:grid;gap:9px}
+.bt{display:block;text-align:center;text-decoration:none;font:800 15px Cinzel,serif;letter-spacing:.04em;padding:11px 8px;border-radius:5px;border:2px solid #120c06;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 #120c06}
+.bt.ouro{background:linear-gradient(180deg,#ffd27a,#d28a1c);color:#2a1606}
+.bt.verde{background:linear-gradient(180deg,#6fbf55,#2f7d32);color:#08200a}
+.bt:hover{filter:brightness(1.08)}
+.bt:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 #120c06}
+.bt small{display:block;font:600 11px Inter,sans-serif;letter-spacing:0;opacity:.8}
 
-/* magias */
-.magias{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.magia{position:relative;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:22px;overflow:hidden;transition:transform .2s,border-color .2s}
-.magia:hover{transform:translateY(-4px);border-color:var(--c)}
-.magia:after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 70%);opacity:.18}
-.ico{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:14px}
-.ico svg{width:28px;height:28px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.voc{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c);font-weight:600}
-.magia h3{font-size:20px;margin:4px 0 8px}
-.magia p{color:var(--mute);font-size:14px;margin:0 0 14px}
-.words{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-size:14px;padding:6px 10px;border-radius:8px;background:#0b0907;border:1px dashed var(--line);color:var(--txt)}
-.dica{margin-top:16px;color:var(--mute);font-size:14px}
-.dica code{color:var(--gold)}
+.info{padding:10px 12px;color:#e9d9bb;font:13px/1.5 Inter,sans-serif}
+.info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.info dt{color:#b9a27e}.info dd{margin:0;text-align:right;font-weight:600}
+.online{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:600}
+.online i{width:10px;height:10px;border-radius:50%;background:#59d36a;box-shadow:0 0 10px #59d36a}
+.info ul{margin:0;padding-left:18px}.info li{margin:3px 0}
+.info code{color:var(--ouro);font-size:12px}
+.destaque{display:flex;gap:10px;align-items:center}
+.destaque svg{flex:none;width:58px;height:58px}
+
+/* ===== centro: pergaminho ===== */
+.centro{min-width:0}
+.perg{background:
+  radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.35),transparent 50%),
+  radial-gradient(ellipse at 100% 100%,rgba(120,80,30,.15),transparent 60%),
+  linear-gradient(180deg,var(--perg),var(--perg2));
+ border:2px solid #120c06;outline:1px solid var(--bronze);outline-offset:-5px;border-radius:6px;margin-bottom:16px;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.perg>.cab{padding:10px 16px;font-size:17px;font-weight:800;color:var(--ouro);background:linear-gradient(180deg,#4a3826,#2c2116);border-bottom:2px solid var(--bronze);border-radius:4px 4px 0 0;letter-spacing:.05em;text-shadow:0 1px 0 #000}
+.conteudo{padding:16px 20px 18px}
+
+/* ticker */
+.ticker{list-style:none;margin:0;padding:0}
+.ticker li{display:grid;grid-template-columns:88px 22px 1fr;gap:8px;align-items:start;padding:8px 2px;border-bottom:1px dashed var(--linha)}
+.ticker li:last-child{border:0}
+.ticker time{font:600 12px Inter,sans-serif;color:var(--tinta2);padding-top:2px}
+.ticker .ic{width:18px;height:18px;border-radius:4px;display:grid;place-items:center;font:800 11px Inter,sans-serif;color:#fff}
+.ic.n{background:var(--vermelho)}.ic.s{background:#356a9c}.ic.c{background:var(--verde)}
+
+/* artigos */
+.art h2{font-size:22px;margin:0 0 2px;color:#3a2410}
+.art .data{font:600 12px Inter,sans-serif;color:var(--tinta2);margin-bottom:10px}
+.art p{margin:0 0 12px}
+.letra:first-letter{float:left;font:800 46px/0.9 Cinzel,serif;color:#8a3a10;padding:4px 8px 0 0}
+
+/* magias em tabela */
+.tabela{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 4px}
+.tabela th{background:#5a4128;color:#f6e6c6;font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:8px 10px}
+.tabela td{padding:9px 10px;border-bottom:1px solid var(--linha);vertical-align:top}
+.tabela tr:nth-child(even) td{background:rgba(120,80,30,.07)}
+.tabela .w{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:#7a2d08;white-space:nowrap}
+.voc{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--tinta2)}
 
 /* sistemas */
-.sistemas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.sis{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--card)}
-.sis .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.sis h3{font-size:18px;margin:0}
-.pill{font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
-.pill.prox{color:var(--gold);border-color:rgba(245,176,65,.4)}
-.sis p{color:var(--mute);margin:0;font-size:14px}
+.sist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sist div{border:1px solid var(--linha);background:rgba(255,255,255,.35);border-radius:5px;padding:10px 12px}
+.sist h3{font-size:15px;margin:0 0 3px;display:flex;justify-content:space-between;gap:8px;align-items:center;color:#3a2410}
+.sist p{margin:0;font-size:13px;color:var(--tinta2)}
+.tag{font:700 10px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:99px;background:#d9c49b;color:#5b4630;white-space:nowrap}
+.tag.prox{background:#f2c062;color:#3a2006}
 
-/* como jogar */
-.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:p}
-.passo{border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--card);position:relative}
-.passo:before{counter-increment:p;content:counter(p);font-family:Cinzel,serif;font-size:44px;font-weight:800;color:rgba(245,176,65,.25);position:absolute;right:18px;top:8px}
-.passo h3{font-size:18px;margin:0 0 6px}
-.passo p{color:var(--mute);margin:0;font-size:14px}
-.passo .pill{display:inline-block;margin-top:12px;text-decoration:none}
-.passo code{color:var(--gold)}
+/* passos */
+.passos{counter-reset:p;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.passos li{position:relative;padding:10px 12px 10px 52px;border:1px solid var(--linha);border-radius:5px;background:rgba(255,255,255,.35)}
+.passos li:before{counter-increment:p;content:counter(p);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 15px Cinzel,serif;color:#2a1606;background:linear-gradient(180deg,#ffd27a,#d28a1c);border:1px solid #6b4a1a}
+.passos b{color:#3a2410}
+.aviso{font-size:13px;color:var(--tinta2);background:rgba(163,58,34,.08);border-left:3px solid var(--vermelho);padding:8px 12px;margin-top:12px}
 
-/* chamada final */
-.final{margin:80px 0 0;padding:44px;border-radius:24px;border:1px solid rgba(245,176,65,.3);background:radial-gradient(ellipse at 80% 0%,rgba(245,176,65,.18),transparent 60%),var(--card);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}
-.final h2{margin:0 0 6px}
-.final p{color:var(--mute);margin:0;max-width:560px}
+details{border-bottom:1px solid var(--linha);padding:8px 0}
+details:last-child{border:0}
+summary{cursor:pointer;font-weight:700;color:#3a2410}
+details p{margin:6px 0 2px;font-size:14px}
 
-footer{color:var(--mute);font-size:13px;padding:44px 0 50px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
-footer a{color:var(--mute)}
-.legal{max-width:640px}
+footer{max-width:1180px;margin:0 auto;padding:0 14px 40px;color:#a8946f;font:12px/1.6 Inter,sans-serif;text-align:center}
+footer a{color:#d8b878}
 
-@media (max-width:860px){
- .hero-in{grid-template-columns:1fr;padding-top:10px}
- .sol{max-width:240px;order:-1}
- .status{grid-template-columns:repeat(2,1fr)}
- .status div:last-child{grid-column:span 2}
- .passos{grid-template-columns:1fr}
- nav a:not(:last-child){display:none}
- .final{padding:30px 24px}
+@media (max-width:980px){
+ .grade{grid-template-columns:1fr;margin-top:-24px}
+ .esq{order:1}.centro{order:2}.dir{order:3}
+ .esq .menu{display:none}
+ .sist{grid-template-columns:1fr}
+ .topo{height:200px}
+ .marca .sub{letter-spacing:.14em;font-size:11px}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:560px){
+ .ticker li{grid-template-columns:70px 20px 1fr}
+ .tabela .desc{display:none}
+ .conteudo{padding:14px}
+}
+.brasa{animation:brilho 3s ease-in-out infinite}
+@keyframes brilho{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 
-<div class="hero">
- <div class="embers" aria-hidden="true" id="brasas"></div>
- <div class="wrap">
-  <header>
-   <a class="logo" href="/ramirot/" aria-label="RamirOT">
-    <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="20" fill="#f5b041"/><g stroke="#f5b041" stroke-width="7" stroke-linecap="round"><path d="M50 8v14M50 78v14M8 50h14M78 50h14M20 20l10 10M70 70l10 10M80 20L70 30M30 70L20 80"/></g></svg>
-    <span>RAMIR<b>OT</b></span>
-   </a>
-   <nav><a href="#magias">Magias</a><a href="#sistemas">Sistemas</a><a href="#jogar">Como jogar</a><a href="/">Studio Vortex</a></nav>
-  </header>
+<header class="topo">
+ <svg class="paisagem" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+   <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1608"/><stop offset=".55" stop-color="#a4481a"/><stop offset="1" stop-color="#f2a64a"/></linearGradient>
+   <radialGradient id="solg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff2c0"/><stop offset=".5" stop-color="#ffc35a"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="260" fill="url(#ceu)"/>
+  <circle class="brasa" cx="600" cy="200" r="150" fill="url(#solg)" opacity=".85"/>
+  <circle cx="600" cy="205" r="46" fill="#fff0c2" opacity=".9"/>
+  <path d="M0 200 L90 150 L170 185 L260 120 L350 175 L430 140 L520 190 L600 165 L690 195 L780 130 L870 180 L960 125 L1050 170 L1130 140 L1200 165 V260 H0Z" fill="#4a2410" opacity=".85"/>
+  <path d="M0 225 L120 190 L220 215 L330 180 L440 220 L560 200 L700 225 L820 190 L930 218 L1050 192 L1200 215 V260 H0Z" fill="#2a1408"/>
+  <g fill="#170b04">
+   <rect x="140" y="150" width="70" height="80"/><rect x="132" y="140" width="14" height="22"/><rect x="204" y="140" width="14" height="22"/>
+   <rect x="160" y="118" width="30" height="40"/><polygon points="155,120 175,92 195,120"/>
+   <rect x="980" y="160" width="90" height="70"/><rect x="1000" y="128" width="22" height="40"/><polygon points="996,130 1011,104 1026,130"/>
+   <rect x="1040" y="140" width="18" height="30"/><polygon points="1036,142 1049,122 1062,142"/>
+  </g>
+  <path d="M0 240 Q300 228 600 242 T1200 238 V260 H0Z" fill="#0d0a07"/>
+ </svg>
+ <div class="marca">
+  <div class="nome">RAMIR<b>OT</b></div>
+  <div class="sub">Servidor de Tibia · Beta aberto</div>
+ </div>
+</header>
 
-  <div class="hero-in">
-   <div>
-    <span class="badge">Beta aberto</span>
-    <h1>Um Tibia com <span>a nossa cara</span>.</h1>
-    <p class="lead">Servidor na versão 15 com magias que você não encontra em nenhum outro lugar, rates amigáveis e sistemas novos chegando um por um.</p>
-    <div class="ctas">
-     <a class="btn gold" href="/ramirot/download/RamirOT.zip" download>Baixar o jogo →</a>
-     <a class="btn ghost" href="http://mcgraw-retrieved.tun.ply.gg:46739/criar-conta" target="_blank" rel="noopener">Criar conta</a>
+<div class="grade">
+
+ <aside class="esq">
+  <div class="caixa">
+   <div class="cab">Jogar agora</div>
+   <div class="acoes">
+    <a class="bt verde" href="http://mcgraw-retrieved.tun.ply.gg:46739/criar-conta" target="_blank" rel="noopener">Criar conta<small>grátis, em 1 minuto</small></a>
+    <a class="bt ouro" href="/ramirot/download/RamirOT.zip" download>Baixar o jogo<small>Windows · 44 MB</small></a>
+   </div>
+  </div>
+
+  <nav class="caixa menu" aria-label="Notícias">
+   <div class="cab">Notícias</div>
+   <a href="#ticker">Últimas novidades</a>
+   <a href="#lancamento">Artigo em destaque</a>
+   <a href="#magias">Magias exclusivas</a>
+   <a href="#sistemas">Sistemas a caminho</a>
+  </nav>
+  <nav class="caixa menu" aria-label="Conta">
+   <div class="cab">Conta</div>
+   <a href="http://mcgraw-retrieved.tun.ply.gg:46739/criar-conta" target="_blank" rel="noopener">Criar conta</a>
+   <a href="/ramirot/download/RamirOT.zip" download>Baixar cliente</a>
+   <a href="#jogar">Como jogar</a>
+  </nav>
+  <nav class="caixa menu" aria-label="Comunidade">
+   <div class="cab">Comunidade</div>
+   <a href="https://wa.me/5511997623229?text=Oi!%20Estou%20jogando%20o%20RamirOT%20e..." target="_blank" rel="noopener">Falar no WhatsApp</a>
+   <a href="#faq">Perguntas frequentes</a>
+   <a href="/">Studio Vortex</a>
+  </nav>
+ </aside>
+
+ <main class="centro">
+
+  <section class="perg" id="ticker">
+   <div class="cab">Últimas novidades</div>
+   <div class="conteudo">
+    <ul class="ticker">
+     <li><time datetime="2026-12-06">06/12/2026</time><span class="ic n">N</span><span>O <b>beta aberto</b> começou! Crie sua conta, baixe o cliente e entre em Thais.</span></li>
+     <li><time datetime="2026-12-06">06/12/2026</time><span class="ic c">C</span><span>Cinco magias exclusivas já estão no ar. Digite <b>!magias</b> no jogo para ver a lista.</span></li>
+     <li><time datetime="2026-12-06">06/12/2026</time><span class="ic s">S</span><span>Rates do beta: experiência 10x, skill e magic 5x, loot 2x e premium grátis para todos.</span></li>
+     <li><time datetime="2026-12-06">06/12/2026</time><span class="ic n">N</span><span>Próximos na fila: <b>Bosses Diários</b> e <b>Monstros de Elite</b>.</span></li>
+    </ul>
+   </div>
+  </section>
+
+  <article class="perg art" id="lancamento">
+   <div class="cab">Artigo em destaque</div>
+   <div class="conteudo">
+    <h2>O RamirOT abriu as portas</h2>
+    <div class="data">06 de dezembro de 2026</div>
+    <p class="letra">Bem-vindo, aventureiro! O RamirOT é um servidor de Tibia na versão 15.11, feito para quem gosta do jogo de sempre, mas com uma pitada de coisa nova. Cada vocação ganhou um poder que não existe em nenhum outro lugar, e o servidor vai crescer aos poucos, com sistemas novos entrando um de cada vez.</p>
+    <p>Estamos em <b>beta aberto</b>: dá para criar conta, jogar e testar tudo. Em troca, pedimos uma coisa só, que você conte o que achou. Bugs, ideias e reclamações ajudam a decidir o que vem depois.</p>
+    <p>Seu personagem nasce no <b>level 8, em Thais</b>, já com a vocação escolhida. As rates estão generosas para o teste: experiência 10x, skill e magic level 5x, loot 2x, e todo mundo é premium.</p>
+    <p><b>Nos vemos em Thais!</b><br>— Equipe RamirOT</p>
+   </div>
+  </article>
+
+  <section class="perg art" id="magias">
+   <div class="cab">Magias exclusivas</div>
+   <div class="conteudo">
+    <p>Fale as palavras mágicas no chat do jogo. As magias de ataque e cura pedem level 20.</p>
+    <table class="tabela">
+     <thead><tr><th>Magia</th><th>Palavras</th><th class="desc">Efeito</th></tr></thead>
+     <tbody>
+      <tr><td><b>Explosão Solar</b><br><span class="voc">Sorcerer</span></td><td class="w">exevo ramirez</td><td class="desc">Explosão de fogo em volta de você, com fogos de artifício no final.</td></tr>
+      <tr><td><b>Bênção da Natureza</b><br><span class="voc">Druid</span></td><td class="w">exura ramirez</td><td class="desc">Cura forte, tira a paralisia e deixa você mais rápido por 10 segundos.</td></tr>
+      <tr><td><b>Terremoto</b><br><span class="voc">Knight</span></td><td class="w">exori ramirez</td><td class="desc">Golpe com a arma que faz o chão tremer e acerta todos em volta.</td></tr>
+      <tr><td><b>Raio Sagrado</b><br><span class="voc">Paladin</span></td><td class="w">exevo san ramirez</td><td class="desc">Raio de luz sagrada em linha reta, na direção em que você olha.</td></tr>
+      <tr><td><b>Voltar pra Casa</b><br><span class="voc">Todas · level 8</span></td><td class="w">utevo ramirez</td><td class="desc">Leva você ao templo da sua cidade. Não funciona durante combate.</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </section>
+
+  <section class="perg art" id="sistemas">
+   <div class="cab">Sistemas a caminho</div>
+   <div class="conteudo">
+    <p>O RamirOT cresce aos poucos. Cada sistema só entra no ar depois de testado.</p>
+    <div class="sist">
+     <div><h3>Bosses Diários <span class="tag prox">Próximo</span></h3><p>Um chefe por faixa de level, todo dia, com recompensa para quem participar.</p></div>
+     <div><h3>Monstros de Elite <span class="tag prox">Próximo</span></h3><p>Versões mais fortes dos monstros, que aparecem de surpresa e dão loot melhor.</p></div>
+     <div><h3>Raridade e Orbs <span class="tag">Em breve</span></h3><p>Itens com raridade e atributos extras, encantados com orbs.</p></div>
+     <div><h3>Treino Inteligente <span class="tag">Em breve</span></h3><p>Criatura de treino invocável e área segura com bônus para subir skill.</p></div>
+     <div><h3>Crafting <span class="tag">Em breve</span></h3><p>Junte materiais das hunts e fabrique seus próprios equipamentos.</p></div>
+     <div><h3>Campo de Batalha <span class="tag">Em breve</span></h3><p>Evento PvP em equipes, com duas facções disputando a arena.</p></div>
     </div>
    </div>
-   <svg class="sol" viewBox="0 0 400 400" aria-hidden="true">
-    <defs>
-     <radialGradient id="nucleo" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f5b041"/><stop offset="1" stop-color="#c2410c"/></radialGradient>
-     <linearGradient id="raio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/></linearGradient>
-    </defs>
-    <g class="raios" fill="url(#raio)">
-     <path d="M200 10 L214 120 L186 120Z"/><path d="M200 390 L186 280 L214 280Z"/>
-     <path d="M10 200 L120 186 L120 214Z"/><path d="M390 200 L280 214 L280 186Z"/>
-     <path d="M66 66 L150 140 L140 150Z"/><path d="M334 334 L250 260 L260 250Z"/>
-     <path d="M334 66 L260 150 L250 140Z"/><path d="M66 334 L140 250 L150 260Z"/>
-    </g>
-    <circle cx="200" cy="200" r="98" fill="none" stroke="#f5b041" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 10"/>
-    <circle cx="200" cy="200" r="78" fill="url(#nucleo)"/>
-    <circle cx="200" cy="200" r="78" fill="none" stroke="#fff3c4" stroke-opacity=".5" stroke-width="2"/>
-   </svg>
+  </section>
+
+  <section class="perg art" id="jogar">
+   <div class="cab">Como jogar</div>
+   <div class="conteudo">
+    <ol class="passos">
+     <li><b>Crie sua conta.</b> Escolha e-mail, senha, nome do personagem e vocação em <a href="http://mcgraw-retrieved.tun.ply.gg:46739/criar-conta" target="_blank" rel="noopener">Criar conta</a>.</li>
+     <li><b>Baixe o jogo.</b> Baixe o <a href="/ramirot/download/RamirOT.zip" download>RamirOT.zip</a>, clique com o botão direito e escolha <i>Extrair tudo</i>.</li>
+     <li><b>Abra o RamirOT.exe.</b> Na primeira vez ele pede para baixar os gráficos: clique em Sim e espere.</li>
+     <li><b>Entre com o seu e-mail e a sua senha,</b> escolha o personagem e bom jogo!</li>
+    </ol>
+    <p class="aviso">O Windows pode mostrar "O Windows protegeu o computador" por ser um programa novo. Clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</p>
+   </div>
+  </section>
+
+  <section class="perg art" id="faq">
+   <div class="cab">Perguntas frequentes</div>
+   <div class="conteudo">
+    <details><summary>Precisa pagar alguma coisa?</summary><p>Não. O jogo é gratuito e, durante o beta, todo mundo é premium.</p></details>
+    <details><summary>Funciona no celular ou no Mac?</summary><p>Por enquanto, só no Windows.</p></details>
+    <details><summary>A página de criar conta aparece como "Não segura". É normal?</summary><p>Sim. Ela fica no próprio servidor do jogo e ainda não tem certificado https. Use uma senha que você não usa em outros sites.</p></details>
+    <details><summary>O jogo diz que não conseguiu conectar.</summary><p>O servidor pode estar em manutenção. Espere alguns minutos e tente de novo, ou chame a gente no WhatsApp.</p></details>
+    <details><summary>Meu progresso vai ser apagado depois do beta?</summary><p>A ideia é manter os personagens, mas, se for preciso recomeçar, avisaremos aqui antes.</p></details>
+   </div>
+  </section>
+ </main>
+
+ <aside class="dir">
+  <div class="caixa">
+   <div class="cab">Servidor</div>
+   <div class="info">
+    <div class="online"><i></i> Beta aberto</div>
+    <dl>
+     <dt>Versão</dt><dd>15.11</dd>
+     <dt>Experiência</dt><dd>10x</dd>
+     <dt>Skill / Magic</dt><dd>5x / 5x</dd>
+     <dt>Loot</dt><dd>2x</dd>
+     <dt>Premium</dt><dd>Grátis</dd>
+     <dt>Cidade inicial</dt><dd>Thais</dd>
+     <dt>Localização</dt><dd>Brasil</dd>
+    </dl>
+   </div>
   </div>
- </div>
+
+  <div class="caixa">
+   <div class="cab">Magia da semana</div>
+   <div class="info destaque">
+    <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="13" fill="#f5b041"/><g stroke="#ff7a2f" stroke-width="4" stroke-linecap="round"><path d="M30 4v8M30 48v8M4 30h8M48 30h8M11 11l6 6M43 43l6 6M49 11l-6 6M17 43l-6 6"/></g></svg>
+    <div><b>Explosão Solar</b><br>Sorcerer · <code>exevo ramirez</code></div>
+   </div>
+  </div>
+
+  <div class="caixa">
+   <div class="cab">Próximos eventos</div>
+   <div class="info">
+    <ul>
+     <li>Bosses Diários</li>
+     <li>Monstros de Elite</li>
+     <li>Evento de Natal</li>
+    </ul>
+   </div>
+  </div>
+
+  <div class="caixa">
+   <div class="cab">Comandos úteis</div>
+   <div class="info">
+    <ul>
+     <li><code>!magias</code> magias exclusivas</li>
+     <li><code>!online</code> quem está on</li>
+     <li><code>!bless</code> compra blessings</li>
+     <li><code>!autoloot</code> loot automático</li>
+    </ul>
+   </div>
+  </div>
+ </aside>
 </div>
 
-<div class="wrap">
- <div class="status" role="list">
-  <div class="on" role="listitem"><small>Status</small><strong>Beta aberto</strong></div>
-  <div role="listitem"><small>Versão</small><strong>15.11</strong></div>
-  <div role="listitem"><small>Experiência</small><strong>10x</strong></div>
-  <div role="listitem"><small>Skill · Magic</small><strong>5x · 5x</strong></div>
-  <div role="listitem"><small>Premium</small><strong>Grátis</strong></div>
- </div>
+<footer>
+ © 2026 RamirOT · um projeto <a href="/">Studio Vortex</a><br>
+ Projeto de fãs, sem vínculo com a CipSoft. Tibia é marca registrada da CipSoft GmbH.
+</footer>
 
- <section id="magias">
-  <div class="sec-head">
-   <span class="kicker">Exclusivo do servidor</span>
-   <h2>Magias que só existem aqui</h2>
-   <p>Cada vocação ganhou um poder próprio. É só falar as palavras mágicas no chat do jogo.</p>
-  </div>
-  <div class="magias">
-   <article class="magia" style="--c:var(--fire)">
-    <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></div>
-    <span class="voc">Sorcerer</span>
-    <h3>Explosão Solar</h3>
-    <p>Uma explosão de fogo em volta de você, com fogos de artifício no final.</p>
-    <span class="words">exevo ramirez</span>
-   </article>
-   <article class="magia" style="--c:var(--nature)">
-    <div class="ico"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19 13 11"/></svg></div>
-    <span class="voc">Druid</span>
-    <h3>Bênção da Natureza</h3>
-    <p>Cura forte, tira a paralisia e ainda deixa você mais rápido por 10 segundos.</p>
-    <span class="words">exura ramirez</span>
-   </article>
-   <article class="magia" style="--c:var(--earth)">
-    <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20l3-7 3 4 3-9 3 6 2-3 2 9"/></svg></div>
-    <span class="voc">Knight</span>
-    <h3>Terremoto</h3>
-    <p>Um golpe com a arma que faz o chão tremer e acerta todo mundo em volta.</p>
-    <span class="words">exori ramirez</span>
-   </article>
-   <article class="magia" style="--c:var(--holy)">
-    <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h13M12 7l5 5-5 5"/><path d="M20 6v12"/></svg></div>
-    <span class="voc">Paladin</span>
-    <h3>Raio Sagrado</h3>
-    <p>Um raio de luz sagrada em linha reta, na direção para onde você está olhando.</p>
-    <span class="words">exevo san ramirez</span>
-   </article>
-   <article class="magia" style="--c:var(--arcane)">
-    <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></div>
-    <span class="voc">Todas as vocações</span>
-    <h3>Voltar pra Casa</h3>
-    <p>Teleporta você para o templo da sua cidade. Não funciona no meio de um combate.</p>
-    <span class="words">utevo ramirez</span>
-   </article>
-  </div>
-  <p class="dica">Dentro do jogo, digite <code>!magias</code> para ver a lista a qualquer momento.</p>
- </section>
-
- <section id="sistemas">
-  <div class="sec-head">
-   <span class="kicker">O que vem por aí</span>
-   <h2>Sistemas a caminho</h2>
-   <p>O servidor vai ganhando novidades aos poucos. Cada sistema entra só depois de testado.</p>
-  </div>
-  <div class="sistemas">
-   <div class="sis"><div class="top"><h3>Bosses Diários</h3><span class="pill prox">Próximo</span></div><p>Um chefe por faixa de level, todo dia, com recompensas para quem participar.</p></div>
-   <div class="sis"><div class="top"><h3>Monstros de Elite</h3><span class="pill prox">Próximo</span></div><p>Versões mais fortes dos monstros que aparecem de surpresa e dão loot melhor.</p></div>
-   <div class="sis"><div class="top"><h3>Raridade e Orbs</h3><span class="pill">Em breve</span></div><p>Itens com raridade e atributos extras, encantados com orbs.</p></div>
-   <div class="sis"><div class="top"><h3>Treino Inteligente</h3><span class="pill">Em breve</span></div><p>Criatura de treino invocável e área segura com bônus para subir skill.</p></div>
-   <div class="sis"><div class="top"><h3>Crafting</h3><span class="pill">Em breve</span></div><p>Junte materiais das hunts e fabrique seus próprios equipamentos.</p></div>
-   <div class="sis"><div class="top"><h3>Campo de Batalha</h3><span class="pill">Em breve</span></div><p>Evento PvP em equipes, com duas facções disputando a arena.</p></div>
-  </div>
- </section>
-
- <section id="jogar">
-  <div class="sec-head">
-   <span class="kicker">Como jogar</span>
-   <h2>Três passos e você está dentro</h2>
-   <p>O servidor está em beta aberto: pode entrar, testar e contar o que achou. Às vezes ele fica fora do ar para manutenção.</p>
-  </div>
-  <div class="passos">
-   <div class="passo"><h3>Crie sua conta</h3><p>Escolha e-mail, senha, o nome do personagem e a vocação. Ele já nasce no level 8, em Thais.</p><a class="pill prox" href="http://mcgraw-retrieved.tun.ply.gg:46739/criar-conta" target="_blank" rel="noopener">Criar conta →</a></div>
-   <div class="passo"><h3>Baixe o jogo</h3><p>Windows, 44 MB. Extraia a pasta e abra o <b>RamirOT.exe</b>. Na primeira vez ele baixa os gráficos sozinho.</p><a class="pill prox" href="/ramirot/download/RamirOT.zip" download>Baixar RamirOT.zip →</a></div>
-   <div class="passo"><h3>Entre e jogue</h3><p>Use o e-mail e a senha da sua conta. No jogo, digite <code>!magias</code> para ver os poderes exclusivos.</p><span class="pill">Bom jogo!</span></div>
-  </div>
-  <p class="dica">O Windows pode mostrar "O Windows protegeu o computador" por ser um programa novo: clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</p>
- </section>
-
- <div class="final">
-  <div><h2>Achou um bug ou tem uma ideia?</h2><p>Chama no WhatsApp. O RamirOT está em beta, e cada sugestão ajuda a decidir o próximo sistema.</p></div>
-  <a class="btn gold" href="https://wa.me/5511997623229?text=Oi!%20Estou%20jogando%20o%20RamirOT%20e..." target="_blank" rel="noopener">Falar no WhatsApp →</a>
- </div>
-
- <footer>
-  <span>© 2026 RamirOT · um projeto <a href="/">Studio Vortex</a></span>
-  <span class="legal">Projeto de fãs, sem vínculo com a CipSoft. Tibia é marca registrada da CipSoft GmbH.</span>
- </footer>
-</div>
-
-<script>
-(function(){
- var box=document.getElementById('brasas');
- if(!box||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- for(var i=0;i<22;i++){
-  var e=document.createElement('i');
-  e.style.left=(Math.random()*100)+'%';
-  e.style.animationDuration=(6+Math.random()*8)+'s';
-  e.style.animationDelay=(-Math.random()*12)+'s';
-  var s=2+Math.random()*3;e.style.width=s+'px';e.style.height=s+'px';
-  box.appendChild(e);
- }
-})();
-</script>
 </body>
 </html>
