@@ -65,6 +65,20 @@ window.ISLAccount = {
   },
   signOut() { stopCommunity(); signOut(auth).then(authState); },
   getAccount() { authState(); },
+  loadData() {
+    const u = auth.currentUser; if (!u) return;
+    getDoc(doc(db, 'userdata', u.uid)).then(snap => { const x = snap.exists() ? snap.data() : null;
+      send('isl-userdata', { exists: !!x, data: x ? (x.data || {}) : {}, updatedAt: x ? (x.updatedAt || 0) : 0 }); })
+      .catch(() => send('isl-userdata', { error: true }));
+  },
+  saveData(json) {
+    const u = auth.currentUser; if (!u) return;
+    try { const o = JSON.parse(json), data = {};
+      Object.keys(o).slice(0, 40).forEach(k => { if (typeof o[k] === 'string') data[k] = o[k]; });
+      setDoc(doc(db, 'userdata', u.uid), { data, updatedAt: Date.now() })
+        .then(() => send('isl-userdata-saved', { ok: true })).catch(() => send('isl-userdata-saved', { ok: false }));
+    } catch (e) { send('isl-userdata-saved', { ok: false }); }
+  },
   saveProfile(json) {
     const u = auth.currentUser; if (!u) return;
     try {
@@ -86,7 +100,7 @@ window.ISLAccount = {
     const u = auth.currentUser; if (!u) { send('isl-account-deleted', { ok: false, reason: 'auth' }); return; }
     const uid = u.uid; stopCommunity();
     const delWhere = async col => { try { const s = await getDocs(query(collection(db, col), where('uid', '==', uid))); await Promise.all(s.docs.map(d => deleteDoc(d.ref))); } catch (e) {} };
-    await Promise.allSettled([delWhere('posts'), delWhere('went'), delWhere('parkNickSuggestions'), deleteDoc(doc(db, 'checkins', uid)), deleteDoc(doc(db, 'profiles', uid)), deleteDoc(doc(db, 'users', uid))]);
+    await Promise.allSettled([delWhere('posts'), delWhere('went'), delWhere('parkNickSuggestions'), deleteDoc(doc(db, 'userdata', uid)), deleteDoc(doc(db, 'checkins', uid)), deleteDoc(doc(db, 'profiles', uid)), deleteDoc(doc(db, 'users', uid))]);
     let ok = false;
     try { await deleteUser(u); ok = true; }
     catch (e) {
