@@ -86,7 +86,7 @@ window.ISLAccount = {
     const u = auth.currentUser; if (!u) { send('isl-account-deleted', { ok: false, reason: 'auth' }); return; }
     const uid = u.uid; stopCommunity();
     const delWhere = async col => { try { const s = await getDocs(query(collection(db, col), where('uid', '==', uid))); await Promise.all(s.docs.map(d => deleteDoc(d.ref))); } catch (e) {} };
-    await Promise.allSettled([delWhere('posts'), delWhere('went'), deleteDoc(doc(db, 'checkins', uid)), deleteDoc(doc(db, 'profiles', uid)), deleteDoc(doc(db, 'users', uid))]);
+    await Promise.allSettled([delWhere('posts'), delWhere('went'), delWhere('parkNickSuggestions'), deleteDoc(doc(db, 'checkins', uid)), deleteDoc(doc(db, 'profiles', uid)), deleteDoc(doc(db, 'users', uid))]);
     let ok = false;
     try { await deleteUser(u); ok = true; }
     catch (e) {
@@ -153,6 +153,37 @@ window.ISLCommunity = {
     getDoc(doc(db, 'profiles', id)).then(s => send('isl-user-profile', { uid: id, exists: s.exists(), profile: s.exists() ? s.data() : undefined }))
       .catch(() => send('isl-user-profile', { uid: id, error: true }));
   }
+};
+
+/* ---------- Pistas: apelidos sugeridos (aprovados pelo admin) ---------- */
+window.ISLParks = {
+  loadNicks() {
+    getDocs(collection(db, 'parkNicks')).then(s => send('isl-park-nicks', s.docs.map(d => { const x = d.data(); return { parkKey: x.parkKey || '', nicks: Array.isArray(x.nicks) ? x.nicks : [] }; })))
+      .catch(() => send('isl-park-nicks', []));
+  },
+  suggestNick(json) {
+    const u = auth.currentUser; if (!u) return;
+    try { const o = JSON.parse(json); const nick = String(o.nick || '').replace(/\s+/g, ' ').trim().slice(0, 40); if (nick.length < 2) return;
+      addDoc(collection(db, 'parkNickSuggestions'), { uid: u.uid, name: nameOf(u), nick, parkKey: String(o.parkKey || '').slice(0, 60),
+        parkName: String(o.parkName || '').slice(0, 120), city: String(o.city || '').slice(0, 80), uf: String(o.uf || '').slice(0, 4), createdAt: serverTimestamp() })
+        .then(() => send('isl-park-suggest-ok', {})).catch(e => send('isl-park-suggest-error', errOf(e)));
+    } catch (e) {}
+  },
+  listSuggestions() {
+    if (!auth.currentUser) return;
+    getDocs(query(collection(db, 'parkNickSuggestions'), limit(200))).then(s => send('isl-park-suggestions', s.docs.map(d => { const x = d.data();
+      return { id: d.id, nick: x.nick || '', parkKey: x.parkKey || '', parkName: x.parkName || '', city: x.city || '', uf: x.uf || '', name: x.name || '' }; })))
+      .catch(() => send('isl-park-suggestions', { denied: true }));
+  },
+  async approve(json) {
+    try { const o = JSON.parse(json); const key = String(o.parkKey || ''); const id = key.replace(/[^A-Za-z0-9]/g, '_');
+      const ref = doc(db, 'parkNicks', id); const cur = await getDoc(ref); const nicks = cur.exists() && Array.isArray(cur.data().nicks) ? cur.data().nicks : [];
+      if (!nicks.some(n => n.toLowerCase() === String(o.nick).toLowerCase())) nicks.push(String(o.nick).slice(0, 40));
+      await setDoc(ref, { parkKey: key, nicks: nicks.slice(0, 6), updatedAt: serverTimestamp() });
+      await deleteDoc(doc(db, 'parkNickSuggestions', String(o.id)));
+    } catch (e) {}
+  },
+  reject(id) { deleteDoc(doc(db, 'parkNickSuggestions', String(id))).catch(() => {}); }
 };
 
 /* ---------- Links e mapa ---------- */
