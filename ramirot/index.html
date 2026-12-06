@@ -20,15 +20,16 @@
 }
 *{box-sizing:border-box}
 html{background:#10150c}
-body{margin:0;color:var(--tinta);font:13px/1.45 Verdana,Geneva,Tahoma,sans-serif;min-height:100vh;
+body{margin:0;position:relative;color:var(--tinta);font:13px/1.45 Verdana,Geneva,Tahoma,sans-serif;min-height:100vh;
  background:#10150c}
 a{color:#1c3cc9;text-decoration:none;font-weight:700}
 a:hover{text-decoration:underline}
 .centro,.esq,.dir{min-width:0}
 
 /* ===== fundo: noite de lua com dragão (arte original) ===== */
-.fundo{position:fixed;inset:0;z-index:0;pointer-events:none;
+.fundo{position:absolute;top:0;left:0;right:0;height:max(100vh, 47.45vw);z-index:0;pointer-events:none;
  background:
+  linear-gradient(180deg,rgba(16,21,12,0) 70%,#10150c 100%),
   linear-gradient(90deg,rgba(0,0,0,.8) 0%,rgba(0,0,0,.35) 7%,rgba(0,0,0,0) 16%,rgba(0,0,0,0) 84%,rgba(0,0,0,.35) 93%,rgba(0,0,0,.8) 100%),
   linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(8,10,6,.55) 100%),
   url(fundo.jpg) center top/cover no-repeat;background-color:#10150c}
