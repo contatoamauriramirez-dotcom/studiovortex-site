@@ -1179,6 +1179,14 @@ function newsCover(a,big=false){const c=NEWS_COVERS[a.id];if(!c)return '';const 
  <text x="34" y="214" fill="#fff" font-size="66" font-weight="900" font-family="ISL Archivo,system-ui,sans-serif" style="font-stretch:125%">${hubText(c[1])}</text>
  <text x="36" y="262" fill="#c9c9cf" font-size="22" font-weight="600" font-family="ISL Archivo,system-ui,sans-serif">${hubText(c[2])}  ·  ${hubText(c[3])}</text></svg>`}
 
+/* Notícias novas da ISL publicadas em data/news.json (GitHub): chegam ao app sem precisar de atualização */
+const NEWS_REMOTE='https://raw.githubusercontent.com/contatoamauriramirez-dotcom/ISL-Tricks/main/data/news.json';
+function newsMergeRemote(list){if(!Array.isArray(list))return 0;let add=0;list.forEach(a=>{if(!a||typeof a.id!=='number'||!a.title||!a.body||ISL_FEATURED.some(x=>x.id===a.id))return;
+ ISL_FEATURED.push({id:a.id,category:String(a.category||'Notícias'),created:String(a.created||''),title:String(a.title),summary:String(a.summary||''),body:String(a.body),sources:Array.isArray(a.sources)?a.sources.filter(x=>Array.isArray(x)&&/^https:\/\//.test(x[1])).map(x=>[String(x[0]),String(x[1])]):[]});
+ if(Array.isArray(a.cover)&&a.cover.length===5)NEWS_COVERS[a.id]=a.cover.map(String);add++});return add}
+try{newsMergeRemote(JSON.parse(localStorage.getItem('isl-news-remote')||'[]'))}catch(e){}
+function newsLoadRemote(){try{fetch(NEWS_REMOTE+'?h='+Math.floor(Date.now()/9e5),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(list=>{if(!Array.isArray(list))return;try{localStorage.setItem('isl-news-remote',JSON.stringify(list))}catch(e){}if(newsMergeRemote(list)&&tab==='Home'&&!newsOpen)render()}).catch(()=>{})}catch(e){}}
+setTimeout(newsLoadRemote,1200);
 function newsAll(){return [...newsArticles,...ISL_FEATURED].sort((a,b)=>String(b.created).localeCompare(String(a.created)))}
 function openExternal(url){if(!/^https:\/\//i.test(url))return;try{if(window.ISLLinks&&window.ISLLinks.open){window.ISLLinks.open(url);return}}catch(e){}window.open(url,'_blank','noopener')}
 function newsSources(a){return a.sources&&a.sources.length?`<div class="news-sources"><h3>Fontes e links</h3>${a.sources.map(([n,u])=>`<button class="list-row" data-url="${hubText(u)}" onclick="openExternal(this.dataset.url)"><span class="grow">${hubText(n)}<small>${hubText(u.replace(/^https:\/\/(www\.)?/,'').split('/')[0])}</small></span><span class="chev">↗</span></button>`).join('')}</div>`:''}
