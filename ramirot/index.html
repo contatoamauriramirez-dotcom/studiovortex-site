@@ -100,7 +100,8 @@ h2{font-size:clamp(28px,4vw,40px);margin:8px 0 10px;letter-spacing:.01em}
 .passo:before{counter-increment:p;content:counter(p);font-family:Cinzel,serif;font-size:44px;font-weight:800;color:rgba(245,176,65,.25);position:absolute;right:18px;top:8px}
 .passo h3{font-size:18px;margin:0 0 6px}
 .passo p{color:var(--mute);margin:0;font-size:14px}
-.passo .pill{display:inline-block;margin-top:12px}
+.passo .pill{display:inline-block;margin-top:12px;text-decoration:none}
+.passo code{color:var(--gold)}
 
 /* chamada final */
 .final{margin:80px 0 0;padding:44px;border-radius:24px;border:1px solid rgba(245,176,65,.3);background:radial-gradient(ellipse at 80% 0%,rgba(245,176,65,.18),transparent 60%),var(--card);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}
@@ -138,12 +139,12 @@ footer a{color:var(--mute)}
 
   <div class="hero-in">
    <div>
-    <span class="badge">Em fase de testes</span>
+    <span class="badge">Beta aberto</span>
     <h1>Um Tibia com <span>a nossa cara</span>.</h1>
     <p class="lead">Servidor na versão 15 com magias que você não encontra em nenhum outro lugar, rates amigáveis e sistemas novos chegando um por um.</p>
     <div class="ctas">
-     <a class="btn gold" href="https://wa.me/5511997623229?text=Quero%20ser%20avisado%20quando%20o%20RamirOT%20abrir!" target="_blank" rel="noopener">Quero ser avisado no lançamento →</a>
-     <a class="btn ghost" href="#magias">Ver as magias</a>
+     <a class="btn gold" href="/ramirot/download/RamirOT.zip" download>Baixar o jogo →</a>
+     <a class="btn ghost" href="http://mcgraw-retrieved.tun.ply.gg:46739/criar-conta" target="_blank" rel="noopener">Criar conta</a>
     </div>
    </div>
    <svg class="sol" viewBox="0 0 400 400" aria-hidden="true">
@@ -167,7 +168,7 @@ footer a{color:var(--mute)}
 
 <div class="wrap">
  <div class="status" role="list">
-  <div class="on" role="listitem"><small>Status</small><strong>Em testes</strong></div>
+  <div class="on" role="listitem"><small>Status</small><strong>Beta aberto</strong></div>
   <div role="listitem"><small>Versão</small><strong>15.11</strong></div>
   <div role="listitem"><small>Experiência</small><strong>10x</strong></div>
   <div role="listitem"><small>Skill · Magic</small><strong>5x · 5x</strong></div>
@@ -240,18 +241,19 @@ footer a{color:var(--mute)}
   <div class="sec-head">
    <span class="kicker">Como jogar</span>
    <h2>Três passos e você está dentro</h2>
-   <p>Por enquanto o servidor está em teste fechado. Assim que abrir, os links aparecem aqui.</p>
+   <p>O servidor está em beta aberto: pode entrar, testar e contar o que achou. Às vezes ele fica fora do ar para manutenção.</p>
   </div>
   <div class="passos">
-   <div class="passo"><h3>Baixe o cliente</h3><p>O programa do jogo, já configurado para o servidor.</p><span class="pill">Em breve</span></div>
-   <div class="passo"><h3>Crie sua conta</h3><p>Cadastro rápido, direto por esta página.</p><span class="pill">Em breve</span></div>
-   <div class="passo"><h3>Escolha sua vocação</h3><p>Sorcerer, Druid, Knight, Paladin ou Monk, e bora pra aventura.</p><span class="pill">Em breve</span></div>
+   <div class="passo"><h3>Crie sua conta</h3><p>Escolha e-mail, senha, o nome do personagem e a vocação. Ele já nasce no level 8, em Thais.</p><a class="pill prox" href="http://mcgraw-retrieved.tun.ply.gg:46739/criar-conta" target="_blank" rel="noopener">Criar conta →</a></div>
+   <div class="passo"><h3>Baixe o jogo</h3><p>Windows, 44 MB. Extraia a pasta e abra o <b>RamirOT.exe</b>. Na primeira vez ele baixa os gráficos sozinho.</p><a class="pill prox" href="/ramirot/download/RamirOT.zip" download>Baixar RamirOT.zip →</a></div>
+   <div class="passo"><h3>Entre e jogue</h3><p>Use o e-mail e a senha da sua conta. No jogo, digite <code>!magias</code> para ver os poderes exclusivos.</p><span class="pill">Bom jogo!</span></div>
   </div>
+  <p class="dica">O Windows pode mostrar "O Windows protegeu o computador" por ser um programa novo: clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</p>
  </section>
 
  <div class="final">
-  <div><h2>Quer jogar no lançamento?</h2><p>Chama no WhatsApp e entre na lista. Você fica sabendo antes de todo mundo quando o servidor abrir.</p></div>
-  <a class="btn gold" href="https://wa.me/5511997623229?text=Quero%20ser%20avisado%20quando%20o%20RamirOT%20abrir!" target="_blank" rel="noopener">Entrar na lista →</a>
+  <div><h2>Achou um bug ou tem uma ideia?</h2><p>Chama no WhatsApp. O RamirOT está em beta, e cada sugestão ajuda a decidir o próximo sistema.</p></div>
+  <a class="btn gold" href="https://wa.me/5511997623229?text=Oi!%20Estou%20jogando%20o%20RamirOT%20e..." target="_blank" rel="noopener">Falar no WhatsApp →</a>
  </div>
 
  <footer>
