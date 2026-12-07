@@ -1,0 +1,64 @@
+Panel
+  id: background
+  image-source: /images/background
+  image-smooth: false
+  image-fixed-ratio: true
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  anchors.bottom: parent.bottom
+  margin-top: 1
+  focusable: false
+
+  UILabel
+    id: clientVersionLabel
+    background-color: #00000099
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    text-align: center
+    text-auto-resize: true
+    width: 120
+    padding: 2
+    color: #ffffff
+    font: verdana-11px-monochrome
+
+  UIWidget
+    id: infoPainel
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 16
+    margin-top: 16
+    width: 300
+    height: 40
+    background-color: #000000aa
+    border-width: 1
+    border-color: #c9a24a
+    padding: 10
+    phantom: true
+
+    Label
+      id: infoTitulo
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      font: Verdana Bold-13px
+      color: #ffd84a
+      text-auto-resize: false
+      height: 16
+
+    Label
+      id: infoTexto
+      anchors.top: infoTitulo.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 6
+      font: verdana-11px-rounded
+      color: #f0f0f0
+      text-wrap: true
+      text-auto-resize: true
+
+  UIParticles
+    id: particles
+    effect: background-effect
+    anchors.fill: parent
+    phantom: true

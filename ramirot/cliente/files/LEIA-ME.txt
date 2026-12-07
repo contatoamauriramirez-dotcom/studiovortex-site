@@ -1,0 +1,13 @@
+RAMIROT - COMO JOGAR
+
+1. Extraia esta pasta inteira (botao direito > Extrair tudo).
+2. Abra o RamirOT.exe.
+   Se o Windows mostrar "O Windows protegeu o computador", clique em
+   "Mais informacoes" e depois em "Executar assim mesmo".
+3. Na primeira vez o jogo pede para baixar os graficos: clique em SIM e espere.
+4. Entre com o e-mail e a senha da sua conta.
+   Ainda nao tem conta? Crie em https://studiovortex.com.br/ramirot/
+
+No jogo, digite !magias para ver as magias exclusivas do servidor.
+
+Projeto de fas, sem vinculo com a CipSoft. Tibia e marca registrada da CipSoft GmbH.

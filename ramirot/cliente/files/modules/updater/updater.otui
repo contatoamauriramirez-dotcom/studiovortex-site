@@ -1,0 +1,88 @@
+ChangeUrlDialog < MainWindow
+  id: changeUrlDialog
+  size: 400 120
+  !text: tr('Change Updater URL')
+
+  Panel
+    id: contentPanel
+    anchors.fill: parent
+    margin: 10
+    margin-top: 30
+    layout:
+      type: verticalBox
+      spacing: 10
+
+    TextEdit
+      id: urlInput
+      height: 20
+
+    Panel
+      id: buttonRow
+      height: 25
+      layout:
+        type: horizontalBox
+        spacing: 5
+
+      Button
+        id: okButton
+        width: 80
+        !text: tr('OK')
+
+      Button
+        id: restartButton
+        width: 80
+        !text: tr('Restart')
+
+StaticMainWindow
+  id: updaterWindow
+  !text: tr('Updater')
+  width: 350
+
+  layout:
+    type: verticalBox
+    fit-children: true
+      
+  Label
+    id: status
+    !text: tr('Checking for updates')
+    text-align: center
+
+  ProgressBar
+    id: mainProgress
+    height: 15
+    background-color: #4444ff
+    margin-bottom: 5
+    margin-top: 5
+
+  Label
+    id: downloadStatus
+    text-align: center
+    text-auto-resize: true
+    text-wrap: true
+    visible: false
+
+  ProgressBar
+    id: downloadProgress
+    height: 15
+    background-color: #4444ff
+    margin-bottom: 5
+    margin-top: 5
+    visible: false
+          
+  Button
+    id: changeUrlButton
+    margin-left: 50
+    margin-right: 50
+    margin-top: 5
+    margin-bottom: 10
+    !text: tr('Change updater URL')
+    @onClick: if Updater.enableChangeUrl then Updater.changeUrl() end
+    $mobile:
+      visible: false
+
+  Button
+    margin-left: 90
+    margin-right: 90
+    !text: tr('Cancel')
+    @onClick: Updater.abort()
+

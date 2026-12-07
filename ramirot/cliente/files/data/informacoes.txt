@@ -1,0 +1,12 @@
+# Quadro da tela inicial do RamirOT.
+# A primeira linha (sem #) e o titulo. As outras aparecem embaixo.
+# Linhas que comecam com # sao ignoradas. Apague tudo para esconder o quadro.
+# Depois de salvar, feche e abra o jogo para ver a mudanca.
+Bem-vindo ao RamirOT!
+Servidor criado por Amauri Ramirez.
+
+Site: studiovortex.com.br/ramirot
+Instagram: @_amauriramirez
+Contato: contato.amauriramirez@gmail.com
+
+Comandos: !passe  !pedra  !mercado  !trocargold
