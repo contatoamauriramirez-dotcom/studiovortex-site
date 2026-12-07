@@ -1455,7 +1455,28 @@ local function resolveFromGitHubReleases(config, version, callback)
   end)
 end
 
+-- RamirOT: versoes fixas no init.lua (Services.clientAssets.versions), sem consultar a API
+-- do GitHub, que bloqueia (http 403) quando muita gente usa a mesma internet
+local function resolveFromFixedVersions(config, version)
+  if type(config.versions) ~= 'table' then
+    return nil
+  end
+  local entry = readVersionEntry(config, version)
+  if type(entry) ~= 'table' then
+    return nil
+  end
+  local copy = {}
+  for key, value in pairs(entry) do
+    copy[key] = value
+  end
+  return normalizeDescriptor(config, version, copy)
+end
+
 local function resolveDescriptor(config, version, callback)
+  local fixed = resolveFromFixedVersions(config, version)
+  if fixed then
+    return callback(fixed)
+  end
   resolveFromCustomManifest(config, version, function(descriptor)
     if descriptor then
       return callback(descriptor)

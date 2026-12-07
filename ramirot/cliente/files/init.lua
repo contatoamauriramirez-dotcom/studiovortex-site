@@ -19,7 +19,16 @@ Services = {
         fallbackToArchiveOnManifestFailure = false,
         installArchiveExtras = true,
         archiveExtraPrefixes = { "bin" },
-        installPackagedFiles = true
+        installPackagedFiles = true,
+        -- graficos baixados direto do pacote, sem a API do GitHub (evita o erro http_status::403)
+        versions = {
+            ["1511"] = {
+                tag = "15.11.c9d1cf",
+                archiveUrl = "https://codeload.github.com/dudantas/tibia-client/zip/refs/tags/15.11.c9d1cf",
+                manifestUrl = "https://raw.githubusercontent.com/dudantas/tibia-client/15.11.c9d1cf/assets.json",
+                manifestSha256Url = "https://raw.githubusercontent.com/dudantas/tibia-client/15.11.c9d1cf/assets.json.sha256"
+            }
+        }
     }, -- ./client_assets
 }
 
