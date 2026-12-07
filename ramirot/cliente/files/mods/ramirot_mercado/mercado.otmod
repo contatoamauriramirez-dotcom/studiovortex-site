@@ -1,0 +1,11 @@
+Module
+  name: ramirot_mercado
+  description: RamirOT - Mercado de Raridade (compra e venda de itens raros)
+  author: RamirOT
+  website: https://studiovortex.com.br/ramirot/
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1003
+  scripts: [ mercado ]
+  @onLoad: init()
+  @onUnload: terminate()

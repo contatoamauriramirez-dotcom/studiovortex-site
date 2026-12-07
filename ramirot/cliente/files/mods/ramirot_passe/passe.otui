@@ -1,0 +1,313 @@
+PasseCaixa < UIWidget
+  size: 58 58
+  background-color: #1b1b1bee
+  border-width: 2
+  border-color: #3a3a3a
+  focusable: false
+  $hover:
+    border-color: #8a8a8a
+
+  Item
+    id: item
+    size: 34 34
+    anchors.centerIn: parent
+    margin-top: -6
+    virtual: true
+    phantom: true
+
+  UIWidget
+    id: imagem
+    size: 32 32
+    anchors.centerIn: parent
+    margin-top: -6
+    phantom: true
+    visible: false
+
+  Label
+    id: xp
+    anchors.centerIn: parent
+    margin-top: -6
+    font: Verdana Bold-13px
+    color: #7cfc7c
+    text: XP
+    text-auto-resize: true
+    phantom: true
+    visible: false
+
+  Label
+    id: estado
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 2
+    font: verdana-11px-rounded
+    text-auto-resize: true
+    phantom: true
+
+PasseColuna < UIWidget
+  size: 62 152
+  phantom: false
+
+  Label
+    id: nivel
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    font: Verdana Bold-11px
+    color: #dcdcdc
+    text-auto-resize: true
+
+  PasseCaixa
+    id: gratis
+    anchors.top: nivel.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 6
+
+  PasseCaixa
+    id: premium
+    anchors.top: gratis.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 8
+
+PasseMissao < UIWidget
+  height: 40
+  background-color: #141414cc
+  border-width: 1
+  border-color: #000000
+
+  Label
+    id: texto
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: pontos.left
+    margin-top: 4
+    margin-left: 6
+    font: verdana-11px-rounded
+    color: #e6e6e6
+    text-auto-resize: false
+
+  Label
+    id: pontos
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 4
+    margin-right: 6
+    font: Verdana Bold-11px
+    color: #ffd84a
+    text-auto-resize: true
+
+  ProgressBar
+    id: barra
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 6 5 6
+    height: 13
+    background-color: #3a7bd5
+    font: verdana-11px-rounded
+
+PasseJanela < MainWindow
+  id: passeJanela
+  !text: tr('Passe de Batalha - RamirOT')
+  size: 760 590
+  @onEscape: modules.ramirot_passe.fechar()
+
+  Label
+    id: temporada
+    anchors.top: parent.top
+    anchors.left: parent.left
+    font: Verdana Bold-13px
+    color: #ffd84a
+    text-auto-resize: true
+
+  Label
+    id: dias
+    anchors.top: parent.top
+    anchors.right: parent.right
+    font: verdana-11px-rounded
+    color: #bdbdbd
+    text-auto-resize: true
+
+  Label
+    id: nivelAtual
+    anchors.top: temporada.bottom
+    anchors.left: parent.left
+    margin-top: 10
+    font: Verdana Bold-11px
+    color: #ffffff
+    text-auto-resize: true
+
+  ProgressBar
+    id: barraNivel
+    anchors.left: nivelAtual.right
+    anchors.verticalCenter: nivelAtual.verticalCenter
+    anchors.right: comprar.left
+    margin-left: 10
+    margin-right: 12
+    height: 16
+    background-color: #d5a33a
+    font: Verdana Bold-11px
+
+  Button
+    id: comprar
+    anchors.top: temporada.bottom
+    anchors.right: parent.right
+    margin-top: 4
+    width: 250
+    height: 28
+    font: Verdana Bold-11px
+    @onClick: modules.ramirot_passe.comprar()
+
+  Label
+    id: saldo
+    anchors.top: comprar.bottom
+    anchors.right: parent.right
+    margin-top: 3
+    font: verdana-11px-rounded
+    color: #ffd84a
+    text-auto-resize: true
+
+  Label
+    id: rotuloGratis
+    anchors.left: parent.left
+    anchors.top: saldo.bottom
+    margin-top: 52
+    width: 70
+    font: Verdana Bold-11px
+    color: #c8c8c8
+    text: GRATIS
+    text-align: center
+
+  Label
+    id: rotuloPremium
+    anchors.left: parent.left
+    anchors.top: rotuloGratis.bottom
+    margin-top: 52
+    width: 70
+    font: Verdana Bold-11px
+    color: #ffb000
+    text: PREMIUM
+    text-align: center
+
+  Button
+    id: anterior
+    anchors.left: rotuloGratis.right
+    anchors.top: saldo.bottom
+    margin-top: 70
+    size: 20 60
+    text: <
+    @onClick: modules.ramirot_passe.pagina(-1)
+
+  Panel
+    id: trilha
+    anchors.left: anterior.right
+    anchors.top: saldo.bottom
+    margin-top: 10
+    margin-left: 4
+    size: 620 152
+    layout:
+      type: horizontalBox
+      spacing: 0
+
+  Button
+    id: proxima
+    anchors.left: trilha.right
+    anchors.top: anterior.top
+    margin-left: 4
+    size: 20 60
+    text: >
+    @onClick: modules.ramirot_passe.pagina(1)
+
+  Label
+    id: paginaTexto
+    anchors.top: trilha.bottom
+    anchors.horizontalCenter: trilha.horizontalCenter
+    margin-top: 2
+    font: verdana-11px-rounded
+    color: #9a9a9a
+    text-auto-resize: true
+
+  Label
+    id: dica
+    anchors.top: paginaTexto.bottom
+    anchors.left: parent.left
+    anchors.right: resgatarTudo.left
+    margin-top: 6
+    margin-right: 10
+    font: verdana-11px-rounded
+    color: #9a9a9a
+    text: Verde = pronto para resgatar (clique). Passe o mouse para ver a recompensa.
+    text-auto-resize: false
+
+  Button
+    id: resgatarTudo
+    anchors.top: paginaTexto.bottom
+    anchors.right: parent.right
+    margin-top: 2
+    width: 140
+    height: 24
+    !text: tr('Resgatar tudo')
+    @onClick: modules.ramirot_passe.resgatarTudo()
+
+  HorizontalSeparator
+    id: sep
+    anchors.top: resgatarTudo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+
+  Label
+    id: tituloDiarias
+    anchors.top: sep.bottom
+    anchors.left: parent.left
+    margin-top: 8
+    font: Verdana Bold-11px
+    color: #7cc6ff
+    text: MISSOES DIARIAS (mudam todo dia)
+    text-auto-resize: true
+
+  Label
+    id: tituloSemanais
+    anchors.top: sep.bottom
+    anchors.left: semanais.left
+    margin-top: 8
+    font: Verdana Bold-11px
+    color: #c99cff
+    text: MISSOES SEMANAIS (mudam na segunda)
+    text-auto-resize: true
+
+  Panel
+    id: diarias
+    anchors.top: tituloDiarias.bottom
+    anchors.left: parent.left
+    margin-top: 4
+    size: 358 132
+    layout:
+      type: verticalBox
+      spacing: 4
+
+  Panel
+    id: semanais
+    anchors.top: tituloDiarias.bottom
+    anchors.right: parent.right
+    margin-top: 4
+    size: 358 132
+    layout:
+      type: verticalBox
+      spacing: 4
+
+  Label
+    id: resultado
+    anchors.left: parent.left
+    anchors.right: fecharBotao.left
+    anchors.bottom: parent.bottom
+    margin-right: 10
+    margin-bottom: 4
+    font: Verdana Bold-11px
+    text-auto-resize: false
+
+  Button
+    id: fecharBotao
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 80
+    !text: tr('Fechar')
+    @onClick: modules.ramirot_passe.fechar()

@@ -1,0 +1,11 @@
+Module
+  name: ramirot_caster
+  description: RamirOT - RamirBOT (cura, ataque, cave bot e loot)
+  author: RamirOT
+  website: https://studiovortex.com.br/ramirot/
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1005
+  scripts: [ caster ]
+  @onLoad: init()
+  @onUnload: terminate()

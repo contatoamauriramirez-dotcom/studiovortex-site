@@ -1,0 +1,11 @@
+Module
+  name: ramirot_passe
+  description: RamirOT - Passe de Batalha
+  author: RamirOT
+  website: https://studiovortex.com.br/ramirot/
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1004
+  scripts: [ passe ]
+  @onLoad: init()
+  @onUnload: terminate()

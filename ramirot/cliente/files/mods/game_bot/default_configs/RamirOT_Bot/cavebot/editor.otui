@@ -1,0 +1,104 @@
+CaveBotEditorButton < Button
+  width: 84
+  height: 20
+  text-align: center
+
+CaveBotEditorGrupo < Panel
+  margin-top: 2
+  layout:
+    type: grid
+    cell-size: 84 20
+    cell-spacing: 2
+    flow: true
+    fit-children: true
+
+CaveBotEditorPanel < Panel
+  id: cavebotEditor
+  visible: false
+  layout:
+    type: verticalBox
+    fit-children: true
+
+  Label
+    id: pos
+    margin-top: 4
+    text-align: center
+    color: #9fd3ff
+    text: -
+
+  CaveBotTitulo
+    text: 1) Gravar o caminho
+
+  BotSwitch
+    id: autoRecording
+    margin-top: 3
+    height: 20
+    $on:
+      text: Gravando... (clique p/ parar)
+    $!on:
+      text: Gravar andando (automatico)
+
+  Button
+    id: adicionarAqui
+    margin-top: 2
+    height: 20
+    text: + Marcar ponto onde estou
+    color: #7cfc7c
+
+  Label
+    margin-top: 2
+    text-align: center
+    text-wrap: true
+    text-auto-resize: true
+    color: #a8a8a8
+    text: Ande pela hunt com a gravacao ligada, ou marque os pontos um por um.
+
+  CaveBotTitulo
+    text: 2) Organizar a lista
+
+  CaveBotEditorGrupo
+    id: grupoOrganizar
+
+  CaveBotTitulo
+    text: 3) Caminho
+
+  CaveBotEditorGrupo
+    id: grupoCaminho
+
+  CaveBotTitulo
+    text: 4) Acoes no mapa
+
+  CaveBotEditorGrupo
+    id: grupoAcoes
+
+  CaveBotTitulo
+    text: 5) Cidade (refil)
+
+  CaveBotEditorGrupo
+    id: grupoCidade
+
+  CaveBotTitulo
+    text: 6) Hunt
+
+  CaveBotEditorGrupo
+    id: grupoHunt
+
+  CaveBotTitulo
+    text: Avancado
+
+  CaveBotEditorGrupo
+    id: grupoAvancado
+
+  Panel
+    id: buttons
+    visible: false
+    height: 0
+
+  Label
+    margin-top: 4
+    margin-bottom: 4
+    text-align: center
+    text-wrap: true
+    text-auto-resize: true
+    color: #a8a8a8
+    text: Passe o mouse num botao para ver o que ele faz. A nova acao entra logo abaixo da linha selecionada.

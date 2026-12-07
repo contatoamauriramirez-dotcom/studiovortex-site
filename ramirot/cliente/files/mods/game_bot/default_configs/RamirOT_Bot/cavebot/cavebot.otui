@@ -1,0 +1,88 @@
+CaveBotAction < Label
+  background-color: alpha
+  text-offset: 4 0
+  height: 16
+  focusable: true
+
+  $focus:
+    background-color: #2f6fd1aa
+    color: #ffffff
+
+CaveBotTitulo < Label
+  height: 15
+  margin-top: 6
+  text-align: center
+  color: #ffd84a
+  font: verdana-11px-rounded
+  background-color: #00000066
+
+CaveBotPanel < Panel
+  layout:
+    type: verticalBox
+    fit-children: true
+
+  HorizontalSeparator
+    margin-top: 2
+    margin-bottom: 3
+
+  Label
+    id: status
+    height: 15
+    text-align: center
+    text: Cave Bot desligado
+    color: #ff7070
+
+  CaveBotTitulo
+    text: Roteiro da hunt
+
+  Panel
+    id: listPanel
+    height: 170
+    margin-top: 2
+    background-color: #00000055
+
+    TextList
+      id: list
+      anchors.fill: parent
+      vertical-scrollbar: listScrollbar
+      margin-right: 15
+      focusable: false
+      auto-focus: first
+
+    VerticalScrollBar
+      id: listScrollbar
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      pixels-scroll: true
+      step: 16
+
+  Label
+    id: dicaLista
+    height: 28
+    margin-top: 2
+    text-align: center
+    text-wrap: true
+    color: #a8a8a8
+    text: Clique 2x numa linha para editar. A acao azul e a proxima.
+
+  BotSwitch
+    id: showEditor
+    margin-top: 3
+    height: 20
+
+    $on:
+      text: Fechar editor do roteiro
+
+    $!on:
+      text: Montar / editar roteiro
+
+  BotSwitch
+    id: showConfig
+    margin-top: 2
+
+    $on:
+      text: Fechar ajustes
+
+    $!on:
+      text: Ajustes do Cave Bot

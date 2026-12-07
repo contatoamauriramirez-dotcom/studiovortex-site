@@ -1,0 +1,41 @@
+AtualizadorJanela < MainWindow
+  id: atualizadorJanela
+  !text: tr('Atualizando o RamirOT')
+  size: 380 150
+
+  Label
+    id: status
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    font: Verdana Bold-11px
+    color: #ffd84a
+    text: Procurando atualizacoes...
+
+  Label
+    id: arquivo
+    anchors.top: status.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    text-align: center
+    font: verdana-11px-rounded
+    color: #c0c0c0
+
+  ProgressBar
+    id: barra
+    anchors.top: arquivo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10
+    height: 18
+    background-color: #3a7bd5
+
+  Button
+    id: pular
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 90
+    !text: tr('Pular')
+    @onClick: modules.ramirot_atualizador.pular()

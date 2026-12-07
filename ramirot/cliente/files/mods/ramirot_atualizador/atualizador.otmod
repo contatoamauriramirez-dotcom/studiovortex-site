@@ -1,0 +1,11 @@
+Module
+  name: ramirot_atualizador
+  description: RamirOT - atualiza o cliente sozinho ao abrir
+  author: RamirOT
+  website: https://studiovortex.com.br/ramirot/
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1100
+  scripts: [ atualizador ]
+  @onLoad: init()
+  @onUnload: terminate()

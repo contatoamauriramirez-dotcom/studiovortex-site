@@ -1,0 +1,277 @@
+OfertaLinha < UIWidget
+  height: 52
+  background-color: #141414dd
+  border-width: 1
+  border-color: #000000
+  $hover:
+    background-color: #262626dd
+
+  UIWidget
+    id: faixa
+    width: 4
+    anchors.left: parent.left
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    phantom: true
+
+  Item
+    id: icone
+    anchors.left: faixa.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    virtual: true
+
+  Button
+    id: acao
+    width: 76
+    height: 24
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+
+  Label
+    id: preco
+    anchors.right: acao.left
+    anchors.top: parent.top
+    margin-right: 10
+    margin-top: 9
+    font: Verdana Bold-11px
+    color: #ffd84a
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: vendedor
+    anchors.right: acao.left
+    anchors.top: preco.bottom
+    margin-right: 10
+    margin-top: 5
+    font: verdana-11px-rounded
+    color: #9a9a9a
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: nome
+    anchors.left: icone.right
+    anchors.top: parent.top
+    anchors.right: preco.left
+    margin-left: 8
+    margin-top: 5
+    margin-right: 6
+    font: Verdana Bold-11px
+    phantom: true
+
+  Label
+    id: detalhe
+    anchors.left: icone.right
+    anchors.top: nome.bottom
+    anchors.right: preco.left
+    margin-left: 8
+    margin-top: 2
+    margin-right: 6
+    font: verdana-11px-rounded
+    phantom: true
+
+  Label
+    id: bonus
+    anchors.left: icone.right
+    anchors.top: detalhe.bottom
+    anchors.right: vendedor.left
+    margin-left: 8
+    margin-top: 2
+    margin-right: 6
+    font: verdana-11px-rounded
+    color: #c8c8c8
+    phantom: true
+
+MercadoJanela < MainWindow
+  id: mercadoJanela
+  !text: tr('Mercado de Raridade')
+  size: 660 600
+  @onEscape: modules.ramirot_mercado.fechar()
+
+  Label
+    id: saldo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    font: Verdana Bold-11px
+    color: #ffd84a
+    text-auto-resize: true
+
+  Label
+    id: zona
+    anchors.top: parent.top
+    anchors.right: parent.right
+    font: verdana-11px-rounded
+    text-auto-resize: true
+
+  Label
+    id: buscaTitulo
+    anchors.top: saldo.bottom
+    anchors.left: parent.left
+    margin-top: 12
+    font: Verdana Bold-11px
+    text: Buscar:
+    text-auto-resize: true
+
+  TextEdit
+    id: busca
+    anchors.left: buscaTitulo.right
+    anchors.verticalCenter: buscaTitulo.verticalCenter
+    margin-left: 6
+    width: 170
+    height: 22
+
+  ComboBox
+    id: filtro
+    anchors.left: busca.right
+    anchors.verticalCenter: buscaTitulo.verticalCenter
+    margin-left: 10
+    width: 120
+    height: 22
+
+  CheckBox
+    id: soMeus
+    anchors.left: filtro.right
+    anchors.verticalCenter: buscaTitulo.verticalCenter
+    margin-left: 12
+    width: 160
+    !text: tr('So os meus anuncios')
+
+  Button
+    id: atualizar
+    anchors.right: parent.right
+    anchors.verticalCenter: buscaTitulo.verticalCenter
+    width: 80
+    !text: tr('Atualizar')
+    @onClick: modules.ramirot_mercado.atualizarLista()
+
+  ScrollablePanel
+    id: lista
+    anchors.top: buscaTitulo.bottom
+    anchors.left: parent.left
+    anchors.right: listaScroll.left
+    anchors.bottom: dica.top
+    margin-top: 12
+    margin-bottom: 8
+    vertical-scrollbar: listaScroll
+    layout:
+      type: verticalBox
+      spacing: 3
+
+  VerticalScrollBar
+    id: listaScroll
+    anchors.top: buscaTitulo.bottom
+    anchors.bottom: dica.top
+    anchors.right: parent.right
+    margin-top: 12
+    margin-bottom: 8
+    step: 52
+    pixels-scroll: true
+
+  Label
+    id: vazio
+    anchors.centerIn: lista
+    font: verdana-11px-rounded
+    color: #9a9a9a
+    text-auto-resize: true
+
+  Label
+    id: dica
+    anchors.bottom: resultado.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 6
+    font: verdana-11px-rounded
+    color: #c8c8c8
+    text-wrap: true
+    text-auto-resize: true
+    text: Para vender: clique com o botao direito no item > "Vender no Mercado de Raridade". Comprar, vender e cancelar so em area protegida (templo, depot, cidade). Taxa de anuncio: 2%.
+
+  Label
+    id: resultado
+    anchors.bottom: fechar.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 6
+    font: Verdana Bold-11px
+    text-wrap: true
+    text-auto-resize: true
+
+  Button
+    id: fechar
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    width: 70
+    !text: tr('Fechar')
+    @onClick: modules.ramirot_mercado.fechar()
+
+VendaJanela < MainWindow
+  id: vendaJanela
+  !text: tr('Vender no Mercado de Raridade')
+  size: 340 210
+  @onEscape: modules.ramirot_mercado.fecharVenda()
+
+  Item
+    id: icone
+    anchors.top: parent.top
+    anchors.left: parent.left
+    virtual: true
+
+  Label
+    id: texto
+    anchors.left: icone.right
+    anchors.right: parent.right
+    anchors.verticalCenter: icone.verticalCenter
+    margin-left: 10
+    font: verdana-11px-rounded
+    text-wrap: true
+    text-auto-resize: true
+    text: Por quanto voce quer vender este item?
+
+  Label
+    id: precoTitulo
+    anchors.top: icone.bottom
+    anchors.left: parent.left
+    margin-top: 14
+    font: Verdana Bold-11px
+    text: Preco (gold):
+    text-auto-resize: true
+
+  TextEdit
+    id: preco
+    anchors.left: precoTitulo.right
+    anchors.right: parent.right
+    anchors.verticalCenter: precoTitulo.verticalCenter
+    margin-left: 8
+    height: 22
+    max-length: 10
+
+  Label
+    id: taxa
+    anchors.top: preco.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    font: verdana-11px-rounded
+    color: #c8c8c8
+    text-auto-resize: true
+    text-wrap: true
+
+  Button
+    id: confirmar
+    anchors.bottom: parent.bottom
+    anchors.right: cancelar.left
+    margin-right: 8
+    width: 90
+    !text: tr('Anunciar')
+    @onClick: modules.ramirot_mercado.confirmarVenda()
+
+  Button
+    id: cancelar
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    width: 70
+    !text: tr('Cancelar')
+    @onClick: modules.ramirot_mercado.fecharVenda()

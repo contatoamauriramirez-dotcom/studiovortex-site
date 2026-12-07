@@ -1,0 +1,11 @@
+Module
+  name: ramirot_pedras
+  description: RamirOT - janela de Pedras de Raridade (botao direito no item)
+  author: RamirOT
+  website: https://studiovortex.com.br/ramirot/
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1002
+  scripts: [ pedras ]
+  @onLoad: init()
+  @onUnload: terminate()

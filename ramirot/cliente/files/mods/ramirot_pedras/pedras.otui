@@ -1,0 +1,193 @@
+PedraSlot < UIWidget
+  height: 24
+  text-align: left
+  text-offset: 10 0
+  font: verdana-11px-rounded
+  color: #ffffff
+  background-color: #000000aa
+  border-width: 1
+  border-color: #000000
+
+PedraBotao < UIWidget
+  size: 214 44
+  background-color: #141414dd
+  border-width: 1
+  border-color: #000000
+  $hover:
+    background-color: #2e2e2edd
+    border-color: #8a8a8a
+
+  UIWidget
+    id: faixa
+    width: 4
+    anchors.left: parent.left
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    phantom: true
+
+  Item
+    id: icone
+    size: 32 32
+    anchors.left: faixa.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5
+    phantom: true
+    virtual: true
+
+  Label
+    id: qtd
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    font: Verdana Bold-13px
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: nome
+    anchors.left: icone.right
+    anchors.right: qtd.left
+    anchors.top: parent.top
+    margin-left: 7
+    margin-right: 4
+    margin-top: 7
+    font: Verdana Bold-11px
+    phantom: true
+
+  Label
+    id: tipo
+    anchors.left: icone.right
+    anchors.right: qtd.left
+    anchors.top: nome.bottom
+    margin-left: 7
+    margin-top: 3
+    font: verdana-11px-rounded
+    color: #b8b8b8
+    phantom: true
+
+PedrasJanela < MainWindow
+  id: pedrasJanela
+  !text: tr('Pedras de Raridade')
+  size: 470 620
+  @onEscape: modules.ramirot_pedras.fechar()
+
+  Item
+    id: itemIcone
+    anchors.top: parent.top
+    anchors.left: parent.left
+    virtual: true
+
+  Label
+    id: itemNome
+    anchors.top: parent.top
+    anchors.left: itemIcone.right
+    anchors.right: parent.right
+    margin-left: 10
+    margin-top: 1
+    font: Verdana Bold-13px
+    text-auto-resize: true
+
+  Label
+    id: itemInfo
+    anchors.top: itemNome.bottom
+    anchors.left: itemIcone.right
+    anchors.right: parent.right
+    margin-left: 10
+    margin-top: 4
+    font: Verdana Bold-11px
+    text-auto-resize: true
+    text-wrap: true
+
+  Label
+    id: slotsTitulo
+    anchors.top: itemIcone.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 14
+    font: Verdana Bold-11px
+    color: #ffd84a
+    text-auto-resize: true
+    text-wrap: true
+
+  Panel
+    id: slotsPainel
+    anchors.top: slotsTitulo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 128
+    layout:
+      type: verticalBox
+      spacing: 2
+
+  HorizontalSeparator
+    id: separador
+    anchors.top: slotsPainel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+
+  Label
+    id: pedrasTitulo
+    anchors.top: separador.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    font: Verdana Bold-11px
+    color: #ffd84a
+    text: Suas pedras (passe o mouse para ver o que cada uma faz)
+    text-auto-resize: true
+    text-wrap: true
+
+  Panel
+    id: pedrasPainel
+    anchors.top: pedrasTitulo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 244
+    layout:
+      type: grid
+      cell-size: 214 44
+      cell-spacing: 6
+      num-columns: 2
+      flow: true
+
+  Label
+    id: descricao
+    anchors.top: pedrasPainel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    padding: 6
+    font: verdana-11px-rounded
+    color: #ffffff
+    background-color: #000000aa
+    text-auto-resize: true
+    text-wrap: true
+
+  Label
+    id: resultado
+    anchors.top: descricao.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    font: Verdana Bold-11px
+    text-auto-resize: true
+    text-wrap: true
+
+  Button
+    id: botaoFechar
+    !text: tr('Fechar')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    width: 70
+    @onClick: modules.ramirot_pedras.fechar()
+
+  Button
+    id: botaoMercado
+    !text: tr('Mercado de Raridade')
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    width: 150
+    @onClick: if modules.ramirot_mercado then modules.ramirot_mercado.abrir() end

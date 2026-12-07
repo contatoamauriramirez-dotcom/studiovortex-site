@@ -1,0 +1,1610 @@
+RbCaixa < UIWidget
+  background-color: #1a1a1acc
+  border-width: 1
+  border-color: #0a0a0a
+
+RbTitulo < Label
+  font: Verdana Bold-11px
+  color: #e6e6e6
+  text-auto-resize: true
+
+RbInfo < Label
+  size: 13 13
+  background-color: #2a4a7a
+  border-width: 1
+  border-color: #8ab4ff
+  font: Verdana Bold-11px
+  color: #ffffff
+  text: i
+  text-align: center
+
+RbCab < Label
+  font: Verdana Bold-11px
+  color: #c8c8c8
+  text-auto-resize: true
+
+RbSeta < Button
+  size: 13 22
+  font: Verdana Bold-11px
+
+RbValor < Label
+  width: 46
+  height: 22
+  background-color: #0e0e0e
+  border-width: 1
+  border-color: #3a3a3a
+  font: Verdana Bold-11px
+  color: #ffffff
+  text-align: center
+
+RbAjuste < UIWidget
+  size: 76 22
+
+  RbSeta
+    id: menos
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    text: <
+
+  RbValor
+    id: valor
+    anchors.left: menos.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+
+  RbSeta
+    id: mais
+    anchors.left: valor.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    text: >
+
+RbIcone < UIWidget
+  size: 36 36
+  background-color: #0b0b0b
+  border-width: 1
+  border-color: #4a4a4a
+  $hover:
+    border-color: #d0d0d0
+
+  UIWidget
+    id: img
+    size: 32 32
+    anchors.centerIn: parent
+    phantom: true
+
+  Item
+    id: item
+    size: 32 32
+    anchors.centerIn: parent
+    virtual: true
+    phantom: true
+
+  Label
+    id: vazio
+    anchors.centerIn: parent
+    font: Verdana Bold-11px
+    color: #6a6a6a
+    text: ....
+    text-auto-resize: true
+    phantom: true
+
+RbAba < UIButton
+  height: 40
+  width: 208
+  background-color: #2a2a2a
+  border-width: 1
+  border-color: #0e0e0e
+  $on:
+    background-color: #404040
+    border-color: #7a7a7a
+  $hover !on:
+    background-color: #333333
+
+  UIWidget
+    id: img
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 10
+    phantom: true
+
+  Item
+    id: item
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 10
+    virtual: true
+    phantom: true
+    visible: false
+
+  Label
+    id: nome
+    anchors.centerIn: parent
+    margin-left: 20
+    font: Verdana Bold-13px
+    color: #f0f0f0
+    text-auto-resize: true
+    phantom: true
+
+RbTecla < UIWidget
+  height: 22
+  background-color: #0b0b0b
+  border-width: 1
+  border-color: #3a3a3a
+  $hover:
+    border-color: #a0a0a0
+
+  Label
+    id: texto
+    anchors.fill: parent
+    margin-right: 8
+    font: Verdana Bold-11px
+    color: #ffffff
+    text-align: right
+    phantom: true
+
+RbCheck < CheckBox
+  font: Verdana Bold-11px
+  color: #e6e6e6
+  text-auto-resize: true
+
+RbBotaoP < Button
+  height: 20
+  font: verdana-11px-rounded
+
+RbLinhaAtaque < UIWidget
+  height: 40
+
+  RbIcone
+    id: icone
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+
+  RbAjuste
+    id: mana
+    anchors.left: icone.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+
+  RbAjuste
+    id: criaturas
+    anchors.left: mana.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 22
+
+  RbAjuste
+    id: prioridade
+    anchors.left: criaturas.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 22
+
+RbLinhaRuna < UIWidget
+  height: 40
+
+  RbIcone
+    id: icone
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+
+  RbAjuste
+    id: criaturas
+    anchors.left: icone.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+
+  RbAjuste
+    id: prioridade
+    anchors.left: criaturas.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 22
+
+RbLinhaCura < UIWidget
+  height: 40
+
+  RbIcone
+    id: icone
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+
+  RbAjuste
+    id: valor
+    anchors.left: icone.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+
+  UIButton
+    id: vida
+    size: 20 22
+    anchors.left: valor.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    background-color: #0e0e0e
+    border-width: 1
+    border-color: #3a3a3a
+    text: V
+    color: #ff6a6a
+    font: Verdana Bold-11px
+    visible: false
+    $on:
+      background-color: #5a1a1a
+      border-color: #ff6a6a
+
+  UIButton
+    id: mana
+    size: 20 22
+    anchors.left: vida.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    background-color: #0e0e0e
+    border-width: 1
+    border-color: #3a3a3a
+    text: M
+    color: #6aa8ff
+    font: Verdana Bold-11px
+    visible: false
+    $on:
+      background-color: #1a2a5a
+      border-color: #6aa8ff
+
+RbLinhaSio < UIWidget
+  height: 40
+
+  Button
+    id: escolher
+    size: 36 36
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    font: Verdana Bold-13px
+    text: +
+
+  RbCheck
+    id: ativo
+    anchors.left: escolher.right
+    anchors.top: escolher.top
+    margin-left: 8
+    !text: tr('Ativar')
+
+  Label
+    id: nome
+    anchors.left: ativo.right
+    anchors.verticalCenter: ativo.verticalCenter
+    margin-left: 8
+    font: verdana-11px-rounded
+    color: #9ad0ff
+    text-auto-resize: true
+
+  RbAjuste
+    id: valor
+    anchors.left: escolher.right
+    anchors.bottom: escolher.bottom
+    margin-left: 6
+
+RbPonto < Label
+  height: 16
+  font: verdana-11px-rounded
+  color: #dcdcdc
+  text-offset: 4 1
+  focusable: true
+  background-color: alpha
+  $focus:
+    background-color: #2a4a6acc
+    color: #ffffff
+
+RbEscolha < UIWidget
+  height: 36
+  background-color: #141414cc
+  border-width: 1
+  border-color: #000000
+  $hover:
+    background-color: #2a3a4acc
+
+  UIWidget
+    id: icone
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    phantom: true
+
+  Item
+    id: item
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    virtual: true
+    phantom: true
+    visible: false
+
+  Label
+    id: nome
+    anchors.left: icone.right
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-left: 8
+    margin-top: 3
+    font: Verdana Bold-11px
+    color: #f0f0f0
+    phantom: true
+
+  Label
+    id: palavras
+    anchors.left: icone.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 8
+    margin-bottom: 4
+    font: verdana-11px-rounded
+    color: #ffd84a
+    phantom: true
+
+CasterEscolhaJanela < MainWindow
+  !text: tr('Escolha')
+  size: 300 420
+  @onEscape: self:destroy()
+
+  ScrollablePanel
+    id: lista
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: barra.left
+    anchors.bottom: limpar.top
+    margin-bottom: 8
+    vertical-scrollbar: barra
+    layout:
+      type: verticalBox
+      spacing: 2
+
+  VerticalScrollBar
+    id: barra
+    anchors.top: lista.top
+    anchors.bottom: lista.bottom
+    anchors.right: parent.right
+    step: 36
+    pixels-scroll: true
+
+  Button
+    id: limpar
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 100
+    !text: tr('Deixar vazio')
+
+  Button
+    id: fechar
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 80
+    !text: tr('Fechar')
+    @onClick: self:getParent():destroy()
+
+CasterTeclaJanela < MainWindow
+  !text: tr('Escolher tecla')
+  size: 260 120
+  @onEscape: self:destroy()
+
+  Label
+    id: texto
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    text-wrap: true
+    height: 34
+    font: verdana-11px-rounded
+    text: Aperte a tecla (ou combinacao) que voce quer usar.
+
+  Label
+    id: tecla
+    anchors.top: texto.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    font: Verdana Bold-13px
+    color: #ffd84a
+    text-auto-resize: true
+
+  Button
+    id: limpar
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 90
+    !text: tr('Sem tecla')
+
+  Button
+    id: fechar
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 80
+    !text: tr('Cancelar')
+    @onClick: self:getParent():destroy()
+
+CasterNomeJanela < MainWindow
+  !text: tr('Nome')
+  size: 240 110
+  @onEscape: self:destroy()
+
+  TextEdit
+    id: nome
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 22
+    max-length: 14
+
+  Button
+    id: ok
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 70
+    !text: tr('Ok')
+
+  Button
+    id: cancelar
+    anchors.right: ok.left
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    width: 70
+    !text: tr('Cancelar')
+    @onClick: self:getParent():destroy()
+
+RbPainelStatus < UIWidget
+  background-color: #000000aa
+  border-width: 1
+  border-color: #c9a24a
+  padding: 6
+  size: 200 74
+  draggable: true
+  focusable: false
+
+  Label
+    id: texto
+    anchors.fill: parent
+    font: verdana-11px-rounded
+    color: #ffffff
+    text-wrap: true
+    phantom: true
+
+CasterJanela < MainWindow
+  id: casterJanela
+  !text: tr('RamirBOT')
+  size: 880 590
+  @onEscape: self:hide()
+
+  UIWidget
+    id: emblema
+    image-source: /ramirot_caster/emblema
+    size: 120 64
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -10
+    phantom: true
+
+  Panel
+    id: abas
+    anchors.top: emblema.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 40
+    layout:
+      type: horizontalBox
+      spacing: 4
+
+  RbCaixa
+    id: esquerda
+    anchors.top: abas.bottom
+    anchors.left: parent.left
+    anchors.bottom: rodape.top
+    margin-top: 8
+    margin-bottom: 8
+    width: 232
+
+    UIButton
+      id: helper
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 8 8 0 8
+      height: 30
+      background-color: #121212
+      border-width: 1
+      border-color: #3a3a3a
+      font: Verdana Bold-13px
+      @onClick: modules.ramirot_caster.alternarLigadoClique()
+
+    HorizontalSeparator
+      id: sep1
+      anchors.top: helper.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+
+    RbTitulo
+      id: presetRotulo
+      anchors.top: sep1.bottom
+      anchors.left: parent.left
+      margin-top: 14
+      margin-left: 8
+      text: Preset:
+
+    RbTecla
+      id: presetNome
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: presetRotulo.verticalCenter
+      margin-left: 62
+      margin-right: 8
+      @onClick: modules.ramirot_caster.proximoPresetClique()
+
+    RbTitulo
+      id: teclaRotulo
+      anchors.top: presetRotulo.bottom
+      anchors.left: parent.left
+      margin-top: 18
+      margin-left: 8
+      text: Ativar/desativar:
+
+    RbTecla
+      id: teclaLigar
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: teclaRotulo.verticalCenter
+      margin-left: 120
+      margin-right: 8
+      @onClick: modules.ramirot_caster.escolherTecla('ligar')
+
+    HorizontalSeparator
+      id: sep2
+      anchors.top: teclaRotulo.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 14
+
+    RbTitulo
+      id: movTitulo
+      anchors.top: sep2.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      margin-left: 8
+      text: Movimento
+
+    RbIcone
+      id: hasteIcone
+      anchors.top: movTitulo.bottom
+      anchors.left: parent.left
+      margin-top: 4
+      margin-left: 8
+
+    RbCheck
+      id: autoHaste
+      anchors.top: hasteIcone.top
+      anchors.left: hasteIcone.right
+      margin-left: 8
+      margin-top: 2
+      !text: tr('Auto haste')
+
+    RbCheck
+      id: hastePZ
+      anchors.top: autoHaste.bottom
+      anchors.left: autoHaste.left
+      margin-top: 8
+      !text: tr('Usar tambem em PZ')
+
+    HorizontalSeparator
+      id: sep3
+      anchors.top: hasteIcone.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+
+    RbTitulo
+      id: funcTitulo
+      anchors.top: sep3.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      margin-left: 8
+      text: Funcoes
+
+    RbCheck
+      id: comer
+      anchors.top: funcTitulo.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      margin-left: 10
+      !text: tr('Comer automaticamente')
+
+    RbCheck
+      id: reconectar
+      anchors.top: comer.bottom
+      anchors.left: comer.left
+      margin-top: 8
+      !text: tr('Reconexao automatica')
+
+    HorizontalSeparator
+      id: sep4
+      anchors.top: reconectar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10
+
+    RbTitulo
+      id: cacaTitulo
+      anchors.top: sep4.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      margin-left: 8
+      text: Cacada
+
+    RbCheck
+      id: trocarGold
+      anchors.top: cacaTitulo.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      margin-left: 10
+      !text: tr('Troca automatica de gold')
+
+    RbCheck
+      id: esfolar
+      anchors.top: trocarGold.bottom
+      anchors.left: trocarGold.left
+      margin-top: 8
+      !text: tr('Esfolar corpos')
+      !tooltip: tr('Usa a obsidian knife nos corpos de minotauros, dragoes e lagartos')
+
+    RbCheck
+      id: estacar
+      anchors.top: esfolar.bottom
+      anchors.left: trocarGold.left
+      margin-top: 8
+      !text: tr('Estacar corpos')
+      !tooltip: tr('Usa a wooden stake nos corpos de vampiros e demons')
+
+  RbCaixa
+    id: direita
+    anchors.top: esquerda.top
+    anchors.left: esquerda.right
+    anchors.right: parent.right
+    anchors.bottom: esquerda.bottom
+    margin-left: 8
+
+    Panel
+      id: cura
+      anchors.fill: parent
+
+      RbInfo
+        id: infoMagia
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 10
+        margin-left: 10
+        !tooltip: tr('Usa a magia quando a sua vida fica ABAIXO da porcentagem. A linha com a menor porcentagem tem preferencia.')
+
+      RbTitulo
+        id: tituloMagia
+        anchors.left: infoMagia.right
+        anchors.verticalCenter: infoMagia.verticalCenter
+        margin-left: 6
+        text: Cura por magia
+
+      Panel
+        id: curas
+        anchors.top: infoMagia.bottom
+        anchors.left: parent.left
+        margin-top: 8
+        margin-left: 10
+        size: 130 128
+        layout:
+          type: verticalBox
+          spacing: 4
+
+      VerticalSeparator
+        id: vsep1
+        anchors.top: parent.top
+        anchors.bottom: curas.bottom
+        anchors.left: curas.right
+        margin-left: 14
+        margin-top: 6
+
+      RbInfo
+        id: infoPocao
+        anchors.top: parent.top
+        anchors.left: vsep1.right
+        margin-top: 10
+        margin-left: 10
+        !tooltip: tr('Usa a pocao quando a vida (V) ou a mana (M) fica ABAIXO da porcentagem.')
+
+      RbTitulo
+        id: tituloPocao
+        anchors.left: infoPocao.right
+        anchors.verticalCenter: infoPocao.verticalCenter
+        margin-left: 6
+        text: Cura por pocao
+
+      Panel
+        id: pocoes
+        anchors.top: infoPocao.bottom
+        anchors.left: vsep1.right
+        margin-top: 8
+        margin-left: 10
+        size: 180 128
+        layout:
+          type: verticalBox
+          spacing: 4
+
+      VerticalSeparator
+        id: vsep2
+        anchors.top: parent.top
+        anchors.bottom: curas.bottom
+        anchors.left: pocoes.right
+        margin-left: 6
+        margin-top: 6
+
+      RbInfo
+        id: infoTreino
+        anchors.top: parent.top
+        anchors.left: vsep2.right
+        margin-top: 10
+        margin-left: 10
+        !tooltip: tr('Gasta a mana com uma magia (ex.: utevo lux) quando a mana estiver ACIMA da porcentagem e nao tiver monstro perto.')
+
+      RbTitulo
+        id: tituloTreino
+        anchors.left: infoTreino.right
+        anchors.verticalCenter: infoTreino.verticalCenter
+        margin-left: 6
+        text: Treino de mana
+
+      RbIcone
+        id: treinoIcone
+        anchors.top: infoTreino.bottom
+        anchors.left: vsep2.right
+        margin-top: 10
+        margin-left: 10
+
+      RbCheck
+        id: treinoAtivo
+        anchors.top: treinoIcone.top
+        anchors.left: treinoIcone.right
+        margin-left: 8
+        !text: tr('Ativar')
+
+      RbAjuste
+        id: treinoValor
+        anchors.bottom: treinoIcone.bottom
+        anchors.left: treinoIcone.right
+        margin-left: 6
+
+      RbTitulo
+        id: tituloExercise
+        anchors.top: treinoIcone.bottom
+        anchors.left: vsep2.right
+        margin-top: 18
+        margin-left: 10
+        text: Treino com exercise
+
+      RbIcone
+        id: exerciseIcone
+        anchors.top: tituloExercise.bottom
+        anchors.left: vsep2.right
+        margin-top: 8
+        margin-left: 10
+
+      RbCheck
+        id: exerciseAtivo
+        anchors.top: exerciseIcone.top
+        anchors.left: exerciseIcone.right
+        margin-left: 8
+        !text: tr('Ativar')
+
+      Label
+        id: exerciseStatus
+        anchors.bottom: exerciseIcone.bottom
+        anchors.left: exerciseIcone.right
+        margin-left: 8
+        font: Verdana Bold-11px
+        color: #8a8a8a
+        text-auto-resize: true
+
+      HorizontalSeparator
+        id: hsep
+        anchors.top: curas.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 14
+
+      RbInfo
+        id: infoSio
+        anchors.top: hsep.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        margin-left: 10
+        !tooltip: tr('Cura um membro da party com exura sio quando a vida dele fica abaixo da porcentagem. Clique no + para escolher quem.')
+
+      RbTitulo
+        id: tituloSio
+        anchors.left: infoSio.right
+        anchors.verticalCenter: infoSio.verticalCenter
+        margin-left: 6
+        text: Exura Sio
+
+      TextList
+        id: party
+        anchors.top: infoSio.bottom
+        anchors.left: parent.left
+        margin-top: 8
+        margin-left: 10
+        size: 140 110
+        vertical-scrollbar: partyBarra
+
+      VerticalScrollBar
+        id: partyBarra
+        anchors.top: party.top
+        anchors.bottom: party.bottom
+        anchors.left: party.right
+        step: 14
+        pixels-scroll: true
+
+      Label
+        id: semParty
+        anchors.centerIn: party
+        font: Verdana Bold-11px
+        color: #b0b0b0
+        text: Sem party
+        text-auto-resize: true
+        phantom: true
+
+      Panel
+        id: sios
+        anchors.top: party.top
+        anchors.left: partyBarra.right
+        margin-left: 12
+        size: 170 100
+        layout:
+          type: verticalBox
+          spacing: 14
+
+      VerticalSeparator
+        id: vsep3
+        anchors.top: hsep.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: sios.right
+        margin-top: 6
+        margin-bottom: 8
+        margin-left: 6
+
+      UIWidget
+        id: travaSio
+        anchors.top: hsep.bottom
+        anchors.left: parent.left
+        anchors.right: vsep3.left
+        anchors.bottom: parent.bottom
+        margin: 4 4 6 4
+        background-color: #202020ee
+        visible: false
+
+        Label
+          anchors.centerIn: parent
+          font: Verdana Bold-11px
+          color: #e0e0e0
+          text: Exura Sio: so para Druid
+          text-auto-resize: true
+
+      RbCaixa
+        id: grupo
+        anchors.top: hsep.bottom
+        anchors.left: vsep3.right
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin: 10 10 10 10
+
+        RbTitulo
+          id: grupoTitulo
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-top: 8
+          margin-left: 8
+          text: Cura em grupo (exura gran mas res)
+
+        RbCheck
+          id: grupoAtivo
+          anchors.top: grupoTitulo.bottom
+          anchors.left: parent.left
+          margin-top: 12
+          margin-left: 10
+          !text: tr('Ativar')
+
+        Label
+          id: grupoTexto
+          anchors.top: grupoAtivo.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 10
+          margin-left: 10
+          margin-right: 8
+          font: verdana-11px-rounded
+          color: #a8a8a8
+          text-wrap: true
+          height: 30
+          text: Usa quando 2 ou mais da party, perto de voce, estiverem com a vida abaixo de:
+
+        RbAjuste
+          id: grupoValor
+          anchors.top: grupoTexto.bottom
+          anchors.left: parent.left
+          margin-top: 6
+          margin-left: 10
+
+        UIWidget
+          id: travaGrupo
+          anchors.fill: parent
+          background-color: #202020ee
+          visible: false
+
+          Label
+            anchors.centerIn: parent
+            font: Verdana Bold-11px
+            color: #e0e0e0
+            text: Indisponivel para a sua vocacao
+            text-auto-resize: true
+
+    Panel
+      id: ataque
+      anchors.fill: parent
+      visible: false
+
+      RbTitulo
+        id: presetTitulo
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 14
+        margin-left: 10
+        text: Preset
+
+      ComboBox
+        id: presets
+        anchors.left: presetTitulo.right
+        anchors.verticalCenter: presetTitulo.verticalCenter
+        margin-left: 12
+        size: 150 22
+
+      RbBotaoP
+        id: definirPreset
+        anchors.right: parent.right
+        anchors.verticalCenter: presetTitulo.verticalCenter
+        margin-right: 10
+        width: 60
+        !text: tr('Definir')
+        !tooltip: tr('Tecla para trocar de preset')
+        @onClick: modules.ramirot_caster.escolherTecla('preset')
+
+      RbBotaoP
+        id: apagar
+        anchors.right: definirPreset.left
+        anchors.verticalCenter: presetTitulo.verticalCenter
+        margin-right: 10
+        width: 60
+        !text: tr('Apagar')
+        @onClick: modules.ramirot_caster.apagarPreset()
+
+      RbBotaoP
+        id: renomear
+        anchors.right: apagar.left
+        anchors.verticalCenter: presetTitulo.verticalCenter
+        margin-right: 4
+        width: 70
+        !text: tr('Renomear')
+        @onClick: modules.ramirot_caster.renomearPreset()
+
+      RbBotaoP
+        id: novo
+        anchors.right: renomear.left
+        anchors.verticalCenter: presetTitulo.verticalCenter
+        margin-right: 4
+        width: 50
+        !text: tr('Novo')
+        @onClick: modules.ramirot_caster.novoPreset()
+
+      HorizontalSeparator
+        id: hsepA
+        anchors.top: presets.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      RbCab
+        id: cabMagia
+        anchors.top: hsepA.bottom
+        anchors.left: parent.left
+        margin-top: 8
+        margin-left: 10
+        text: Magia
+
+      RbCab
+        id: cabMana
+        anchors.top: cabMagia.top
+        anchors.left: parent.left
+        margin-left: 58
+        text: Mana %
+
+      RbCab
+        id: cabCriaturas
+        anchors.top: cabMagia.top
+        anchors.left: parent.left
+        margin-left: 150
+        text: Criaturas
+
+      RbCab
+        id: cabPrioridade
+        anchors.top: cabMagia.top
+        anchors.left: parent.left
+        margin-left: 246
+        text: Prioridade
+
+      Panel
+        id: magias
+        anchors.top: cabMagia.bottom
+        anchors.left: parent.left
+        margin-top: 4
+        margin-left: 10
+        size: 318 216
+        layout:
+          type: verticalBox
+          spacing: 4
+
+      VerticalSeparator
+        id: vsepA
+        anchors.top: hsepA.bottom
+        anchors.bottom: magias.bottom
+        anchors.left: magias.right
+        margin-top: 6
+        margin-left: 6
+
+      RbCab
+        id: cabRuna
+        anchors.top: cabMagia.top
+        anchors.left: vsepA.right
+        margin-left: 12
+        text: Runa
+
+      RbCab
+        id: cabRunaCriaturas
+        anchors.top: cabMagia.top
+        anchors.left: vsepA.right
+        margin-left: 56
+        text: Criaturas
+
+      RbCab
+        id: cabRunaPrioridade
+        anchors.top: cabMagia.top
+        anchors.left: vsepA.right
+        margin-left: 150
+        text: Prioridade
+
+      Panel
+        id: runas
+        anchors.top: cabRuna.bottom
+        anchors.left: vsepA.right
+        margin-top: 4
+        margin-left: 12
+        size: 230 84
+        layout:
+          type: verticalBox
+          spacing: 4
+
+      Label
+        id: dicaAtaque
+        anchors.top: runas.bottom
+        anchors.left: vsepA.right
+        anchors.right: parent.right
+        margin-top: 14
+        margin-left: 12
+        margin-right: 10
+        height: 96
+        font: verdana-11px-rounded
+        color: #9a9a9a
+        text-wrap: true
+        text: Clique no quadrado para escolher a magia ou runa (botao direito limpa). Mana % = so usa se a sua mana estiver acima. Criaturas = minimo de monstros no alcance. Prioridade 1 e tentada primeiro.
+
+      HorizontalSeparator
+        id: hsepB
+        anchors.top: magias.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      RbCheck
+        id: virarAlvo
+        anchors.top: hsepB.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        margin-left: 12
+        !text: tr('Virar para o alvo')
+        !tooltip: tr('Vira o personagem para o alvo antes de soltar magias de onda (hur)')
+
+      RbCheck
+        id: comboOrdem
+        anchors.top: virarAlvo.bottom
+        anchors.left: virarAlvo.left
+        margin-top: 8
+        !text: tr('Combo em ordem de prioridade')
+        !tooltip: tr('Solta uma magia de cada vez seguindo a ordem 1, 2, 3... e volta para a primeira')
+
+      RbCheck
+        id: hotkeyPrioridade
+        anchors.top: comboOrdem.bottom
+        anchors.left: virarAlvo.left
+        margin-top: 8
+        !text: tr('Hotkey tem prioridade')
+        !tooltip: tr('Quando voce solta uma magia na mao, o bot espera um pouco para nao atrapalhar')
+
+      VerticalSeparator
+        id: vsepB
+        anchors.top: hsepB.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        margin-top: 6
+        margin-bottom: 8
+        margin-left: 300
+
+      RbCheck
+        id: autoAlvo
+        anchors.top: hsepB.bottom
+        anchors.left: vsepB.right
+        margin-top: 12
+        margin-left: 12
+        width: 130
+        !text: tr('Auto target')
+        !tooltip: tr('Ataca sozinho o monstro mais perto')
+
+      RbBotaoP
+        id: definirAlvo
+        anchors.verticalCenter: autoAlvo.verticalCenter
+        anchors.right: parent.right
+        margin-right: 10
+        width: 60
+        !text: tr('Definir')
+        @onClick: modules.ramirot_caster.escolherTecla('alvo')
+
+      RbTecla
+        id: teclaAlvo
+        anchors.verticalCenter: autoAlvo.verticalCenter
+        anchors.right: definirAlvo.left
+        margin-right: 6
+        width: 70
+        @onClick: modules.ramirot_caster.escolherTecla('alvo')
+
+      RbCheck
+        id: shooter
+        anchors.top: autoAlvo.bottom
+        anchors.left: autoAlvo.left
+        margin-top: 14
+        width: 130
+        !text: tr('Shooter helper')
+        !tooltip: tr('Liga o ataque com as magias e runas desta aba')
+
+      RbBotaoP
+        id: definirShooter
+        anchors.verticalCenter: shooter.verticalCenter
+        anchors.right: parent.right
+        margin-right: 10
+        width: 60
+        !text: tr('Definir')
+        @onClick: modules.ramirot_caster.escolherTecla('shooter')
+
+      RbTecla
+        id: teclaShooter
+        anchors.verticalCenter: shooter.verticalCenter
+        anchors.right: definirShooter.left
+        margin-right: 6
+        width: 70
+        @onClick: modules.ramirot_caster.escolherTecla('shooter')
+
+      RbBotaoP
+        id: definirAmbos
+        anchors.top: shooter.bottom
+        anchors.right: parent.right
+        margin-top: 12
+        margin-right: 10
+        width: 60
+        color: #8fd0ff
+        !text: tr('Os dois')
+        !tooltip: tr('Tecla que liga/desliga Auto target e Shooter helper juntos')
+        @onClick: modules.ramirot_caster.escolherTecla('ambos')
+
+      RbTecla
+        id: teclaAmbos
+        anchors.verticalCenter: definirAmbos.verticalCenter
+        anchors.right: definirAmbos.left
+        margin-right: 6
+        width: 70
+        @onClick: modules.ramirot_caster.escolherTecla('ambos')
+
+    Panel
+      id: cave
+      anchors.fill: parent
+      visible: false
+
+      RbTitulo
+        id: roteiroTitulo
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 14
+        margin-left: 10
+        text: Roteiro
+
+      ComboBox
+        id: roteiros
+        anchors.left: roteiroTitulo.right
+        anchors.verticalCenter: roteiroTitulo.verticalCenter
+        margin-left: 12
+        size: 160 22
+
+      RbBotaoP
+        id: roteiroApagar
+        anchors.right: parent.right
+        anchors.verticalCenter: roteiroTitulo.verticalCenter
+        margin-right: 10
+        width: 60
+        !text: tr('Apagar')
+        @onClick: modules.ramirot_caster.caveApagarRoteiro()
+
+      RbBotaoP
+        id: roteiroRenomear
+        anchors.right: roteiroApagar.left
+        anchors.verticalCenter: roteiroTitulo.verticalCenter
+        margin-right: 4
+        width: 70
+        !text: tr('Renomear')
+        @onClick: modules.ramirot_caster.caveRenomearRoteiro()
+
+      RbBotaoP
+        id: roteiroNovo
+        anchors.right: roteiroRenomear.left
+        anchors.verticalCenter: roteiroTitulo.verticalCenter
+        margin-right: 4
+        width: 50
+        !text: tr('Novo')
+        @onClick: modules.ramirot_caster.caveNovoRoteiro()
+
+      HorizontalSeparator
+        id: hsepC
+        anchors.top: roteiros.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+
+      ScrollablePanel
+        id: pontos
+        anchors.top: hsepC.bottom
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        margin-top: 10
+        margin-bottom: 10
+        margin-left: 10
+        width: 300
+        background-color: #0c0c0c
+        border-width: 1
+        border-color: #3c3c3c
+        vertical-scrollbar: pontosBarra
+        layout:
+          type: verticalBox
+
+      VerticalScrollBar
+        id: pontosBarra
+        anchors.top: pontos.top
+        anchors.bottom: pontos.bottom
+        anchors.left: pontos.right
+        step: 16
+        pixels-scroll: true
+
+      RbTitulo
+        id: addTitulo
+        anchors.top: hsepC.bottom
+        anchors.left: pontosBarra.right
+        margin-top: 10
+        margin-left: 14
+        text: Marcar no caminho
+
+      RbBotaoP
+        id: addAndar
+        anchors.top: addTitulo.bottom
+        anchors.left: addTitulo.left
+        margin-top: 6
+        size: 120 22
+        color: #8fff8f
+        text: + Andar ate aqui
+        @onClick: modules.ramirot_caster.caveAdicionar('andar')
+
+      RbBotaoP
+        id: addUsar
+        anchors.top: addAndar.top
+        anchors.left: addAndar.right
+        margin-left: 6
+        size: 120 22
+        text: + Usar na frente
+        @onClick: modules.ramirot_caster.caveAdicionar('usar')
+
+      RbBotaoP
+        id: addCorda
+        anchors.top: addAndar.bottom
+        anchors.left: addAndar.left
+        margin-top: 4
+        size: 120 22
+        text: + Corda aqui
+        @onClick: modules.ramirot_caster.caveAdicionar('corda')
+
+      RbBotaoP
+        id: addPa
+        anchors.top: addCorda.top
+        anchors.left: addCorda.right
+        margin-left: 6
+        size: 120 22
+        text: + Pa na frente
+        @onClick: modules.ramirot_caster.caveAdicionar('pa')
+
+      RbBotaoP
+        id: addEsperar
+        anchors.top: addCorda.bottom
+        anchors.left: addAndar.left
+        margin-top: 4
+        size: 120 22
+        text: + Esperar 2s
+        @onClick: modules.ramirot_caster.caveAdicionar('esperar')
+
+      RbTitulo
+        id: orgTitulo
+        anchors.top: addEsperar.bottom
+        anchors.left: addTitulo.left
+        margin-top: 14
+        text: Organizar
+
+      RbBotaoP
+        id: subirPonto
+        anchors.top: orgTitulo.bottom
+        anchors.left: addTitulo.left
+        margin-top: 6
+        size: 56 22
+        text: Subir
+        @onClick: modules.ramirot_caster.caveMover(-1)
+
+      RbBotaoP
+        id: descerPonto
+        anchors.top: subirPonto.top
+        anchors.left: subirPonto.right
+        margin-left: 4
+        size: 56 22
+        text: Descer
+        @onClick: modules.ramirot_caster.caveMover(1)
+
+      RbBotaoP
+        id: apagarPonto
+        anchors.top: subirPonto.top
+        anchors.left: descerPonto.right
+        margin-left: 4
+        size: 60 22
+        color: #ff7070
+        text: Apagar
+        @onClick: modules.ramirot_caster.caveApagarPonto()
+
+      RbBotaoP
+        id: limparPontos
+        anchors.top: subirPonto.top
+        anchors.left: apagarPonto.right
+        margin-left: 4
+        size: 64 22
+        text: Limpar
+        @onClick: modules.ramirot_caster.caveLimpar()
+
+      HorizontalSeparator
+        id: hsepD
+        anchors.top: subirPonto.bottom
+        anchors.left: pontosBarra.right
+        anchors.right: parent.right
+        margin-top: 12
+        margin-left: 10
+        margin-right: 10
+
+      RbCheck
+        id: gravar
+        anchors.top: hsepD.bottom
+        anchors.left: addTitulo.left
+        margin-top: 10
+        !text: tr('Gravar andando (marca o caminho sozinho)')
+
+      RbCheck
+        id: pararMonstros
+        anchors.top: gravar.bottom
+        anchors.left: addTitulo.left
+        margin-top: 8
+        !text: tr('Parar para matar os monstros')
+
+      RbCheck
+        id: caveLigado
+        anchors.top: pararMonstros.bottom
+        anchors.left: addTitulo.left
+        margin-top: 14
+        color: #ffd84a
+        !text: tr('LIGAR CAVE BOT')
+
+      Label
+        id: caveDica
+        anchors.top: caveLigado.bottom
+        anchors.left: addTitulo.left
+        anchors.right: parent.right
+        margin-top: 10
+        margin-right: 10
+        height: 44
+        font: verdana-11px-rounded
+        color: #9a9a9a
+        text-wrap: true
+        text: Clique duplo num ponto da lista para comecar dali. O ponto atual fica verde.
+
+    Panel
+      id: loot
+      anchors.fill: parent
+      visible: false
+
+      RbTitulo
+        id: lootTitulo
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 14
+        margin-left: 12
+        text: Autoloot
+
+      RbCheck
+        id: autolootLigado
+        anchors.top: lootTitulo.bottom
+        anchors.left: parent.left
+        margin-top: 12
+        margin-left: 14
+        !text: tr('Pegar o loot sozinho ao matar')
+
+      RbCheck
+        id: autolootBoss
+        anchors.top: autolootLigado.bottom
+        anchors.left: autolootLigado.left
+        margin-top: 8
+        !text: tr('Pegar tambem o loot dos bosses')
+
+      Button
+        id: abrirFiltro
+        anchors.top: autolootBoss.bottom
+        anchors.left: autolootLigado.left
+        margin-top: 14
+        size: 280 26
+        color: #8fd0ff
+        !text: tr('Escolher o que pegar (filtro do jogo)')
+        @onClick: modules.ramirot_caster.abrirFiltroLoot()
+
+      Label
+        id: explicaFiltro
+        anchors.top: abrirFiltro.bottom
+        anchors.left: autolootLigado.left
+        margin-top: 8
+        width: 280
+        height: 60
+        font: verdana-11px-rounded
+        color: #a8a8a8
+        text-wrap: true
+        text: No filtro do jogo escolha pegar so os itens da lista ou tudo menos a lista, e arraste os itens para a lista.
+
+      VerticalSeparator
+        id: vsepL
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        margin-top: 10
+        margin-bottom: 10
+        margin-left: 310
+
+      RbTitulo
+        id: pouchTitulo
+        anchors.top: parent.top
+        anchors.left: vsepL.right
+        margin-top: 14
+        margin-left: 14
+        text: Loot Pouch
+
+      Item
+        id: pouchIcone
+        anchors.top: pouchTitulo.bottom
+        anchors.left: pouchTitulo.left
+        margin-top: 12
+        size: 32 32
+        virtual: true
+
+      Label
+        id: pouchStatus
+        anchors.left: pouchIcone.right
+        anchors.right: parent.right
+        anchors.verticalCenter: pouchIcone.verticalCenter
+        margin-left: 10
+        margin-right: 10
+        height: 32
+        font: Verdana Bold-11px
+        text-wrap: true
+
+      Button
+        id: usarPouch
+        anchors.top: pouchIcone.bottom
+        anchors.left: pouchTitulo.left
+        margin-top: 12
+        size: 280 26
+        color: #8fff8f
+        !text: tr('Mandar todo o loot para a Loot Pouch')
+        @onClick: modules.ramirot_caster.usarLootPouch()
+
+      RbCheck
+        id: lootMochila
+        anchors.top: usarPouch.bottom
+        anchors.left: pouchTitulo.left
+        margin-top: 12
+        !text: tr('Se nao couber, guardar na mochila')
+
+      Label
+        id: explicaPouch
+        anchors.top: lootMochila.bottom
+        anchors.left: pouchTitulo.left
+        anchors.right: parent.right
+        margin-top: 10
+        margin-right: 10
+        height: 60
+        font: verdana-11px-rounded
+        color: #a8a8a8
+        text-wrap: true
+        text: A Loot Pouch fica na caixa de entrada da loja (botao Purse do inventario). Compre na Store, aba Extras.
+
+  Panel
+    id: rodape
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 26
+
+    Button
+      id: exportar
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      size: 90 22
+      !text: tr('Exportar')
+      !tooltip: tr('Copia o preset atual (para mandar para um amigo)')
+      @onClick: modules.ramirot_caster.exportarPreset()
+
+    Button
+      id: importar
+      anchors.left: exportar.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 6
+      size: 90 22
+      !text: tr('Importar')
+      !tooltip: tr('Cola um preset copiado (vira um preset novo)')
+      @onClick: modules.ramirot_caster.importarPreset()
+
+    Label
+      id: aviso
+      anchors.left: importar.right
+      anchors.right: painelStatus.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 12
+      margin-right: 12
+      font: verdana-11px-rounded
+      color: #ffd84a
+
+    Button
+      id: fechar
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      size: 70 22
+      !text: tr('Fechar')
+      @onClick: modules.ramirot_caster.alternar()
+
+    Button
+      id: painelStatus
+      anchors.right: fechar.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+      size: 110 22
+      !text: tr('Painel de status')
+      @onClick: modules.ramirot_caster.alternarPainelStatus()

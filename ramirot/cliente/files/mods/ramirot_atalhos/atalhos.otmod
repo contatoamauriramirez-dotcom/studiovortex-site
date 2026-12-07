@@ -1,0 +1,11 @@
+Module
+  name: ramirot_atalhos
+  description: RamirOT - ESPACO ataca o monstro mais perto e CTRL + clique troca moedas
+  author: RamirOT
+  website: https://studiovortex.com.br/ramirot/
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1001
+  scripts: [ atalhos ]
+  @onLoad: init()
+  @onUnload: terminate()

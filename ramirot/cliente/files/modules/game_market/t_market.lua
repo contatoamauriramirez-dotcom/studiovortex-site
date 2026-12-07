@@ -2626,5 +2626,11 @@ function abrirRaridade()
     if marketWindow then
         marketWindow:unlock()
     end
-    m.abrirDoMarket()
+    local ok, err = pcall(m.abrirDoMarket)
+    if not ok then
+        g_logger.error('[Market] Raridade: ' .. tostring(err))
+        if marketWindow and marketWindow:isVisible() then
+            marketWindow:lock()
+        end
+    end
 end
