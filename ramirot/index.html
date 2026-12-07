@@ -145,7 +145,7 @@ details.faq p{margin:5px 0 2px}
 .relogio small{display:flex;justify-content:space-around;font:10px Verdana;color:var(--tinta2);margin-top:3px}
 .loja{background:radial-gradient(circle at 50% 35%,#3a2a6a,#120b2a);color:#fff;padding:10px 8px}
 .loja b{display:block;font:15px Metamorphous,Georgia,serif;color:#ffe08a;margin-bottom:4px}
-.loja .moedas{display:block;width:96px;height:72px;margin:4px auto}
+.loja .moedas{display:block;width:88px;height:88px;margin:6px auto;filter:drop-shadow(0 0 10px rgba(178,92,255,.6))}
 .btLoja{display:block;margin-top:6px;padding:5px;border-radius:3px;border:1px solid #0d1b66;background:linear-gradient(180deg,#5d82ff,#1534b8);color:#fff;font:700 12px Verdana;text-decoration:none!important;box-shadow:0 0 0 1px #ffd15a}
 .info{text-align:left;font-size:11px}
 .info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px}
@@ -363,6 +363,7 @@ footer a{color:#ffd88a}
 
      <div class="tituloVermelho" id="loja"><span class="d">Loja -</span><b>Ramiro Coin</b></div>
      <div class="corpo">
+      <img src="ramiro-coin.png" alt="Ramiro Coin" width="96" height="96" style="float:left;margin:0 14px 6px 0;filter:drop-shadow(0 2px 6px rgba(60,20,90,.45))">
       <p>Ramiro Coin é a moeda da Store do jogo. Clique em <b>Login</b>, entre na sua conta e escolha um pacote: R$ 5 = 200 coins, R$ 10 = 400, R$ 25 = 1.000, R$ 50 = 2.000 e R$ 100 = 4.000. Pague no PIX e as coins caem na conta na hora.</p>
      </div>
 
@@ -393,13 +394,7 @@ footer a{color:#ffd88a}
    <div class="cabLado cab-vinho">Loja</div>
    <div class="ladoCorpo loja">
     <b>Ramiro Coin</b>
-    <svg class="moedas" viewBox="0 0 96 72" aria-hidden="true">
-     <defs><radialGradient id="moeda" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".6" stop-color="#f0b02a"/><stop offset="1" stop-color="#9a6206"/></radialGradient></defs>
-     <ellipse cx="34" cy="52" rx="22" ry="8" fill="#9a6206"/><ellipse cx="34" cy="48" rx="22" ry="8" fill="url(#moeda)" stroke="#5a3a04"/>
-     <ellipse cx="62" cy="46" rx="22" ry="8" fill="#9a6206"/><ellipse cx="62" cy="42" rx="22" ry="8" fill="url(#moeda)" stroke="#5a3a04"/>
-     <circle cx="48" cy="26" r="20" fill="url(#moeda)" stroke="#5a3a04" stroke-width="2"/>
-     <text x="48" y="33" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="20" fill="#6b4508">R</text>
-    </svg>
+    <img class="moedas" src="ramiro-coin.png" alt="Ramiro Coin" width="88" height="88">
     pague no PIX, cai na hora
     <a class="btLoja" href="http://mcgraw-retrieved.tun.ply.gg:46739/conta#coins" target="_blank" rel="noopener">Comprar coins</a>
    </div>
