@@ -243,8 +243,9 @@ StoreWindow
     margin-bottom: 10
     height: 17
     width: 180
-    placeholder: Type to search
+    placeholder: Buscar na loja...
     placeholder-color: #6E706F
+    @onTextChange: modules.game_store.buscarDigitando()
 
   UIWidget
     id: SearchClearButton
@@ -255,7 +256,7 @@ StoreWindow
     image-source: /game_cyclopedia/images/button_clear_search
     image-color: white
     opacity: 0.8
-    @onClick: modules.game_store.search()
+    @onClick: modules.game_store.limparBusca()
     $hover:
       opacity: 1.0
       image-color: white

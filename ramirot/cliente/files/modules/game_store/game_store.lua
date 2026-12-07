@@ -1277,3 +1277,29 @@ function search()
     end
     g_game.sendRequestStoreSearch(controllerShop.ui.SearchEdit:getText(), 0, 1)
 end
+
+
+-- RamirOT: a busca acontece sozinha enquanto digita (antes so pelo botao X)
+local buscaEvento = nil
+function buscarDigitando()
+    if buscaEvento then
+        removeEvent(buscaEvento)
+        buscaEvento = nil
+    end
+    local texto = controllerShop.ui.SearchEdit:getText():gsub('^%s+', ''):gsub('%s+$', '')
+    if texto:len() < 3 then
+        return
+    end
+    buscaEvento = scheduleEvent(function()
+        buscaEvento = nil
+        search()
+    end, 700)
+end
+
+function limparBusca()
+    if buscaEvento then
+        removeEvent(buscaEvento)
+        buscaEvento = nil
+    end
+    controllerShop.ui.SearchEdit:setText('')
+end
