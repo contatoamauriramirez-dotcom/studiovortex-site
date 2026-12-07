@@ -2616,3 +2616,15 @@ function openStorePotions()
         end
     end, 500)
 end
+
+-- RamirOT: abre o Mercado de Raridade por cima do Market
+function abrirRaridade()
+    local m = modules.ramirot_mercado
+    if not m or not m.abrirDoMarket then
+        return
+    end
+    if marketWindow then
+        marketWindow:unlock()
+    end
+    m.abrirDoMarket()
+end

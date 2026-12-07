@@ -1597,6 +1597,18 @@ MarketMainWindow < Panel
     margin-right: 5
     @onClick: offersButton()
 
+  Button
+    id: raridadeButton
+    anchors.bottom: parent.bottom
+    anchors.right: prev.left
+    !text: tr('Raridade')
+    font: cipsoftFont
+    color: #ffd45aff
+    size: 75 20
+    margin-right: 5
+    !tooltip: tr('Mercado de Raridade: itens raros com raridade, aprimoramento e bonus')
+    @onClick: modules.game_market.abrirRaridade()
+
 MarketHistory < Panel
   anchors.fill: parent
 
