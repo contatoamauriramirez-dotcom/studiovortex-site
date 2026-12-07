@@ -1990,14 +1990,19 @@ local function definirPouch(item, container, slot)
     scheduleEvent(lootAtualizar, 800)
 end
 
-function usarLootPouch()
+local silencioso = false
+
+function usarLootPouch(semAviso)
     if not g_game.isOnline() then
         return
     end
+    silencioso = semAviso == true
     local item, container, slot = acharPouch()
     if item then
         definirPouch(item, container, slot)
-        modules.game_textmessage.displayStatusMessage('Loot Pouch definida para receber todo o loot.')
+        if not silencioso then
+            modules.game_textmessage.displayStatusMessage('Loot Pouch definida para receber todo o loot.')
+        end
         return
     end
     -- abre a caixa de entrada da loja (Purse) para achar a Loot Pouch
@@ -2025,7 +2030,9 @@ function usarLootPouch()
             lootCfg().temPouch = false
             salvar()
             lootAtualizar()
-            modules.game_textmessage.displayStatusMessage('Voce ainda nao tem Loot Pouch. Compre na Store (aba Uteis).')
+            if not silencioso then
+                modules.game_textmessage.displayStatusMessage('Voce ainda nao tem Loot Pouch. Compre na Store (aba Uteis).')
+            end
         end
     end, 3500)
 end
@@ -2038,7 +2045,7 @@ local function aoAbrirContainer(container)
         if item:getId() == LOOT_POUCH then
             pouchPendente = false
             definirPouch(item, container, slot - 1)
-            modules.game_textmessage.displayStatusMessage('Loot Pouch definida para receber todo o loot.')
+            modules.game_textmessage.displayStatusMessage('Loot Pouch definida: todo o loot vai direto para ela.')
             if abriuInbox then
                 abriuInbox = nil
                 scheduleEvent(function()
@@ -2326,8 +2333,21 @@ function construir()
     mudarAba('cura')
 end
 
+-- o servidor avisa (opcode 81) quando o jogador tem Loot Pouch: define ela sozinho
+local OPCODE_POUCH = 81
+local function aoAvisoPouch(protocol, opcode, buffer)
+    scheduleEvent(function()
+        if g_game.isOnline() and not pouchDefinida() then
+            usarLootPouch(true)
+        end
+    end, 1500)
+end
+
 function init()
     g_ui.importStyle('caster')
+    if ProtocolGame and ProtocolGame.registerExtendedOpcode then
+        pcall(ProtocolGame.registerExtendedOpcode, OPCODE_POUCH, aoAvisoPouch)
+    end
 
     if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
         botaoTopo = modules.client_topmenu.addRightGameToggleButton('ramirotCasterBotao', tr('RamirBOT'), '/ramirot_caster/botao', alternar, false)
@@ -2340,6 +2360,9 @@ function init()
 end
 
 function terminate()
+    if ProtocolGame and ProtocolGame.unregisterExtendedOpcode then
+        pcall(ProtocolGame.unregisterExtendedOpcode, OPCODE_POUCH)
+    end
     disconnect(g_game, { onGameStart = aoEntrar, onGameEnd = aoSair })
     aoSair()
     if botaoTopo then
