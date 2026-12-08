@@ -2200,7 +2200,7 @@ local function criarAbas()
     local abas = W('abas')
     local defs = {
         { id = 'cura', nome = 'Cura', magia = 'Intense Healing' },
-        { id = 'ataque', nome = 'RamirCaster', magia = 'Rage of the Skies' },
+        { id = 'ataque', nome = 'Kaster', magia = 'Rage of the Skies' },
         { id = 'cave', nome = 'Cave Bot', imagem = '/images/topbuttons/minimap' },
         { id = 'loot', nome = 'Loot', item = 23721 },
     }

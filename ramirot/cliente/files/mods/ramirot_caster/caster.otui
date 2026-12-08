@@ -1,7 +1,7 @@
 RbCaixa < UIWidget
-  background-color: #1a1a1acc
+  background-color: #1a1714e6
   border-width: 1
-  border-color: #0a0a0a
+  border-color: #5a4a30
 
 RbTitulo < Label
   font: Verdana Bold-11px
@@ -90,23 +90,24 @@ RbIcone < UIWidget
     phantom: true
 
 RbAba < UIButton
-  height: 40
+  height: 44
   width: 208
-  background-color: #2a2a2a
-  border-width: 1
-  border-color: #0e0e0e
+  image-source: /ramirot_caster/aba
+  image-border-left: 48
+  image-border-right: 12
+  image-border-top: 6
+  image-border-bottom: 6
   $on:
-    background-color: #404040
-    border-color: #7a7a7a
+    image-source: /ramirot_caster/aba_on
   $hover !on:
-    background-color: #333333
+    image-color: #ffffffdd
 
   UIWidget
     id: img
     size: 32 32
     anchors.left: parent.left
     anchors.verticalCenter: parent.verticalCenter
-    margin-left: 10
+    margin-left: 9
     phantom: true
 
   Item
@@ -114,7 +115,7 @@ RbAba < UIButton
     size: 32 32
     anchors.left: parent.left
     anchors.verticalCenter: parent.verticalCenter
-    margin-left: 10
+    margin-left: 9
     virtual: true
     phantom: true
     visible: false
@@ -122,9 +123,9 @@ RbAba < UIButton
   Label
     id: nome
     anchors.centerIn: parent
-    margin-left: 20
+    margin-left: 22
     font: Verdana Bold-13px
-    color: #f0f0f0
+    color: #f3e3c3
     text-auto-resize: true
     phantom: true
 
@@ -468,16 +469,26 @@ RbPainelStatus < UIWidget
 CasterJanela < MainWindow
   id: casterJanela
   !text: tr('KotterBOT')
-  size: 880 590
+  size: 880 600
   @onEscape: self:hide()
 
   UIWidget
+    id: fundoPedra
+    anchors.fill: parent
+    margin: -2
+    image-source: /ramirot_caster/pedra
+    image-repeated: true
+    image-color: #ffffffb0
+    phantom: true
+
+  UIWidget
     id: emblema
-    image-source: /ramirot_caster/emblema
-    size: 120 64
+    image-source: /ramirot_caster/cabecalho
+    height: 59
     anchors.top: parent.top
-    anchors.horizontalCenter: parent.horizontalCenter
-    margin-top: -10
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: -6
     phantom: true
 
   Panel
@@ -486,7 +497,7 @@ CasterJanela < MainWindow
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 2
-    height: 40
+    height: 44
     layout:
       type: horizontalBox
       spacing: 4
