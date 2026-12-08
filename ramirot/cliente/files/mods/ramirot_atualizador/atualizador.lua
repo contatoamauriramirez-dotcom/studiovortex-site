@@ -6,7 +6,7 @@
 --  normalmente (nunca trava o jogador).
 -- =====================================================================
 
-local BASE = 'https://studiovortex.com.br/ramirot/cliente/'
+local BASE = 'https://kotterot.com.br/cliente/'
 local MANIFESTO = BASE .. 'manifest.json'
 local TEMPO_LIMITE = 12000 -- ms para o site responder
 
