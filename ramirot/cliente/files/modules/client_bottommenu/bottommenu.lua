@@ -38,6 +38,7 @@ local default_info = {
 function init()
     g_ui.importStyle('calendar')
     bottomMenu = g_ui.displayUI('bottommenu')
+    bottomMenu:hide()
 
     calendarWindow = g_ui.createWidget('CalendarGrid', rootWidget)
     calendarCurrentMonth = calendarWindow:recursiveGetChildById('calendarCurrentMonth')
@@ -102,7 +103,15 @@ function hide()
     end
 end
 
+-- KotterOT: o painel de baixo (titulo "OTClient Redemption", Boosted e Event Schedule)
+-- fica escondido na tela inicial. Para voltar a mostrar, troque MOSTRAR_PAINEL para true.
+local MOSTRAR_PAINEL = false
+
 function show()
+    if not MOSTRAR_PAINEL then
+        bottomMenu:hide()
+        return
+    end
     bottomMenu:show()
     bottomMenu:raise()
     bottomMenu:focus()
