@@ -1,7 +1,7 @@
 RbCaixa < UIWidget
-  background-color: #1a1714e6
+  background-color: #1a1a1acc
   border-width: 1
-  border-color: #5a4a30
+  border-color: #0a0a0a
 
 RbTitulo < Label
   font: Verdana Bold-11px
@@ -473,22 +473,12 @@ CasterJanela < MainWindow
   @onEscape: self:hide()
 
   UIWidget
-    id: fundoPedra
-    anchors.fill: parent
-    margin: -2
-    image-source: /ramirot_caster/pedra
-    image-repeated: true
-    image-color: #ffffffb0
-    phantom: true
-
-  UIWidget
     id: emblema
-    image-source: /ramirot_caster/cabecalho
-    height: 59
+    image-source: /ramirot_caster/emblema
+    size: 168 66
     anchors.top: parent.top
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: -6
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -12
     phantom: true
 
   Panel
