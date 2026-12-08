@@ -130,7 +130,7 @@ function mapController:onGameStart()
         loadFnc(minimapFile)
     end
 
-    -- RamirOT: mapa completo liberado (gerado a partir do mapa do servidor)
+    -- KotterOT: mapa completo liberado (gerado a partir do mapa do servidor)
     if otmm and g_resources.fileExists('/minimap/ramirot_mapa.otmm') then
         g_minimap.loadOtmm('/minimap/ramirot_mapa.otmm')
     end

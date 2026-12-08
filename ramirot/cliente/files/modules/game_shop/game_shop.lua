@@ -309,7 +309,7 @@ function onGameShopUpdatePoints(data)
         transferWindow.taskPointsCoin:hide()
     end
 
-    transferWindow.coinsBalance:setText(tr("Transferable Ramiro Coins: ") .. comma_value(premiumPoints))
+    transferWindow.coinsBalance:setText(tr("Transferable Koins: ") .. comma_value(premiumPoints))
     transferWindow.coinsAmountScrollbar:setMaximum(premiumPoints)
 end
 

@@ -1,5 +1,5 @@
 -- =====================================================================
---  RAMIROT - ATUALIZADOR AUTOMATICO
+--  KOTTEROT - ATUALIZADOR AUTOMATICO
 --  Ao abrir o jogo, compara os arquivos do cliente com a lista publicada
 --  no site. Se tiver algo novo, baixa so o que mudou, grava na pasta do
 --  jogo e reabre o cliente sozinho. Se o site nao responder, o jogo abre

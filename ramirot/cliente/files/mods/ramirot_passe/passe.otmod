@@ -1,7 +1,7 @@
 Module
   name: ramirot_passe
-  description: RamirOT - Passe de Batalha
-  author: RamirOT
+  description: KotterOT - Passe de Batalha
+  author: KotterOT
   website: https://studiovortex.com.br/ramirot/
   sandboxed: true
   autoload: true

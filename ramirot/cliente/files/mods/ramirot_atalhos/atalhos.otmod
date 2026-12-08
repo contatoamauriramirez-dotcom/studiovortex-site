@@ -1,7 +1,7 @@
 Module
   name: ramirot_atalhos
-  description: RamirOT - ESPACO ataca o monstro mais perto e CTRL + clique troca moedas
-  author: RamirOT
+  description: KotterOT - ESPACO ataca o monstro mais perto e CTRL + clique troca moedas
+  author: KotterOT
   website: https://studiovortex.com.br/ramirot/
   sandboxed: true
   autoload: true

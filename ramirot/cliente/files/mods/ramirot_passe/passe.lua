@@ -1,5 +1,5 @@
 -- =====================================================================
---  RAMIROT - PASSE DE BATALHA (janela do cliente)
+--  KOTTEROT - PASSE DE BATALHA (janela do cliente)
 --  !passe ou o botao "Passe" na barra de cima abre a janela.
 -- =====================================================================
 
@@ -187,10 +187,10 @@ local function desenhar()
         comprar:setText('Passe Premium ativo')
         comprar:setEnabled(false)
     else
-        comprar:setText('Comprar Premium - ' .. numero(dados.preco) .. ' Ramiro Coins')
+        comprar:setText('Comprar Premium - ' .. numero(dados.preco) .. ' Koins')
         comprar:setEnabled(true)
     end
-    janela:getChildById('saldo'):setText('Seu saldo: ' .. numero(dados.saldo) .. ' Ramiro Coins')
+    janela:getChildById('saldo'):setText('Seu saldo: ' .. numero(dados.saldo) .. ' Koins')
 
     desenharTrilha()
     desenharMissoes('diarias', dados.diarias)
@@ -258,7 +258,7 @@ function comprar()
         return
     end
     if (dados.saldo or 0) < (dados.preco or 1000) then
-        resultado(false, 'Voce precisa de ' .. numero(dados.preco) .. ' Ramiro Coins. Compre no site (Minha conta).')
+        resultado(false, 'Voce precisa de ' .. numero(dados.preco) .. ' Koins. Compre no site (Minha conta).')
         return
     end
     local caixa
@@ -270,7 +270,7 @@ function comprar()
         caixa:destroy()
     end
     caixa = displayGeneralBox(tr('Passe Premium'),
-        'Comprar o Passe de Batalha Premium desta temporada por ' .. numero(dados.preco) .. ' Ramiro Coins?\nAs recompensas premium dos niveis que voce ja alcancou ficam liberadas na hora.',
+        'Comprar o Passe de Batalha Premium desta temporada por ' .. numero(dados.preco) .. ' Koins?\nAs recompensas premium dos niveis que voce ja alcancou ficam liberadas na hora.',
         { { text = tr('Comprar'), callback = sim }, { text = tr('Cancelar'), callback = nao }, anchor = AnchorHorizontalCenter }, sim, nao)
 end
 

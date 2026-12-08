@@ -1,7 +1,7 @@
 Module
   name: ramirot_atualizador
-  description: RamirOT - atualiza o cliente sozinho ao abrir
-  author: RamirOT
+  description: KotterOT - atualiza o cliente sozinho ao abrir
+  author: KotterOT
   website: https://studiovortex.com.br/ramirot/
   sandboxed: true
   autoload: true

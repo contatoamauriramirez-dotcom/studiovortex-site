@@ -1,5 +1,5 @@
 -- =====================================================================
---  RamirBOT (RamirOT) - ajudante estilo RTC do RubinOT
+--  KotterBOT (KotterOT) - ajudante estilo RTC do RubinOT
 --  Abas: Cura, Ataque (caster), Cave Bot e Loot.
 --  Coluna da esquerda: liga/desliga geral, preset, haste, comer,
 --  reconexao, troca de gold, esfolar e estacar corpos.
@@ -818,7 +818,7 @@ function atualizarStatus()
     end
     if painelStatus then
         local partes = {
-            'RamirBOT  -  ' .. (cfg.ligado and 'LIGADO' or 'desligado'),
+            'KotterBOT  -  ' .. (cfg.ligado and 'LIGADO' or 'desligado'),
             'Preset: ' .. cfg.atual,
             'Ataque: ' .. (p.shooter and 'ON' or 'off') .. '   Alvo: ' .. (p.autoAlvo and 'ON' or 'off'),
             'Cave: ' .. ((cfg.cave and cfg.cave.ligado) and 'ON' or 'off'),
@@ -932,7 +932,7 @@ local function proximoPreset()
     cfg.atual = nomes[(idx % #nomes) + 1]
     salvar()
     atualizarJanela()
-    modules.game_textmessage.displayStatusMessage('RamirBOT: preset ' .. cfg.atual)
+    modules.game_textmessage.displayStatusMessage('KotterBOT: preset ' .. cfg.atual)
 end
 
 function proximoPresetClique()
@@ -982,7 +982,7 @@ function alternarLigado()
     cfg.ligado = not cfg.ligado
     salvar()
     atualizarStatus()
-    modules.game_textmessage.displayStatusMessage('RamirBOT ' .. (cfg.ligado and 'LIGADO' or 'desligado'))
+    modules.game_textmessage.displayStatusMessage('KotterBOT ' .. (cfg.ligado and 'LIGADO' or 'desligado'))
 end
 
 function alternarLigadoClique()
@@ -994,7 +994,7 @@ local function alternarCampo(campo, nome)
     p[campo] = not p[campo]
     salvar()
     atualizarJanela()
-    modules.game_textmessage.displayStatusMessage('RamirBOT: ' .. nome .. ' ' .. (p[campo] and 'LIGADO' or 'desligado'))
+    modules.game_textmessage.displayStatusMessage('KotterBOT: ' .. nome .. ' ' .. (p[campo] and 'LIGADO' or 'desligado'))
 end
 
 local function alternarAmbos()
@@ -1003,7 +1003,7 @@ local function alternarAmbos()
     p.shooter, p.autoAlvo = ligar, ligar
     salvar()
     atualizarJanela()
-    modules.game_textmessage.displayStatusMessage('RamirBOT: alvo + ataque ' .. (ligar and 'LIGADOS' or 'desligados'))
+    modules.game_textmessage.displayStatusMessage('KotterBOT: alvo + ataque ' .. (ligar and 'LIGADOS' or 'desligados'))
 end
 
 local ACOES_TECLA = {
@@ -1045,7 +1045,7 @@ function escolherTecla(nome)
         return
     end
     local w = g_ui.createWidget('CasterTeclaJanela', rootWidget)
-    local titulos = { ligar = 'Tecla liga/desliga o RamirBOT', preset = 'Tecla para trocar preset', alvo = 'Tecla do Auto target',
+    local titulos = { ligar = 'Tecla liga/desliga o KotterBOT', preset = 'Tecla para trocar preset', alvo = 'Tecla do Auto target',
         shooter = 'Tecla do Shooter helper', ambos = 'Tecla Auto target + Shooter' }
     w:setText(titulos[nome] or 'Tecla')
     w:getChildById('tecla'):setText(textoTecla(cfg.teclas[nome]))
@@ -2350,7 +2350,7 @@ function init()
     end
 
     if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
-        botaoTopo = modules.client_topmenu.addRightGameToggleButton('ramirotCasterBotao', tr('RamirBOT'), '/ramirot_caster/botao', alternar, false)
+        botaoTopo = modules.client_topmenu.addRightGameToggleButton('ramirotCasterBotao', tr('KotterBOT'), '/ramirot_caster/botao', alternar, false)
     end
 
     connect(g_game, { onGameStart = aoEntrar, onGameEnd = aoSair })

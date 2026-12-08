@@ -1,5 +1,5 @@
 -- =====================================================================
---  RAMIROT - MERCADO DE RARIDADE (janela do cliente)
+--  KOTTEROT - MERCADO DE RARIDADE (janela do cliente)
 --  !mercado ou o botao "Mercado" da janela de pedras abre a lista.
 --  Botao direito no item > "Vender no Mercado de Raridade" anuncia.
 -- =====================================================================

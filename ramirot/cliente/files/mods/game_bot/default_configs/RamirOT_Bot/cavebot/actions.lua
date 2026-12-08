@@ -133,7 +133,7 @@ local function pathfinder()
   return true
 end
 
--- texto amigavel de cada linha da lista (versao RamirOT)
+-- texto amigavel de cada linha da lista (versao KotterOT)
 local NOMES = {
   ["goto"] = "Andar ate", gotolabel = "Ir p/ rotulo", delay = "Esperar", use = "Usar", usewith = "Usar com",
   say = "Falar", npcsay = "NPC", follow = "Seguir", ["function"] = "Funcao", opendoors = "Abrir porta",

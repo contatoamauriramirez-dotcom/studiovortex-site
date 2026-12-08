@@ -52,7 +52,7 @@ useOnTarget = nil
 useWith = nil
 useAtCursor = nil
 defaultComboKeys = nil
-perServer = false -- RamirOT: mesmas hotkeys entrando por localhost ou pelo playit
+perServer = false -- KotterOT: mesmas hotkeys entrando por localhost ou pelo playit
 perCharacter = true
 mouseGrabberWidget = nil
 useRadioGroup = nil
@@ -218,7 +218,7 @@ function ok()
 end
 
 function cancel()
-    -- RamirOT: fechar a janela tambem guarda (antes perdia tudo que nao tivesse clicado em Ok)
+    -- KotterOT: fechar a janela tambem guarda (antes perdia tudo que nao tivesse clicado em Ok)
     save()
     hide()
 end
@@ -243,7 +243,7 @@ function load(forceDefaults)
         local char = g_game.getCharacterName()
         local proprio = hotkeys[char]
         if table.empty(proprio) and not perServer then
-            -- RamirOT: recupera hotkeys antigas que ficaram guardadas por endereco do servidor
+            -- KotterOT: recupera hotkeys antigas que ficaram guardadas por endereco do servidor
             for _, node in pairs(hotkeySettings) do
                 if type(node) == 'table' and type(node[char]) == 'table' and not table.empty(node[char]) then
                     proprio = node[char]

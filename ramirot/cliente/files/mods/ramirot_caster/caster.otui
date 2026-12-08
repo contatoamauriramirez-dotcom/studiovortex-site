@@ -467,7 +467,7 @@ RbPainelStatus < UIWidget
 
 CasterJanela < MainWindow
   id: casterJanela
-  !text: tr('RamirBOT')
+  !text: tr('KotterBOT')
   size: 880 590
   @onEscape: self:hide()
 

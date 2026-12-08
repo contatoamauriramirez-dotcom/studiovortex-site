@@ -106,7 +106,7 @@ PasseMissao < UIWidget
 
 PasseJanela < MainWindow
   id: passeJanela
-  !text: tr('Passe de Batalha - RamirOT')
+  !text: tr('Passe de Batalha - KotterOT')
   size: 760 590
   @onEscape: modules.ramirot_passe.fechar()
 

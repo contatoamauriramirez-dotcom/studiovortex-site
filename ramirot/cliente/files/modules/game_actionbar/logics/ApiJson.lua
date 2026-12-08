@@ -1126,7 +1126,7 @@ function ApiJson.getHotkeyEntries(chatMode)
 end
 
 
--- RamirOT: grava as hotkeys da action bar na hora (antes so gravava ao fechar o cliente)
+-- KotterOT: grava as hotkeys da action bar na hora (antes so gravava ao fechar o cliente)
 for _, nome in ipairs({'removeHotkey', 'clearHotkey', 'updateActionBarHotkey'}) do
     local original = ApiJson[nome]
     ApiJson[nome] = function(...)

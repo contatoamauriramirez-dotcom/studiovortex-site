@@ -177,7 +177,7 @@ local STORE_ICON_TAGS = {
     ["{capacityicon}"]            = {clip = "156 0 13 13", text = ""},
     ["{use}"]                     = {clip = "169 0 13 13", text = "can be used"},
     ["{useicon}"]                 = {clip = "169 0 13 13", text = ""},
-    ["{transferableprice}"]       = {clip = "182 0 13 13", text = "can be purchased with transferable Ramiro Coins"},
+    ["{transferableprice}"]       = {clip = "182 0 13 13", text = "can be purchased with transferable Koins"},
     ["{transferablepriceicon}"]   = {clip = "182 0 13 13", text = ""},
     ["{star}"]                    = {localImg = "/game_store/images/icon-star-gold", text = ""},
 }
@@ -536,7 +536,7 @@ end
 -- =============================================*/
 
 function onStoreInit(url, coinsPacketSize)
-    -- RamirOT: as imagens da loja vem junto com o cliente (pasta game_store/images)
+    -- KotterOT: as imagens da loja vem junto com o cliente (pasta game_store/images)
     GameStore.website.IMAGES_URL = nil
 end
 
@@ -633,7 +633,7 @@ function onParseStoreCreateProducts(storeProducts)
             local coinsBalance2, coinsBalance1 = getCoinsBalance()
             local isTransferable = subOffer.coinType == GameStore.CoinType.Transferable
             local price = subOffer.price
-            local balance = coinsBalance1 + coinsBalance2 -- RamirOT: o servidor aceita pagar com as duas
+            local balance = coinsBalance1 + coinsBalance2 -- KotterOT: o servidor aceita pagar com as duas
             priceLabel:setColor(balance < price and "#d33c3c" or "white")
 
             priceLabel:setIcon("images/ui/tibiaCoin")
@@ -1015,7 +1015,7 @@ function chooseOffert(self, focusedChild)
         end
 
         local isTransferable = offer.coinType == GameStore.CoinType.Transferable
-        local currentBalance = normalCoins + transferableCoins -- RamirOT: o servidor aceita pagar com as duas
+        local currentBalance = normalCoins + transferableCoins -- KotterOT: o servidor aceita pagar com as duas
 
         priceLabel:setIcon("images/ui/tibiaCoin")
 
@@ -1093,7 +1093,7 @@ function chooseOffert(self, focusedChild)
                 destroyWindow(acceptWindow)
             end
 
-            local coinType = "Ramiro Coins"
+            local coinType = "Koins"
             local confirmationMessage = string.format(
                 'Do you want to buy the product "%s" for %d %s?', 
                 product.name, 
@@ -1279,7 +1279,7 @@ function search()
 end
 
 
--- RamirOT: a busca acontece sozinha enquanto digita (antes so pelo botao X)
+-- KotterOT: a busca acontece sozinha enquanto digita (antes so pelo botao X)
 local buscaEvento = nil
 function buscarDigitando()
     if buscaEvento then

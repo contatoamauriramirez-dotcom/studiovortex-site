@@ -1,5 +1,5 @@
 -- =====================================================================
---  CAVE BOT - EDITOR (versao RamirOT, em portugues e por grupos)
+--  CAVE BOT - EDITOR (versao KotterOT, em portugues e por grupos)
 -- =====================================================================
 CaveBot.Editor = {}
 CaveBot.Editor.Actions = {}

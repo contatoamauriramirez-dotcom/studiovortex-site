@@ -1,6 +1,6 @@
 AtualizadorJanela < MainWindow
   id: atualizadorJanela
-  !text: tr('Atualizando o RamirOT')
+  !text: tr('Atualizando o KotterOT')
   size: 380 150
 
   Label

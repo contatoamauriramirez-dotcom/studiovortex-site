@@ -1,7 +1,7 @@
 Module
   name: ramirot_mercado
-  description: RamirOT - Mercado de Raridade (compra e venda de itens raros)
-  author: RamirOT
+  description: KotterOT - Mercado de Raridade (compra e venda de itens raros)
+  author: KotterOT
   website: https://studiovortex.com.br/ramirot/
   sandboxed: true
   autoload: true

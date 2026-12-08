@@ -7,7 +7,7 @@ StoreWindow
 
   Label
     id: transferPointsLabel
-    !text: tr('Gift Ramiro Coins')
+    !text: tr('Gift Koins')
     text-align: center
     font: verdana-11px-antialised
     anchors.top: parent.top
@@ -17,7 +17,7 @@ StoreWindow
   
   Label
     id: descriptionText
-    !text: tr('Please select the amount of Ramiro\nCoins you like to gift and enter the\nname of the character that should\nreceive the Ramiro Coins.')
+    !text: tr('Please select the amount of Ramiro\nCoins you like to gift and enter the\nname of the character that should\nreceive the Koins.')
     text-wrap: true
     text-auto-resize:true
     anchors.top: transferPointsLabel.bottom
@@ -47,7 +47,7 @@ StoreWindow
 
   Label
     id: transferableAmount
-    !text: tr('Transferable Ramiro Coins:')
+    !text: tr('Transferable Koins:')
     anchors.top: recipient.bottom
     anchors.left: parent.left
     size: 155 12

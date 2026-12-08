@@ -1,5 +1,5 @@
 -- =====================================================================
---  RAMIROT - JANELA DE PEDRAS DE RARIDADE
+--  KOTTEROT - JANELA DE PEDRAS DE RARIDADE
 --  Botao direito em uma arma, escudo ou armadura (equipado ou na mochila)
 --  > "Pedras de raridade". Mostra os slots de bonus do item e as pedras
 --  que voce tem guardadas na bolsa. As pedras de 1 bonus (lilas, rosa e

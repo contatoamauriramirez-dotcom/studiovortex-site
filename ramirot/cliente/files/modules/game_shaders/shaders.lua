@@ -94,7 +94,7 @@ local MOUNT_SHADERS = { {
     frag = 'shaders/fragment/party.frag'
 } }
 
--- RamirOT: brilho colorido dos itens por raridade
+-- KotterOT: brilho colorido dos itens por raridade
 local ITEM_SHADERS = { {
     name = 'RamirOT Verde',
     frag = 'shaders/fragment/ramirot_verde.frag'
@@ -112,7 +112,7 @@ local ITEM_SHADERS = { {
     frag = 'shaders/fragment/ramirot_vermelho.frag'
 } }
 
--- RamirOT: cores dos monstros PK
+-- KotterOT: cores dos monstros PK
 local PK_SHADERS = { {
     name = 'RamirOT PK Verde',
     frag = 'shaders/fragment/ramirot_verde.frag'

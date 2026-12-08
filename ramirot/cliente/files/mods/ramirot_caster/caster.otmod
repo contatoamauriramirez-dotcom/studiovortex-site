@@ -1,7 +1,7 @@
 Module
   name: ramirot_caster
-  description: RamirOT - RamirBOT (cura, ataque, cave bot e loot)
-  author: RamirOT
+  description: KotterOT - KotterBOT (cura, ataque, cave bot e loot)
+  author: KotterOT
   website: https://studiovortex.com.br/ramirot/
   sandboxed: true
   autoload: true

@@ -81,7 +81,7 @@ cavebotMacro = macro(20, function()
   ui.list:focusChild(ui.list:getChildByIndex(nextAction))
 end)
 
--- linha de status no topo do Cave Bot (versao RamirOT)
+-- linha de status no topo do Cave Bot (versao KotterOT)
 local function statusCave(ligado, nome)
   if not ui.status then return end
   if ligado then

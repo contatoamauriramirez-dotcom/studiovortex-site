@@ -1,5 +1,5 @@
 -- =====================================================================
---  RAMIROT - ATALHOS
+--  KOTTEROT - ATALHOS
 --  * ESPACO: ataca o monstro mais perto. Apertando de novo, passa para o
 --    proximo. (Se voce estiver digitando no chat, o espaco digita normal.)
 --  * CTRL + clique em um monte de 100 moedas: troca na hora

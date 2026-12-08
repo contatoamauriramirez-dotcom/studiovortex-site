@@ -1455,7 +1455,7 @@ local function resolveFromGitHubReleases(config, version, callback)
   end)
 end
 
--- RamirOT: versoes fixas no init.lua (Services.clientAssets.versions), sem consultar a API
+-- KotterOT: versoes fixas no init.lua (Services.clientAssets.versions), sem consultar a API
 -- do GitHub, que bloqueia (http 403) quando muita gente usa a mesma internet
 local function resolveFromFixedVersions(config, version)
   if type(config.versions) ~= 'table' then

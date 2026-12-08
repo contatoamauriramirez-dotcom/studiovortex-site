@@ -1,8 +1,8 @@
-# Quadro da tela inicial do RamirOT.
+# Quadro da tela inicial do KotterOT.
 # A primeira linha (sem #) e o titulo. As outras aparecem embaixo.
 # Linhas que comecam com # sao ignoradas. Apague tudo para esconder o quadro.
 # Depois de salvar, feche e abra o jogo para ver a mudanca.
-Bem-vindo ao RamirOT!
+Bem-vindo ao KotterOT!
 Servidor criado por Amauri Ramirez.
 
 Site: studiovortex.com.br/ramirot

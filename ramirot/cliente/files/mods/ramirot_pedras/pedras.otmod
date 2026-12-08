@@ -1,7 +1,7 @@
 Module
   name: ramirot_pedras
-  description: RamirOT - janela de Pedras de Raridade (botao direito no item)
-  author: RamirOT
+  description: KotterOT - janela de Pedras de Raridade (botao direito no item)
+  author: KotterOT
   website: https://studiovortex.com.br/ramirot/
   sandboxed: true
   autoload: true

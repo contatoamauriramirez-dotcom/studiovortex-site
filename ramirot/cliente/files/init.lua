@@ -70,7 +70,7 @@ Servers_init = {
     }
 }
 
-g_app.setName("RamirOT");
+g_app.setName("KotterOT");
 g_app.setCompactName("ramirot");
 g_app.setOrganizationName("otcr");
 

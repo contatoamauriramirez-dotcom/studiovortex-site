@@ -110,7 +110,7 @@ function startBackgroundEffectLoop()
 end
 
 
--- RamirOT: quadro de informacoes da tela inicial.
+-- KotterOT: quadro de informacoes da tela inicial.
 -- O texto vem do arquivo data/informacoes.txt (edite no Bloco de Notas):
 -- a primeira linha e o titulo, as outras aparecem embaixo.
 -- Se o arquivo estiver vazio ou nao existir, o quadro some.

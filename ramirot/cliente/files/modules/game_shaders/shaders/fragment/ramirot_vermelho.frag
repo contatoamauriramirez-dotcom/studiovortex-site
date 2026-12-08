@@ -1,4 +1,4 @@
-// RamirOT - brilho de raridade (vermelho)
+// KotterOT - brilho de raridade (vermelho)
 uniform float u_Time;
 uniform sampler2D u_Tex0;
 varying vec2 v_TexCoord;

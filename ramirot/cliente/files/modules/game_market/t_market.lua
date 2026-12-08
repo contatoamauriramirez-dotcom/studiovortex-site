@@ -421,8 +421,8 @@ function onParseStoreGetCoin(coins, transferableCoins)
         return
     end
 
-    local coinTooltip = "Total Ramiro Coins: " .. comma_value(coins + transferableCoins) ..
-                            "\nIncluded transferable Ramiro Coins: " .. comma_value(transferableCoins)
+    local coinTooltip = "Total Koins: " .. comma_value(coins + transferableCoins) ..
+                            "\nIncluded transferable Koins: " .. comma_value(transferableCoins)
 
     marketWindow.contentPanel.coinPanel.gold:setText(comma_value(transferableCoins))
     marketWindow.contentPanel.coinPanel.gold:setTooltip(coinTooltip)
@@ -2617,7 +2617,7 @@ function openStorePotions()
     end, 500)
 end
 
--- RamirOT: abre o Mercado de Raridade por cima do Market
+-- KotterOT: abre o Mercado de Raridade por cima do Market
 function abrirRaridade()
     local m = modules.ramirot_mercado
     if not m or not m.abrirDoMarket then

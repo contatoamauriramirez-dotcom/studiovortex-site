@@ -125,7 +125,7 @@ function Cyclopedia.loadMap()
         loaded = g_minimap.loadOtmm(minimapFile)
     end
 
-    -- RamirOT: mapa completo liberado
+    -- KotterOT: mapa completo liberado
     if g_resources.fileExists('/minimap/ramirot_mapa.otmm') then
         loaded = g_minimap.loadOtmm('/minimap/ramirot_mapa.otmm') or loaded
     end

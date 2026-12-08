@@ -1,4 +1,4 @@
-// RamirOT - monstro PK de caveira preta (sombrio)
+// KotterOT - monstro PK de caveira preta (sombrio)
 uniform float u_Time;
 uniform sampler2D u_Tex0;
 varying vec2 v_TexCoord;
