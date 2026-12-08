@@ -146,7 +146,7 @@ PasseJanela < MainWindow
     background-color: #d5a33a
     font: Verdana Bold-11px
 
-  Button
+  UIButton
     id: comprar
     anchors.top: temporada.bottom
     anchors.right: parent.right
@@ -155,10 +155,14 @@ PasseJanela < MainWindow
     height: 30
     font: Verdana Bold-11px
     color: #f3e3c3
+    text-align: center
     image-source: /ramirot_passe/botao_premium
     image-border: 10
-    $disabled:
-      color: #f3e3c3
+    $hover !disabled:
+      image-color: #ffffffdd
+      color: #ffffff
+    $pressed:
+      text-offset: 1 1
     @onClick: modules.ramirot_passe.comprar()
 
   Label
