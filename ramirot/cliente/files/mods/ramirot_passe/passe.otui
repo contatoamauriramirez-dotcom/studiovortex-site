@@ -1,17 +1,17 @@
 PasseCaixa < UIWidget
-  size: 58 58
-  background-color: #1b1b1bee
+  size: 58 62
+  image-source: /ramirot_passe/slot_prata
   border-width: 2
-  border-color: #3a3a3a
+  border-color: #00000000
   focusable: false
   $hover:
-    border-color: #8a8a8a
+    image-color: #ffffffcc
 
   Item
     id: item
     size: 34 34
     anchors.centerIn: parent
-    margin-top: -6
+    margin-top: -9
     virtual: true
     phantom: true
 
@@ -19,32 +19,32 @@ PasseCaixa < UIWidget
     id: imagem
     size: 32 32
     anchors.centerIn: parent
-    margin-top: -6
+    margin-top: -9
     phantom: true
     visible: false
 
   Label
     id: xp
     anchors.centerIn: parent
-    margin-top: -6
     font: Verdana Bold-13px
     color: #7cfc7c
     text: XP
     text-auto-resize: true
     phantom: true
     visible: false
+    margin-top: -9
 
   Label
     id: estado
     anchors.bottom: parent.bottom
     anchors.horizontalCenter: parent.horizontalCenter
-    margin-bottom: 2
+    margin-bottom: 3
     font: verdana-11px-rounded
     text-auto-resize: true
     phantom: true
 
 PasseColuna < UIWidget
-  size: 62 152
+  size: 62 158
   phantom: false
 
   Label
@@ -69,9 +69,9 @@ PasseColuna < UIWidget
 
 PasseMissao < UIWidget
   height: 40
-  background-color: #141414cc
+  background-color: #1b1b1bee
   border-width: 1
-  border-color: #000000
+  border-color: #4a4a4a
 
   Label
     id: texto
@@ -107,7 +107,7 @@ PasseMissao < UIWidget
 PasseJanela < MainWindow
   id: passeJanela
   !text: tr('Passe de Batalha - KotterOT')
-  size: 760 590
+  size: 760 600
   @onEscape: modules.ramirot_passe.fechar()
 
   Label
@@ -152,8 +152,13 @@ PasseJanela < MainWindow
     anchors.right: parent.right
     margin-top: 4
     width: 250
-    height: 28
+    height: 30
     font: Verdana Bold-11px
+    color: #f3e3c3
+    image-source: /ramirot_passe/botao_premium
+    image-border: 10
+    $disabled:
+      color: #f3e3c3
     @onClick: modules.ramirot_passe.comprar()
 
   Label
@@ -169,10 +174,14 @@ PasseJanela < MainWindow
     id: rotuloGratis
     anchors.left: parent.left
     anchors.top: saldo.bottom
-    margin-top: 52
+    margin-top: 30
     width: 70
+    height: 62
+    background-color: #4a4f55
+    border-width: 1
+    border-color: #6a7078
     font: Verdana Bold-11px
-    color: #c8c8c8
+    color: #f0f0f0
     text: GRATIS
     text-align: center
 
@@ -180,10 +189,14 @@ PasseJanela < MainWindow
     id: rotuloPremium
     anchors.left: parent.left
     anchors.top: rotuloGratis.bottom
-    margin-top: 52
+    margin-top: 8
     width: 70
+    height: 62
+    background-color: #5a4520
+    border-width: 1
+    border-color: #b08a3a
     font: Verdana Bold-11px
-    color: #ffb000
+    color: #ffc640
     text: PREMIUM
     text-align: center
 
@@ -202,7 +215,7 @@ PasseJanela < MainWindow
     anchors.top: saldo.bottom
     margin-top: 10
     margin-left: 4
-    size: 620 152
+    size: 620 158
     layout:
       type: horizontalBox
       spacing: 0

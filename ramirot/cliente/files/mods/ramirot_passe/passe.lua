@@ -68,33 +68,31 @@ local function pintarCaixa(caixa, info, trilha, nivel)
         xp:setVisible(true)
     end
 
+    caixa:setImageSource(trilha == 'p' and '/ramirot_passe/slot_ouro' or '/ramirot_passe/slot_prata')
+    caixa:setBackgroundColor('#00000000')
     local alcancou = nivelDoJogador() >= nivel
     local liberado = trilha == 'g' or dados.premium
     local tip = texto
     if feito then
         caixa:setBorderColor('#2c6b2c')
-        caixa:setBackgroundColor('#0e1a0eee')
         caixa:setOpacity(0.55)
         estado:setText('resgatado')
         estado:setColor('#7cfc7c')
         tip = tip .. '\n(ja resgatado)'
     elseif alcancou and liberado then
         caixa:setBorderColor('#4cff4c')
-        caixa:setBackgroundColor('#1f3d1fee')
         caixa:setOpacity(1)
         estado:setText('RESGATAR')
         estado:setColor('#aaffaa')
         tip = tip .. '\n(clique para resgatar)'
     elseif alcancou and not liberado then
-        caixa:setBorderColor('#8a6a1a')
-        caixa:setBackgroundColor('#2a2210ee')
+        caixa:setBorderColor('#00000000')
         caixa:setOpacity(1)
         estado:setText('premium')
         estado:setColor('#ffb000')
         tip = tip .. '\n(compre o Passe Premium para liberar)'
     else
-        caixa:setBorderColor(trilha == 'p' and '#5a4310' or '#3a3a3a')
-        caixa:setBackgroundColor('#1b1b1bee')
+        caixa:setBorderColor('#00000000')
         caixa:setOpacity(0.85)
         estado:setText('nv ' .. nivel)
         estado:setColor('#8a8a8a')
