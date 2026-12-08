@@ -143,10 +143,16 @@ function carregarInformacoes()
     painel:getChildById('infoTitulo'):setText(titulo)
     texto:setText(table.concat(linhas, '\n'))
     painel:show()
-    -- ajusta a altura do quadro ao texto
+    -- ajusta largura e altura do quadro ao texto (nada fica para fora)
     addEvent(function()
-        if painel and texto then
-            painel:setHeight(20 + 16 + 6 + (#linhas > 0 and texto:getHeight() or 0) + 4)
+        if not painel or not texto then
+            return
         end
+        local tituloW = painel:getChildById('infoTitulo')
+        local tam = texto:getTextSize()
+        local tamTitulo = tituloW:getTextSize()
+        local largura = math.max(220, tam.width, tamTitulo.width) + 24
+        painel:setWidth(largura)
+        painel:setHeight(20 + 16 + 6 + (#linhas > 0 and tam.height or 0) + 6)
     end)
 end

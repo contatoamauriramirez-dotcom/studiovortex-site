@@ -54,7 +54,7 @@ Panel
       margin-top: 6
       font: verdana-11px-rounded
       color: #f0f0f0
-      text-wrap: true
+      text-wrap: false
       text-auto-resize: true
 
   UIParticles
