@@ -1,0 +1,11 @@
+Module
+  name: kotter_party_mapa
+  description: KotterOT - mostra os membros da party no minimapa
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1001
+  scripts: [ party_mapa ]
+  @onLoad: init()
+  @onUnload: terminate()

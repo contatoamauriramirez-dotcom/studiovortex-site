@@ -269,12 +269,13 @@ RbLinhaSio < UIWidget
 
   Label
     id: nome
-    anchors.left: ativo.right
-    anchors.verticalCenter: ativo.verticalCenter
+    anchors.left: valor.right
+    anchors.right: parent.right
+    anchors.verticalCenter: valor.verticalCenter
     margin-left: 8
-    font: verdana-11px-rounded
+    font: Verdana Bold-11px
     color: #9ad0ff
-    text-auto-resize: true
+    text-auto-resize: false
 
   RbAjuste
     id: valor
@@ -860,7 +861,7 @@ CasterJanela < MainWindow
         anchors.top: party.top
         anchors.left: partyBarra.right
         margin-left: 12
-        size: 170 100
+        size: 230 100
         layout:
           type: verticalBox
           spacing: 14

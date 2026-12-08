@@ -207,6 +207,16 @@ local function atualizar(dados)
         b.onClick = function(w)
             usarPedra(w.info)
         end
+        local tirar = b:getChildById('tirar')
+        tirar:setEnabled(tem)
+        tirar:setTooltip('Tira 1 ' .. p.nome .. ' da bolsa e coloca como item na mochila (para vender ou trocar).\nShift + clique: tira ate 10.\nDe Use na pedra para guardar de volta.')
+        tirar.onClick = function()
+            if not alvo then
+                return
+            end
+            local qtdTirar = g_keyboard.isShiftPressed() and 10 or 1
+            enviar(string.format('X;%d;%d;%d;%d;%s;%d', alvo.x, alvo.y, alvo.z, alvo.id, p.chave, qtdTirar))
+        end
         b.onHoverChange = function(w, hover)
             if hover and janela then
                 local extra = w.info.alvo == 'slot' and ' (escolha o bonus antes)' or ''

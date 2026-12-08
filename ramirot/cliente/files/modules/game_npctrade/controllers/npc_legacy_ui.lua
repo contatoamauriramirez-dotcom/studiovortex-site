@@ -303,7 +303,12 @@ function refreshItem(item)
             capacityMaxCount = 65535
         end
         local priceMaxCount = math.floor(playerMoney / getItemPrice(item, true))
-        local finalCount = math.max(0, math.min(getMaxAmount(), math.min(priceMaxCount, capacityMaxCount)))
+        -- KotterOT: itens empilhaveis (pocoes, runas...) nao param em 100: o limite e a cap e o dinheiro
+        local limite = getMaxAmount()
+        if item.ptr and item.ptr.isStackable and item.ptr:isStackable() then
+            limite = 10000
+        end
+        local finalCount = math.max(0, math.min(limite, math.min(priceMaxCount, capacityMaxCount)))
         quantityScroll:setMinimum(1)
         quantityScroll:setMaximum(finalCount)
     else

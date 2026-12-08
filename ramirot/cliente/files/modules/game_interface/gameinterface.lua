@@ -1672,7 +1672,8 @@ function moveStackableItem(item, toPos)
     if g_keyboard.isShiftPressed() then
         g_game.move(item, toPos, 1)
         return
-    elseif g_keyboard.isCtrlPressed() ~= modules.client_options.getOption('moveStack') then
+    elseif not g_keyboard.isCtrlPressed() then
+        -- KotterOT: arrastar move a pilha inteira; segure Ctrl para escolher a quantidade
         g_game.move(item, toPos, item:getCount())
         return
     end

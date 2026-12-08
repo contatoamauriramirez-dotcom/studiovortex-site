@@ -34,11 +34,32 @@ PedraBotao < UIWidget
     phantom: true
     virtual: true
 
+  UIButton
+    id: tirar
+    size: 36 16
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 4
+    margin-bottom: 3
+    background-color: #3a2a12
+    border-width: 1
+    border-color: #8a6a2a
+    font: verdana-11px-rounded
+    color: #f0d090
+    text: Tirar
+    $hover:
+      background-color: #5a4018
+    $disabled:
+      color: #6a6a6a
+      border-color: #3a3a3a
+      background-color: #1a1a1a
+
   Label
     id: qtd
     anchors.right: parent.right
-    anchors.verticalCenter: parent.verticalCenter
+    anchors.top: parent.top
     margin-right: 8
+    margin-top: 4
     font: Verdana Bold-13px
     text-auto-resize: true
     phantom: true
