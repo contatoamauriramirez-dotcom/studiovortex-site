@@ -12,7 +12,36 @@ function UIPopupMenu.create()
     return menu
 end
 
+-- KotterOT: deixa no maximo 1 separador entre as opcoes
+-- (tira separadores repetidos e os que sobram no comeco ou no fim)
+local function ehSeparador(w)
+    local nome = w.getStyleName and w:getStyleName() or ''
+    return nome == 'HorizontalSeparator' or nome:find('Separator') ~= nil
+end
+
+function UIPopupMenu:limparSeparadores()
+    local anteriorSeparador = true -- no comeco do menu nao pode ter separador
+    local ultimo = nil
+    for _, filho in ipairs(self:getChildren()) do
+        if ehSeparador(filho) then
+            if anteriorSeparador then
+                filho:destroy()
+            else
+                anteriorSeparador = true
+                ultimo = filho
+            end
+        else
+            anteriorSeparador = false
+            ultimo = filho
+        end
+    end
+    if ultimo and ehSeparador(ultimo) then
+        ultimo:destroy()
+    end
+end
+
 function UIPopupMenu:display(pos)
+    pcall(self.limparSeparadores, self)
     -- don't display if not options was added
     if self:getChildCount() == 0 then
         self:destroy()
