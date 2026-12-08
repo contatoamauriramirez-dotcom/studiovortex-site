@@ -188,6 +188,19 @@ local function preset()
     return cfg and cfg.presets[cfg.atual] or presetVazio()
 end
 
+-- Divine Grenade: avisa o servidor onde a granada deve cair (opcode 83)
+local function enviarGranada()
+    local proto = g_game.getProtocolGame()
+    if proto and cfg and cfg.opcoes then
+        proto:sendExtendedOpcode(83, cfg.opcoes.granadaPe and 'pe' or 'alvo')
+    end
+end
+
+local function ehPaladin()
+    local v = g_game.getLocalPlayer() and g_game.getLocalPlayer():getVocation() or 0
+    return v == 2 or v == 12
+end
+
 local function aviso(texto, cor)
     local a = W('aviso')
     if a then
@@ -617,6 +630,12 @@ local function criarLinhas()
             atualizarStatus()
         end
     end
+    W('granadaPe').onCheckChange = function(_, m)
+        if carregando then return end
+        cfg.opcoes.granadaPe = m
+        salvar()
+        enviarGranada()
+    end
     W('presets').onOptionChange = function(_, texto)
         if carregando or not cfg or not cfg.presets[texto] then
             return
@@ -766,11 +785,14 @@ function atualizarJanela()
     W('travaGrupo'):setVisible(not druid)
     marca('janela: atualizarParty()')
     atualizarParty()
+    marcar('granadaPe', cfg.opcoes.granadaPe)
+    W('granadaPe'):setVisible(ehPaladin())
 
     marca('janela: for _, id in ipairs({ virarAlvo, comboOrdem, hotkeyPrioridad')
     for _, id in ipairs({ 'virarAlvo', 'comboOrdem', 'hotkeyPrioridade', 'autoAlvo', 'shooter' }) do
         marcar(id, p[id])
     end
+    atualizarModoAlvo()
     marca('janela: for _, id in ipairs({ autoHaste, hastePZ, comer, trocarGold,')
     for _, id in ipairs({ 'autoHaste', 'hastePZ', 'comer', 'trocarGold', 'esfolar', 'estacar' }) do
         marcar(id, cfg.opcoes[id])
@@ -1221,20 +1243,67 @@ local function atacavel(c, player)
     return true
 end
 
+-- modos do auto target (letra -> descricao)
+MODOS_ALVO = {
+    { 'A', 'Alvo mais perto' },
+    { 'B', 'Alvo mais longe' },
+    { 'C', 'Menos vida' },
+    { 'D', 'Mais vida' },
+    { 'E', 'Melhor ponto para runas (diamond arrows no paladin)' },
+    { 'F', 'Mais perto, menos vida' },
+    { 'G', 'Mais perto, mais vida' },
+    { 'H', 'Mais longe, menos vida' },
+    { 'I', 'Mais longe, mais vida' },
+}
+
+local function nomeModoAlvo(letra)
+    for _, m in ipairs(MODOS_ALVO) do
+        if m[1] == letra then
+            return m[2]
+        end
+    end
+    return MODOS_ALVO[1][2]
+end
+
+-- nota do candidato: quanto MAIOR, melhor (cada modo monta a sua)
+local function notaAlvo(modo, d, vida, junto)
+    if modo == 'B' then return d * 1000 - vida
+    elseif modo == 'C' then return -vida * 100 - d
+    elseif modo == 'D' then return vida * 100 - d
+    elseif modo == 'E' then return junto * 10000 - d * 100 - vida
+    elseif modo == 'F' then return -d * 1000 - vida
+    elseif modo == 'G' then return -d * 1000 + vida
+    elseif modo == 'H' then return d * 1000 - vida
+    elseif modo == 'I' then return d * 1000 + vida
+    end
+    return -d * 1000 - vida -- A: mais perto
+end
+
 local function escolherAlvo(player)
     if g_game.isAttacking() or espera.alvo > agora() then
         return
     end
     espera.alvo = agora() + 400
+    local modo = preset().modoAlvo or 'A'
     local pos = player:getPosition()
-    local melhor, melhorDist = nil, 99
+    -- diamond arrow acerta 3x3 (raio 1); runas de area pegam raio 2
+    local raio = 2
+    local voc = g_game.getLocalPlayer() and g_game.getLocalPlayer():getVocation() or 0
+    if modo == 'E' and (voc == 2 or voc == 12) then
+        raio = 1
+    end
+    local melhor, melhorNota = nil, nil
     for _, c in ipairs(espectadores(pos, false) or {}) do
         if atacavel(c, player) then
             local cp = c:getPosition()
             if cp.z == pos.z then
                 local d = distancia(pos, cp)
-                if d <= 7 and d < melhorDist then
-                    melhor, melhorDist = c, d
+                if d <= 7 then
+                    local junto = modo == 'E' and monstrosPerto(cp, raio) or 0
+                    local nota = notaAlvo(modo, d, c:getHealthPercent(), junto)
+                    if not melhorNota or nota > melhorNota then
+                        melhor, melhorNota = c, nota
+                    end
                 end
             end
         end
@@ -1242,6 +1311,32 @@ local function escolherAlvo(player)
     if melhor then
         g_game.attack(melhor)
     end
+end
+
+function atualizarModoAlvo()
+    local b = W('modoAlvo')
+    if not b then
+        return
+    end
+    local letra = preset().modoAlvo or 'A'
+    b:setText('[' .. letra .. ']')
+    b:setTooltip('Modo do auto target: ' .. letra .. ' - ' .. nomeModoAlvo(letra) .. '\nClique para trocar.')
+end
+
+function escolherModoAlvo()
+    local menu = g_ui.createWidget('PopupMenu')
+    menu:setGameMenu(true)
+    local atual = preset().modoAlvo or 'A'
+    for _, m in ipairs(MODOS_ALVO) do
+        local letra, texto = m[1], m[2]
+        menu:addOption((letra == atual and '> ' or '') .. letra .. ' | ' .. texto, function()
+            preset().modoAlvo = letra
+            salvar()
+            atualizarModoAlvo()
+            modules.game_textmessage.displayStatusMessage('KotterBOT: auto target ' .. letra .. ' - ' .. texto)
+        end)
+    end
+    menu:display(g_window.getMousePosition())
 end
 
 local function runaInfo(id)
@@ -2132,6 +2227,7 @@ local function aoEntrar()
     marca('aoEntrar: construir()')
     carregar()
     marca('aoEntrar: carregar()')
+    scheduleEvent(enviarGranada, 3000)
     ligarTeclas()
     marca('aoEntrar: ligarTeclas()')
     if loopEvento then

@@ -1023,6 +1023,17 @@ function onContainerOpen(container, previousContainer)
         end
     end
 
+    -- KotterOT: botao que guarda todas as pedras de raridade na bolsa de pedras
+    local guardarPedras = containerWindow:recursiveGetChildById('guardarPedrasButton')
+    if guardarPedras then
+        guardarPedras.onClick = function()
+            local proto = g_game.getProtocolGame()
+            if proto then
+                proto:sendExtendedOpcode(77, 'G')
+            end
+        end
+    end
+
     local name = container:getName()
     name = name:sub(1, 1):upper() .. name:sub(2)
 

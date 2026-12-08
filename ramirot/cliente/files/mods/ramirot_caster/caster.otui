@@ -1140,6 +1140,14 @@ CasterJanela < MainWindow
         !text: tr('Hotkey tem prioridade')
         !tooltip: tr('Quando voce solta uma magia na mao, o bot espera um pouco para nao atrapalhar')
 
+      RbCheck
+        id: granadaPe
+        anchors.top: hotkeyPrioridade.bottom
+        anchors.left: virarAlvo.left
+        margin-top: 8
+        !text: tr('Divine Grenade no meu pe')
+        !tooltip: tr('Paladin: marcado = a granada cai no seu pe. Desmarcado = cai no pe do monstro. Vale tambem quando voce solta na mao.')
+
       VerticalSeparator
         id: vsepB
         anchors.top: hsepB.bottom
@@ -1155,9 +1163,19 @@ CasterJanela < MainWindow
         anchors.left: vsepB.right
         margin-top: 12
         margin-left: 12
-        width: 130
+        width: 96
         !text: tr('Auto target')
-        !tooltip: tr('Ataca sozinho o monstro mais perto')
+        !tooltip: tr('Ataca sozinho um monstro, do jeito escolhido no modo [A]...[I]')
+
+      RbBotaoP
+        id: modoAlvo
+        anchors.verticalCenter: autoAlvo.verticalCenter
+        anchors.left: autoAlvo.right
+        margin-left: 2
+        width: 30
+        color: #ffd27a
+        text: [A]
+        @onClick: modules.ramirot_caster.escolherModoAlvo()
 
       RbBotaoP
         id: definirAlvo

@@ -108,7 +108,11 @@ local function walk(dir)
         local toPos = Position.translatedToDirection(player:getPosition(), dir)
         local toTile = g_map.getTile(toPos)
         if not toTile or not toTile:isWalkable() then
-            if not canChangeFloor(toPos, 1) and not canChangeFloor(toPos, -1) then
+            -- KotterOT (Non-PvP): da para atravessar outro jogador. O servidor
+            -- deixa passar na segunda tentativa, entao mandamos o passo mesmo assim.
+            local top = toTile and toTile:getTopCreature()
+            local atravessar = top and top:isPlayer() and toTile:isWalkable(true)
+            if not atravessar and not canChangeFloor(toPos, 1) and not canChangeFloor(toPos, -1) then
                 return false
             end
         else

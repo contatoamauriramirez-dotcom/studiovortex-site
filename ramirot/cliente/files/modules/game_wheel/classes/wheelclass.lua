@@ -682,6 +682,13 @@ function WheelOfDestiny.removePoint(index, points)
 end
 
 function WheelOfDestiny.onDestinyWheel(playerId, canView, changeState, vocationId, points, scrollPoints, pointInvested, usedPromotionScrolls, equipedGems, atelierGems, basicUpgraded, supremeUpgraded, earnedFromAchievements)
+  -- KotterOT: em qualquer area protegida (PZ) pode tirar pontos e resetar a roda
+  if changeState == 2 then
+    local lp = g_game.getLocalPlayer()
+    if lp and lp:hasState(PlayerStates.Pz) then
+      changeState = 1
+    end
+  end
   if not table.isIn({1, 2, 3, 4, 5}, vocationId) then
     local cancelFunc = function()
       if openWheel then

@@ -20,11 +20,25 @@ ContainerWindow < MiniWindow
     anchors.left: miniwindowHeader.left
     anchors.right: miniwindowHeader.right
     margin-top: 2
-    margin-left: 20
+    margin-left: 36
     margin-right: 50
     font: verdana-11px-monochrome
     height: 13
     color: #9d9d9dff
+
+  UIButton
+    id: guardarPedrasButton
+    anchors.top: miniwindowHeader.top
+    anchors.left: miniwindowHeader.left
+    margin-top: 1
+    margin-left: 19
+    size: 14 14
+    image-source: /game_containers/kotter_pedras
+    opacity: 0.8
+    !tooltip: tr('Usar todas as pedras de raridade (guarda todas na bolsa de pedras)')
+
+    $hover:
+      opacity: 1.0
 
   UIItem
     id: containerItemWidget

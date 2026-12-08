@@ -1,7 +1,7 @@
 -- =====================================================================
 --  KotterOT - PARTY NO MINIMAPA
 --  O servidor manda (opcode 82), a cada segundo, onde estao os outros
---  membros da party. Aqui eles viram bolinhas no minimapa, com o nome e
+--  membros da party. Aqui eles viram alfinetes no minimapa, com o nome e
 --  a vida no tooltip. O botao "P" ao lado do minimapa liga e desliga.
 -- =====================================================================
 local OPCODE = 82
@@ -31,13 +31,14 @@ local function limpar()
     marcas = {}
 end
 
-local function corDaVida(vida)
+-- alfinete com a cor da vida (a ponta fica no centro da imagem = no sqm)
+local function pinoDaVida(vida)
     if vida >= 70 then
-        return '#4cff4c'
+        return '/kotter_party_mapa/pino_verde'
     elseif vida >= 35 then
-        return '#ffd84a'
+        return '/kotter_party_mapa/pino_amarelo'
     end
-    return '#ff4c4c'
+    return '/kotter_party_mapa/pino_vermelho'
 end
 
 local function desenhar()
@@ -59,13 +60,11 @@ local function desenhar()
         local w = marcas[nome]
         if not w or w:isDestroyed() then
             w = g_ui.createWidget('UIWidget', mapa)
-            w:setSize({ width = 7, height = 7 })
-            w:setBorderWidth(1)
-            w:setBorderColor('#000000')
+            w:setSize({ width = 13, height = 30 })
             w:setPhantom(false)
             marcas[nome] = w
         end
-        w:setBackgroundColor(corDaVida(d.vida))
+        w:setImageSource(pinoDaVida(d.vida))
         w:setTooltip(nome .. ' - ' .. d.vida .. '% de vida' .. (cam and d.z ~= cam.z and ' (outro andar)' or ''))
         w:setOpacity((cam and d.z ~= cam.z) and 0.45 or 1)
         local pos = { x = d.x, y = d.y, z = d.z }
