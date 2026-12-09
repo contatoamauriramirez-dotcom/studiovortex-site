@@ -41,6 +41,7 @@ local selectedItem = nil
 local cancelNextRelease = nil
 
 function controllerNpcTrader:legacy_init()
+    kotterNaoVenderRegistrar()
     npcWindow = g_ui.displayUI('/game_npctrade/templates/npctrade_legacy')
     npcWindow:setVisible(false)
 
@@ -88,6 +89,7 @@ function controllerNpcTrader:legacy_init()
 end
 
 function controllerNpcTrader:legacy_terminate()
+    kotterNaoVenderSoltar()
     initialized = false
     if npcWindow then
         npcWindow:destroy()
@@ -125,6 +127,9 @@ function onItemBoxChecked(widget)
         selectedItem = item
         refreshItem(item)
         tradeButton:enable()
+        if getCurrentTradeType() == SELL and item.ptr and kotterNaoVenderBloqueado(item.ptr:getId()) then
+            tradeButton:disable()
+        end
 
         if getCurrentTradeType() == SELL then
             quantityScroll:setValue(quantityScroll:getMaximum())
@@ -180,6 +185,16 @@ function itemPopup(self, mousePosition, mouseButton)
         menu:addOption(tr('Look'), function()
             return g_game.inspectNpcTrade(self:getItem())
         end)
+        local it = self:getItem()
+        if it and getCurrentTradeType() == SELL then
+            local id = it:getId()
+            menu:addSeparator()
+            if kotterNaoVenderBloqueado(id) then
+                menu:addOption(tr('Liberar para vender'), function() kotterNaoVenderTrocar(id) end)
+            else
+                menu:addOption(tr('Nao vender este item (lista)'), function() kotterNaoVenderTrocar(id) end)
+            end
+        end
         menu:display(mousePosition)
         return true
     elseif ((g_mouse.isPressed(MouseLeftButton) and mouseButton == MouseRightButton) or
@@ -265,8 +280,74 @@ function getItemPrice(item, single)
     return item.price * amount
 end
 
+-- =====================================================================
+-- KotterOT: lista "nao vender" (fica salva no personagem, no servidor)
+-- Item da lista aparece em vermelho, nao entra no "Vender Todos" e o
+-- botao Vender fica travado. Botao direito no item liga/desliga.
+-- =====================================================================
+KOTTER_NAO_VENDER = KOTTER_NAO_VENDER or {}
+local OPCODE_NAO_VENDER = 84
+
+local function naoVenderEnviar(texto)
+    local proto = g_game.getProtocolGame()
+    if proto then
+        proto:sendExtendedOpcode(OPCODE_NAO_VENDER, texto)
+    end
+end
+
+function kotterNaoVenderBloqueado(id)
+    return id and KOTTER_NAO_VENDER[id] == true
+end
+
+local function kotterNaoVenderReceber(protocol, opcode, buffer)
+    local tipo, resto = (buffer or ''):match('^(%a);?(.*)$')
+    if tipo ~= 'L' then
+        return
+    end
+    KOTTER_NAO_VENDER = {}
+    for id in (resto or ''):gmatch('%d+') do
+        KOTTER_NAO_VENDER[tonumber(id)] = true
+    end
+    if npcWindow and npcWindow:isVisible() and getCurrentTradeType() == SELL then
+        refreshTradeItems()
+        refreshPlayerGoods()
+    end
+end
+
+function kotterNaoVenderRegistrar()
+    pcall(function() ProtocolGame.unregisterExtendedOpcode(OPCODE_NAO_VENDER) end)
+    ProtocolGame.registerExtendedOpcode(OPCODE_NAO_VENDER, kotterNaoVenderReceber)
+end
+
+function kotterNaoVenderSoltar()
+    pcall(function() ProtocolGame.unregisterExtendedOpcode(OPCODE_NAO_VENDER) end)
+end
+
+function kotterNaoVenderPedir()
+    naoVenderEnviar('L')
+end
+
+function kotterNaoVenderTrocar(id)
+    if not id then
+        return
+    end
+    if KOTTER_NAO_VENDER[id] then
+        KOTTER_NAO_VENDER[id] = nil
+        naoVenderEnviar('D;' .. id)
+    else
+        KOTTER_NAO_VENDER[id] = true
+        naoVenderEnviar('A;' .. id)
+    end
+    clearSelectedItem()
+    refreshTradeItems()
+    refreshPlayerGoods()
+end
+
 function getSellQuantityLegacy(item)
     if not item or not playerItems[item:getId()] then
+        return 0
+    end
+    if kotterNaoVenderBloqueado(item:getId()) then
         return 0
     end
     local removeAmount = 0
@@ -351,6 +432,19 @@ function refreshTradeItems()
         local price = formatCurrency(item.price)
         text = text .. '\n' .. price
         itemBox:setText(text)
+        if getCurrentTradeType() == SELL and item.ptr and kotterNaoVenderBloqueado(item.ptr:getId()) then
+            local selo = g_ui.createWidget('Label', itemBox)
+            selo:setText('NAO VENDER')
+            selo:setFont('Verdana Bold-11px')
+            selo:setColor('#ff4a4a')
+            selo:setBackgroundColor('#000000cc')
+            selo:setTextAutoResize(true)
+            selo:setPhantom(true)
+            selo:addAnchor(AnchorTop, 'parent', AnchorTop)
+            selo:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
+            selo:setMarginTop(2)
+            itemBox:setTooltip(tr('Este item esta na sua lista "nao vender".\nBotao direito no item para liberar.'))
+        end
 
         local itemWidget = itemBox:getChildById('item')
         itemWidget:setItem(item.ptr)
@@ -383,13 +477,17 @@ function refreshPlayerGoods()
         local item = itemWidget.item
 
         local canTrade = canTradeItemLegacy(item)
+        -- KotterOT: item da lista "nao vender" que voce tem continua visivel
+        -- (e clicavel), para poder liberar pelo botao direito
+        local bloqueadoComItem = currentTradeType == SELL and item.ptr and kotterNaoVenderBloqueado(item.ptr:getId()) and
+                                     (playerItems[item.ptr:getId()] or 0) > 0
         itemWidget:setOn(canTrade)
-        itemWidget:setEnabled(canTrade)
+        itemWidget:setEnabled(canTrade or bloqueadoComItem)
 
         local searchCondition = (searchFilter == '') or
                                     (searchFilter ~= '' and string.find(item.name:lower(), searchFilter) ~= nil)
         local showAllItemsCondition = (currentTradeType == BUY) or (showAllItems:isChecked()) or
-                                          (currentTradeType == SELL and not showAllItems:isChecked() and canTrade)
+                                          (currentTradeType == SELL and not showAllItems:isChecked() and (canTrade or bloqueadoComItem))
         itemWidget:setVisible(searchCondition and showAllItemsCondition)
 
         if selectedItem == item and itemWidget:isEnabled() and itemWidget:isVisible() then
@@ -407,6 +505,7 @@ function refreshPlayerGoods()
 end
 
 function onOpenNpcTrade(items)
+    kotterNaoVenderPedir()
     tradeItems[BUY] = {}
     tradeItems[SELL] = {}
 
