@@ -1442,7 +1442,8 @@ CasterJanela < MainWindow
         anchors.top: hsepD.bottom
         anchors.left: addTitulo.left
         margin-top: 10
-        !text: tr('Gravar andando (marca o caminho sozinho)')
+        !text: tr('Gravar o caminho andando')
+        !tooltip: tr('Enquanto marcado, cada passo que voce der vira um ponto do roteiro.')
 
       RbCheck
         id: pararMonstros
