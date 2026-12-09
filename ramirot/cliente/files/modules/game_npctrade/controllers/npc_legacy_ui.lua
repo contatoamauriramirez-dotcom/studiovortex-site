@@ -736,6 +736,6 @@ function sellAllLegacy()
             if g_game.isOnline() and isTradingLegacy() then
                 g_game.sellItem(venda.item, venda.amount, ignorar)
             end
-        end, (i - 1) * 250)
+        end, (i - 1) * 40) -- 25 vendas por segundo: rapido e longe do limite do servidor (80)
     end
 end
