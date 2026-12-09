@@ -297,6 +297,11 @@ function g_keyboard.unbindKeyDown(keyComboDesc, arg1, arg2)
     end
     local keyComboDesc = retranslateKeyComboDesc(keyComboDesc)
     disconnect(widget.boundKeyDownCombos, keyComboDesc, callback)
+    -- KotterOT: tambem solta as teclas ligadas com "alone" (antes ficavam
+    -- duplicadas e o WASD andava 2 sqm por toque)
+    if widget.boundAloneKeyDownCombos then
+        disconnect(widget.boundAloneKeyDownCombos, keyComboDesc, callback)
+    end
 end
 
 function g_keyboard.unbindKeyUp(keyComboDesc, arg1, arg2)
@@ -306,6 +311,9 @@ function g_keyboard.unbindKeyUp(keyComboDesc, arg1, arg2)
     end
     local keyComboDesc = retranslateKeyComboDesc(keyComboDesc)
     disconnect(widget.boundKeyUpCombos, keyComboDesc, callback)
+    if widget.boundAloneKeyUpCombos then
+        disconnect(widget.boundAloneKeyUpCombos, keyComboDesc, callback)
+    end
 end
 
 function g_keyboard.unbindKeyPress(keyComboDesc, arg1, arg2)
