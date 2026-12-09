@@ -982,17 +982,17 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
                 local itemTier = lookThing:getTier() or 0
                 if itemTier <= 0 then
                     menu:addSeparator()
-                    menu:addOption(tr("Stow"), function()
+                    menu:addOption(tr("Enviar para o stash"), function()
                         stashItem(lookThing)
                     end)
-                    menu:addOption(tr("Stow all items of this type"), function()
+                    menu:addOption(tr("Enviar todos deste tipo para o stash"), function()
                         g_game.stashStowItem(lookThing:getPosition(), lookThing:getId(), 0,
                             lookThing:getStackPos(), 2)
                     end)
 
                     local isContainer = lookThing:isContainer()
                     if isContainer then
-                        menu:addOption(tr('Stow container\'s content'), function()
+                        menu:addOption(tr('Enviar tudo desta bolsa para o stash'), function()
                             g_game.stashStowItem(lookThing:getPosition(), lookThing:getId(), 0,
                                 lookThing:getStackPos(), 1)
                         end)
