@@ -11,6 +11,20 @@ local MAX_SLOTS = 5
 
 local janela = nil
 local alvo = nil          -- { x, y, z, id } do item aberto
+
+-- frase curta embaixo do nome de cada pedra (o texto completo aparece no mouse)
+RESUMO = {
+    encanto = 'Adiciona 1 bonus',
+    ancestral = 'Sobe a raridade',
+    destino = 'Sorteia os bonus',
+    purificacao = 'Apaga os bonus',
+    aprimoramento = 'Aprimora ate +9',
+    destino_esp = 'Sorteia 1 bonus',
+    transmutacao = 'Troca 1 bonus',
+    purificacao_esp = 'Apaga 1 bonus',
+    aprimoramento_esp = 'Ate +15, sem risco',
+    mitica = 'Lendario > Mitico',
+}
 local slotEscolhido = nil
 local qtdBonus = 0
 local botoes = {}
@@ -200,7 +214,7 @@ local function atualizar(dados)
         end
         nome:setText(curto)
         nome:setColor(tem and p.hex or '#8a8a8a')
-        b:getChildById('tipo'):setText(p.alvo == 'slot' and 'muda 1 bonus' or 'muda o item')
+        b:getChildById('tipo'):setText(RESUMO[p.chave] or (p.alvo == 'slot' and 'muda 1 bonus' or 'muda o item'))
         local qtd = b:getChildById('qtd')
         qtd:setText('x' .. p.qtd)
         qtd:setColor(tem and '#ffffff' or '#ff6b6b')
