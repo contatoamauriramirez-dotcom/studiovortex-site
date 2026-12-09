@@ -719,12 +719,23 @@ function getBuyItemsLegacy()
     return tradeItems[BUY] or {}
 end
 
+-- KotterOT: manda uma venda por vez, com intervalo, para nao estourar o
+-- limite de pacotes por segundo do servidor (que derrubava o personagem)
 function sellAllLegacy()
-    for itemid, item in pairs(playerItems) do
+    local fila = {}
+    for itemid, _ in pairs(playerItems) do
         local item = Item.create(itemid)
         local amount = getSellQuantityLegacy(item)
-        if amount > 0 then
-            g_game.sellItem(item, amount, ignoreEquipped:isChecked())
+        if amount > 0 and getTradeItemData(itemid, SELL) then
+            fila[#fila + 1] = { item = item, amount = amount }
         end
+    end
+    local ignorar = ignoreEquipped:isChecked()
+    for i, venda in ipairs(fila) do
+        scheduleEvent(function()
+            if g_game.isOnline() and isTradingLegacy() then
+                g_game.sellItem(venda.item, venda.amount, ignorar)
+            end
+        end, (i - 1) * 250)
     end
 end
