@@ -906,13 +906,25 @@ CasterJanela < MainWindow
           anchors.left: parent.left
           margin-top: 8
           margin-left: 8
-          text: Cura em grupo (exura gran mas res)
+          text: Cura em grupo
+
+        Label
+          id: grupoMagia
+          anchors.top: grupoTitulo.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 2
+          margin-left: 10
+          margin-right: 8
+          font: verdana-11px-rounded
+          color: #8a8a8a
+          text: exura gran mas res
 
         RbCheck
           id: grupoAtivo
-          anchors.top: grupoTitulo.bottom
+          anchors.top: grupoMagia.bottom
           anchors.left: parent.left
-          margin-top: 12
+          margin-top: 8
           margin-left: 10
           !text: tr('Ativar')
 
