@@ -870,7 +870,7 @@ function configureButtonMouseRelease(button)
                 end)
             end
             if button.item and button.item:getItemId() > 100 then
-                if modules.game_bot and g_game.isGM() then
+                if g_game.isGM() then
                     menu:addSeparator()
                     local useThingId = button.item:getItemId()
                     menu:addOption("ID: " .. useThingId, function() g_window.setClipboardText(useThingId) end)

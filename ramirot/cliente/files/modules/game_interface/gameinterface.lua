@@ -950,7 +950,7 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
         end
     end
 
-    if modules.game_bot and g_game.isGM() and useThing and useThing:isItem() then
+    if g_game.isGM() and useThing and useThing:isItem() then
         menu:addSeparator()
         local useThingId = useThing:getId()
         menu:addOption("ID: " .. useThingId, function() g_window.setClipboardText(useThingId) end)
