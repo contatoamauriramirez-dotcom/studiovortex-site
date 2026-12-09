@@ -244,6 +244,17 @@ MainWindow
       @onCheckChange: modules.game_npctrade.onShowAllItemsChange()
 
   Button
+    id: naoVenderButton
+    !text: tr('Nao vender')
+    !tooltip: tr('Itens que voce nunca quer vender. Botao direito num item da lista para colocar aqui.')
+    width: 96
+    anchors.right: sellAllButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    visible: false
+    @onClick: modules.game_npctrade.abrirNaoVender()
+
+  Button
     id: sellAllButton
     !text: tr('Sell All')
     width: 64

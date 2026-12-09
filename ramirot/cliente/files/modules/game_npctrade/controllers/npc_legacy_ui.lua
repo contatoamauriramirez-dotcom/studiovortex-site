@@ -155,6 +155,8 @@ function onTradeTypeChange(radioTabs, selected, deselected)
     ignoreEquipped:setVisible(currentTradeType == SELL)
     showAllItems:setVisible(currentTradeType == SELL)
     sellAllButton:setVisible(currentTradeType == SELL)
+    local nvb = npcWindow:recursiveGetChildById('naoVenderButton')
+    if nvb then nvb:setVisible(currentTradeType == SELL) end
 
     refreshTradeItems()
     refreshPlayerGoods()
@@ -312,6 +314,10 @@ local function kotterNaoVenderReceber(protocol, opcode, buffer)
         refreshTradeItems()
         refreshPlayerGoods()
     end
+    kotterNaoVenderAtualizarBotao()
+    if desenharNaoVenderGlobal then
+        desenharNaoVenderGlobal()
+    end
 end
 
 function kotterNaoVenderRegistrar()
@@ -341,6 +347,74 @@ function kotterNaoVenderTrocar(id)
     clearSelectedItem()
     refreshTradeItems()
     refreshPlayerGoods()
+end
+
+local naoVenderJanela = nil
+
+function kotterNaoVenderAtualizarBotao()
+    if not npcWindow then
+        return
+    end
+    local b = npcWindow:recursiveGetChildById('naoVenderButton')
+    if b then
+        local n = 0
+        for _ in pairs(KOTTER_NAO_VENDER) do
+            n = n + 1
+        end
+        b:setText(n > 0 and ('Nao vender (' .. n .. ')') or 'Nao vender')
+    end
+end
+
+local function nomeNaoVender(id)
+    for _, item in pairs(tradeItems[SELL] or {}) do
+        if item.ptr and item.ptr:getId() == id then
+            return item.name
+        end
+    end
+    return 'item ' .. id
+end
+
+local function desenharNaoVender()
+    if not naoVenderJanela then
+        return
+    end
+    local lista = naoVenderJanela:getChildById('lista')
+    lista:destroyChildren()
+    local ids = {}
+    for id in pairs(KOTTER_NAO_VENDER) do
+        ids[#ids + 1] = id
+    end
+    table.sort(ids, function(a, b) return nomeNaoVender(a) < nomeNaoVender(b) end)
+    for _, id in ipairs(ids) do
+        local linha = g_ui.createWidget('NaoVenderLinha', lista)
+        linha:getChildById('item'):setItemId(id)
+        linha:getChildById('nome'):setText(nomeNaoVender(id))
+        linha:getChildById('liberar').onClick = function()
+            kotterNaoVenderTrocar(id)
+            desenharNaoVender()
+        end
+    end
+    naoVenderJanela:getChildById('vazio'):setVisible(#ids == 0)
+end
+
+desenharNaoVenderGlobal = function() desenharNaoVender() end
+
+function abrirNaoVender()
+    if naoVenderJanela then
+        naoVenderJanela:raise()
+        naoVenderJanela:focus()
+        desenharNaoVender()
+        return
+    end
+    naoVenderJanela = g_ui.displayUI('/game_npctrade/templates/naovender')
+    desenharNaoVender()
+end
+
+function fecharNaoVender()
+    if naoVenderJanela then
+        naoVenderJanela:destroy()
+        naoVenderJanela = nil
+    end
 end
 
 function getSellQuantityLegacy(item)
@@ -419,6 +493,7 @@ function refreshTradeItems()
 
     local currentTradeItems = tradeItems[getCurrentTradeType()]
     for key, item in pairs(currentTradeItems) do
+      if not (getCurrentTradeType() == SELL and item.ptr and kotterNaoVenderBloqueado(item.ptr:getId())) then
         local itemBox = g_ui.createWidget('NPCItemBox', itemsPanel)
         itemBox.item = item
 
@@ -432,26 +507,15 @@ function refreshTradeItems()
         local price = formatCurrency(item.price)
         text = text .. '\n' .. price
         itemBox:setText(text)
-        if getCurrentTradeType() == SELL and item.ptr and kotterNaoVenderBloqueado(item.ptr:getId()) then
-            local selo = g_ui.createWidget('Label', itemBox)
-            selo:setText('NAO VENDER')
-            selo:setFont('Verdana Bold-11px')
-            selo:setColor('#ff4a4a')
-            selo:setBackgroundColor('#000000cc')
-            selo:setTextAutoResize(true)
-            selo:setPhantom(true)
-            selo:addAnchor(AnchorTop, 'parent', AnchorTop)
-            selo:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
-            selo:setMarginTop(2)
-            itemBox:setTooltip(tr('Este item esta na sua lista "nao vender".\nBotao direito no item para liberar.'))
-        end
 
         local itemWidget = itemBox:getChildById('item')
         itemWidget:setItem(item.ptr)
         itemWidget.onMouseRelease = itemPopup
 
         radioItems:addWidget(itemBox)
+      end
     end
+    kotterNaoVenderAtualizarBotao()
 
     layout:enableUpdates()
     layout:update()
@@ -479,8 +543,7 @@ function refreshPlayerGoods()
         local canTrade = canTradeItemLegacy(item)
         -- KotterOT: item da lista "nao vender" que voce tem continua visivel
         -- (e clicavel), para poder liberar pelo botao direito
-        local bloqueadoComItem = currentTradeType == SELL and item.ptr and kotterNaoVenderBloqueado(item.ptr:getId()) and
-                                     (playerItems[item.ptr:getId()] or 0) > 0
+        local bloqueadoComItem = false
         itemWidget:setOn(canTrade)
         itemWidget:setEnabled(canTrade or bloqueadoComItem)
 
@@ -536,6 +599,7 @@ function onOpenNpcTrade(items)
 end
 
 function closeNpcTradeLegacy()
+    fecharNaoVender()
     g_game.closeNpcTrade()
     controllerNpcTrader:legacy_hide()
 end

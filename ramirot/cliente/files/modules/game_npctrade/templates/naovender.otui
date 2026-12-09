@@ -1,0 +1,83 @@
+NaoVenderLinha < UIWidget
+  height: 40
+  background-color: #1e1e1e
+  border-width: 1
+  border-color: #3a3a3a
+
+  Item
+    id: item
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    virtual: true
+    phantom: true
+
+  Label
+    id: nome
+    anchors.left: item.right
+    anchors.right: liberar.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    margin-right: 6
+    color: #e0e0e0
+    text-auto-resize: false
+
+  Button
+    id: liberar
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    width: 70
+    !text: tr('Liberar')
+
+MainWindow
+  id: naoVenderJanela
+  !text: tr('Lista: nao vender')
+  size: 330 380
+  @onEscape: modules.game_npctrade.fecharNaoVender()
+
+  Label
+    id: dica
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-wrap: true
+    height: 30
+    color: #bdbdbd
+    !text: tr('Estes itens nunca sao vendidos aos NPCs, nem no Vender Todos. Clique em Liberar para voltar a vender.')
+
+  ScrollablePanel
+    id: lista
+    anchors.top: dica.bottom
+    anchors.left: parent.left
+    anchors.right: listaScroll.left
+    anchors.bottom: fechar.top
+    margin-top: 6
+    margin-bottom: 8
+    vertical-scrollbar: listaScroll
+    layout:
+      type: verticalBox
+      spacing: 3
+
+  VerticalScrollBar
+    id: listaScroll
+    anchors.top: lista.top
+    anchors.bottom: lista.bottom
+    anchors.right: parent.right
+    step: 20
+    pixels-scroll: true
+
+  Label
+    id: vazio
+    anchors.centerIn: lista
+    color: #8a8a8a
+    !text: tr('Nenhum item na lista.')
+    visible: false
+
+  Button
+    id: fechar
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 70
+    !text: tr('Fechar')
+    @onClick: modules.game_npctrade.fecharNaoVender()
