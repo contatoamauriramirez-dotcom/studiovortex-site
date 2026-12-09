@@ -140,23 +140,48 @@ local function desenharTrilha()
     janela:getChildById('proxima'):setEnabled(paginaAtual < paginas)
 end
 
+-- icone (item do Tibia) de cada tipo de missao
+local ICONE_MISSAO = {
+    matar = 3114,   -- skull
+    pk = 37338,     -- red skull
+    boss = 6434,    -- demon trophy
+    xp = 5805,      -- golden goblet
+    online = 17722, -- hourglass
+}
+local LARGURA_BARRA = 358 - 4 - 44 - 8 - 8 -- linha - moldura - margens
+
 local function desenharMissoes(painelId, lista)
     local painel = janela:getChildById(painelId)
     painel:destroyChildren()
+    local semanal = painelId == 'semanais'
     for _, m in ipairs(lista) do
         local w = g_ui.createWidget('PasseMissao', painel)
         w:getChildById('texto'):setText(m.texto)
         w:getChildById('pontos'):setText('+' .. m.pontos .. ' pts')
+        local icone = w:getChildById('moldura'):getChildById('icone')
+        icone:setItemId(ICONE_MISSAO[m.tipo] or 3114)
+        w:setBorderColor(semanal and '#5e3a86' or '#2f5f86')
+
         local barra = w:getChildById('barra')
-        local pct = m.alvo > 0 and math.floor(m.prog * 100 / m.alvo) or 0
-        barra:setPercent(math.min(100, pct))
+        local fill = barra:getChildById('enchimento')
+        local texto = barra:getChildById('progresso')
+        local pct = m.alvo > 0 and math.min(1, m.prog / m.alvo) or 0
         if m.feito then
-            barra:setBackgroundColor('#3fae3f')
-            barra:setText('CONCLUIDA')
-            w:setBorderColor('#2c6b2c')
+            pct = 1
+            fill:setImageSource('/ramirot_passe/barra_verde')
+            texto:setText('CONCLUIDA')
+            w:setBorderColor('#3f8f3f')
         else
-            barra:setText(numero(m.prog) .. ' / ' .. numero(m.alvo))
+            fill:setImageSource(semanal and '/ramirot_passe/barra_roxa' or '/ramirot_passe/barra_azul')
+            if m.tipo == 'xp' then
+                texto:setText(math.floor(pct * 100) .. '%')
+            else
+                texto:setText(numero(m.prog) .. ' / ' .. numero(m.alvo))
+            end
         end
+        local largura = math.floor(LARGURA_BARRA * pct)
+        fill:setWidth(largura)
+        fill:setVisible(largura >= 14)
     end
 end
 
@@ -230,7 +255,7 @@ local function aoReceber(protocol, opcode, buffer)
                 p = { texto = p[6], icone = p[7], feito = p[8] == '1' },
             }
         elseif tipo == 'D' or tipo == 'S' then
-            local m = { texto = p[2], prog = tonumber(p[3]) or 0, alvo = tonumber(p[4]) or 1, pontos = tonumber(p[5]) or 0, feito = p[6] == '1' }
+            local m = { texto = p[2], prog = tonumber(p[3]) or 0, alvo = tonumber(p[4]) or 1, pontos = tonumber(p[5]) or 0, feito = p[6] == '1', tipo = p[7] }
             table.insert(tipo == 'D' and dados.diarias or dados.semanais, m)
         elseif tipo == 'M' then
             msg = { ok = p[2] == '1', texto = p[3] }

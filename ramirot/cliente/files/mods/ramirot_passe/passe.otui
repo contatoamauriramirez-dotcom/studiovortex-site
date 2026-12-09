@@ -68,46 +68,84 @@ PasseColuna < UIWidget
     margin-top: 8
 
 PasseMissao < UIWidget
-  height: 40
-  background-color: #1b1b1bee
+  height: 52
+  background-color: #12161dee
   border-width: 1
-  border-color: #4a4a4a
+  border-color: #2f5f86
+
+  UIWidget
+    id: moldura
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    size: 44 44
+    image-source: /ramirot_passe/icone_moldura
+    phantom: true
+
+    UIItem
+      id: icone
+      anchors.centerIn: parent
+      size: 32 32
+      virtual: true
+      phantom: true
 
   Label
     id: texto
     anchors.top: parent.top
-    anchors.left: parent.left
+    anchors.left: moldura.right
     anchors.right: pontos.left
-    margin-top: 4
-    margin-left: 6
-    font: verdana-11px-rounded
-    color: #e6e6e6
+    margin-top: 6
+    margin-left: 8
+    margin-right: 6
+    font: Verdana Bold-11px
+    color: #ececec
     text-auto-resize: false
 
   Label
     id: pontos
     anchors.top: parent.top
     anchors.right: parent.right
-    margin-top: 4
-    margin-right: 6
+    margin-top: 6
+    margin-right: 8
     font: Verdana Bold-11px
     color: #ffd84a
     text-auto-resize: true
 
-  ProgressBar
+  UIWidget
     id: barra
-    anchors.left: parent.left
+    anchors.left: moldura.right
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    margin: 0 6 5 6
-    height: 13
-    background-color: #3a7bd5
-    font: verdana-11px-rounded
+    margin-left: 8
+    margin-right: 8
+    margin-bottom: 7
+    height: 16
+    image-source: /ramirot_passe/barra_fundo
+    image-border: 7
+    phantom: true
+
+    UIWidget
+      id: enchimento
+      anchors.left: parent.left
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      width: 0
+      image-source: /ramirot_passe/barra_azul
+      image-border: 7
+      phantom: true
+
+    Label
+      id: progresso
+      anchors.centerIn: parent
+      font: Verdana Bold-11px
+      color: #ffffff
+      text-auto-resize: true
+      phantom: true
 
 PasseJanela < MainWindow
   id: passeJanela
   !text: tr('Passe de Batalha - KotterOT')
-  size: 760 600
+  size: 760 640
   @onEscape: modules.ramirot_passe.fechar()
 
   Label
@@ -278,7 +316,7 @@ PasseJanela < MainWindow
     margin-top: 8
     font: Verdana Bold-11px
     color: #7cc6ff
-    text: MISSOES DIARIAS (mudam todo dia)
+    text: MISSOES DIARIAS  (mudam todo dia)
     text-auto-resize: true
 
   Label
@@ -288,7 +326,7 @@ PasseJanela < MainWindow
     margin-top: 8
     font: Verdana Bold-11px
     color: #c99cff
-    text: MISSOES SEMANAIS (mudam na segunda)
+    text: MISSOES SEMANAIS  (mudam na segunda)
     text-auto-resize: true
 
   Panel
@@ -296,7 +334,7 @@ PasseJanela < MainWindow
     anchors.top: tituloDiarias.bottom
     anchors.left: parent.left
     margin-top: 4
-    size: 358 132
+    size: 358 168
     layout:
       type: verticalBox
       spacing: 4
@@ -306,7 +344,7 @@ PasseJanela < MainWindow
     anchors.top: tituloDiarias.bottom
     anchors.right: parent.right
     margin-top: 4
-    size: 358 132
+    size: 358 168
     layout:
       type: verticalBox
       spacing: 4
