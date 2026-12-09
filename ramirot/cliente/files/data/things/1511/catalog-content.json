@@ -1,7 +1,7 @@
 [
  {
   "type": "appearances",
-  "file": "appearances-kotterfood-1.dat"
+  "file": "appearances-kotter-2.dat"
  },
  {
   "type": "staticdata",
@@ -37985,6 +37985,14 @@
   "spritetype": 0,
   "firstspriteid": 279765,
   "lastspriteid": 279908,
+  "area": 0
+ },
+ {
+  "type": "sprite",
+  "file": "sprites-kotterpedras-1.bmp.lzma",
+  "spritetype": 0,
+  "firstspriteid": 279909,
+  "lastspriteid": 280052,
   "area": 0
  }
 ]
