@@ -380,6 +380,11 @@ end
 --- Handles game start event
 function ActionBarController:onGameStart()
     onCreateActionBars()
+    -- KotterOT: hotkeys no numpad com NumLock ligado
+    if gameRootPanel and not gameRootPanel.kotterNumpad then
+        gameRootPanel.kotterNumpad = true
+        connect(gameRootPanel, { onKeyText = function(widget, text) return kotterNumpadTexto(widget, text) end })
+    end
     
     -- Ensure fresh cache
     if clearHotkeyCache then clearHotkeyCache() end

@@ -207,6 +207,15 @@ function assignHotkey(button)
     end
 
     ui:grabKeyboard()
+    -- KotterOT: com o NumLock ligado o numpad nao manda "tecla", so o texto
+    -- do numero; aqui ele vira Numpad0..Numpad9 para poder ser hotkey
+    ui.onKeyText = function(window, text)
+        local d = kotterNumeroDoNumpad(text)
+        if d then
+            return ui.onKeyDown(window, KeyNumpad0 + d, KeyboardNoModifier, text)
+        end
+        return false
+    end
     ui.onKeyDown = function(window, keyCode, keyboardModifiers, keyText)
         local keyCombo = determineKeyComboDesc(keyCode, keyboardModifiers, keyText)
         local resetCombo = {"Shift", "Ctrl", "Alt"}
@@ -340,4 +349,35 @@ end
 -- KotterOT: o walk pergunta se uma tecla do numpad virou hotkey
 function kotterHotkeyEmUso(key)
     return getUsedHotkeyButton(key) ~= nil
+end
+
+-- KotterOT: texto "0".."9" que veio do numpad (NumLock ligado). A fileira
+-- de cima tambem manda o texto, mas ela fica marcada como tecla apertada.
+function kotterNumeroDoNumpad(text)
+    if type(text) ~= 'string' or not text:match('^%d$') then
+        return nil
+    end
+    local d = tonumber(text)
+    if g_window.isKeyPressed(Key0 + d) then
+        return nil
+    end
+    return d
+end
+
+-- KotterOT: usar a hotkey do numpad com o NumLock ligado
+function kotterNumpadTexto(widget, text)
+    local d = kotterNumeroDoNumpad(text)
+    if not d or g_keyboard.getModifiers() ~= KeyboardNoModifier then
+        return false
+    end
+    local combo = 'Numpad' .. d
+    if modules.game_hotkeys and modules.game_hotkeys.canPerformKeyCombo and not modules.game_hotkeys.canPerformKeyCombo(combo) then
+        return false
+    end
+    local button = getUsedHotkeyButton(combo)
+    if button and onExecuteAction then
+        onExecuteAction(button, false)
+        return true
+    end
+    return false
 end
