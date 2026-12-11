@@ -6,8 +6,7 @@ Bem-vindo ao KotterOT!
 Servidor criado por Kotter.
 
 Site: kotterot.com.br
-Instagram: @_amauriramirez
-Contato: contato.amauriramirez@gmail.com
+Instagram: @kotterot
 
 Comandos:
 !passe  !pedra  !mercado  !trocargold
