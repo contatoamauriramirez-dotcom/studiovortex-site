@@ -132,8 +132,30 @@ local function comparar(dados)
     end
     if #fila == 0 then
         g_logger.info('[Atualizador] cliente ja esta atualizado (versao ' .. tostring(dados.versao) .. ')')
+        g_settings.set('kotter_atualiz_tent', '')
         return fechar()
     end
+    -- trava contra repeticao: se ja tentou esta mesma versao 2 vezes e os
+    -- arquivos continuam diferentes, a pasta nao esta aceitando gravacao
+    -- (jogo aberto de dentro do .zip, pasta protegida, antivirus...).
+    local chave = tostring(dados.versao)
+    local ant = g_settings.getString('kotter_atualiz_tent') or ''
+    local vers, n = ant:match('^(.*)|(%d+)$')
+    n = (vers == chave) and tonumber(n) or 0
+    if n >= 2 then
+        g_logger.warning('[Atualizador] atualizacao nao foi gravada apos 2 tentativas; abrindo sem atualizar')
+        fechar()
+        scheduleEvent(function()
+            displayInfoBox('Atualizacao do KotterOT',
+                'Nao foi possivel gravar a atualizacao na pasta do jogo.\n\n' ..
+                'Extraia o arquivo KotterOT.zip para uma pasta comum\n' ..
+                '(por exemplo a Area de Trabalho ou Documentos)\n' ..
+                'e abra o KotterOT.exe de la. Nao abra de dentro do .zip.')
+        end, 500)
+        return
+    end
+    g_settings.set('kotter_atualiz_tent', chave .. '|' .. (n + 1))
+    g_settings.save()
     table.sort(fila, function(a, b) return a.arquivo < b.arquivo end)
     g_logger.info('[Atualizador] ' .. #fila .. ' arquivo(s) para atualizar')
     mostrarJanela()
