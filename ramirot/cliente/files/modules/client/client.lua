@@ -18,7 +18,7 @@ local function onGameEnd()
     end
 
     g_sounds.stopAll()
-    if modules.client_options and modules.client_options.getOption('soundAnthem') then
+    if false then -- KotterOT: sem musica de entrada
         musicChannel:enqueue(musicFilename, 3)
     end
 end
@@ -28,7 +28,7 @@ function setMusic(filename)
 
     if not g_game.isOnline() then
         musicChannel:stop()
-        if modules.client_options and modules.client_options.getOption('soundAnthem') then
+        if false then -- KotterOT: sem musica de entrada
             musicChannel:enqueue(musicFilename, 3)
         end
     end
@@ -41,7 +41,7 @@ function reloadMusic()
 
     if not g_game.isOnline() then
         musicChannel:stop()
-        if modules.client_options and modules.client_options.getOption('soundAnthem') then
+        if false then -- KotterOT: sem musica de entrada
             musicChannel:enqueue(musicFilename, 3)
         end
     end
@@ -49,7 +49,7 @@ end
 
 function startup()
     if musicChannel then
-        if modules.client_options and modules.client_options.getOption('soundAnthem') then
+        if false then -- KotterOT: sem musica de entrada
             musicChannel:enqueue(musicFilename, 3)
         end
     end
@@ -90,7 +90,7 @@ function init()
     end
 
     if musicChannel then
-        g_sounds.preload(musicFilename)
+        -- KotterOT: musica de entrada desativada (sem preload)
         connect(g_game, {
             onGameStart = onGameStart,
             onGameEnd = onGameEnd
