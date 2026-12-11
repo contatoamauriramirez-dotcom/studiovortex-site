@@ -76,6 +76,35 @@ function controllerNpcTrader:legacy_init()
 
     cancelNextRelease = false
 
+    -- KotterOT: digitar um numero no teclado ja escolhe a quantidade
+    local digitado, ultimoDigito = '', 0
+    npcWindow.onKeyDown = function(widget, keyCode, mods)
+        if mods ~= KeyboardNoModifier or not selectedItem or not quantityScroll then
+            return false
+        end
+        local n = nil
+        if keyCode >= Key0 and keyCode <= Key9 then
+            n = keyCode - Key0
+        elseif KeyNumpad0 and keyCode >= KeyNumpad0 and keyCode <= KeyNumpad9 then
+            n = keyCode - KeyNumpad0
+        elseif keyCode == KeyBackspace then
+            digitado = digitado:sub(1, -2)
+        else
+            return false
+        end
+        if n then
+            if g_clock.millis() - ultimoDigito > 1500 then
+                digitado = ''
+            end
+            digitado = (digitado .. n):sub(1, 6)
+        end
+        ultimoDigito = g_clock.millis()
+        local valor = tonumber(digitado) or quantityScroll:getMinimum()
+        valor = math.max(quantityScroll:getMinimum(), math.min(quantityScroll:getMaximum(), valor))
+        quantityScroll:setValue(valor)
+        return true
+    end
+
     if g_game.isOnline() then
         playerFreeCapacity = g_game.getLocalPlayer():getFreeCapacity()
     end

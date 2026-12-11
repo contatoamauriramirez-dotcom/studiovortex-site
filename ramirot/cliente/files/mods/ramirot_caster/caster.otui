@@ -1160,6 +1160,14 @@ CasterJanela < MainWindow
         !text: tr('Divine Grenade no meu pe')
         !tooltip: tr('Paladin: marcado = a granada cai no seu pe. Desmarcado = cai no pe do monstro. Vale tambem quando voce solta na mao.')
 
+      RbCheck
+        id: encherQuiver
+        anchors.top: granadaPe.bottom
+        anchors.left: virarAlvo.left
+        margin-top: 8
+        !text: tr('Encher o quiver sozinho')
+        !tooltip: tr('Paladin: quando as flechas/bolts do quiver acabam, o Kaster coloca mais da sua mochila (mesmo com a mochila fechada)')
+
       VerticalSeparator
         id: vsepB
         anchors.top: hsepB.bottom

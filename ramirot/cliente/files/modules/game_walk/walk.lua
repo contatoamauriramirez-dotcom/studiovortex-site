@@ -230,14 +230,44 @@ local function onTeleport(player, newPos, oldPos)
     player:lockWalk(delay)
 end
 
---- Handles the end of a walking event.
-local function onWalkFinish(player)
-    if nextWalkDir then
-        if not g_game.getFeature(GameAllowPreWalk) then
-            walk(nextWalkDir)
-        else
-            addWalkEvent(nextWalkDir, 50)
+-- KotterOT: teclas de andar que estao ligadas (tecla -> direcao)
+local teclasAndar = {}
+
+-- ainda tem tecla segurada para a direcao atual? (limpa as soltas)
+local function teclaSegurada()
+    if not smartWalkDir then
+        return false
+    end
+    for i = #smartWalkDirs, 1, -1 do
+        local d, achou = smartWalkDirs[i], false
+        for tecla, td in pairs(teclasAndar) do
+            if td == d and g_keyboard.isKeyPressed(tecla) then
+                achou = true
+                break
+            end
         end
+        if not achou then
+            table.remove(smartWalkDirs, i)
+        end
+    end
+    if #smartWalkDirs == 0 then
+        stopSmartWalk()
+        return false
+    end
+    return true
+end
+
+--- Handles the end of a walking event.
+-- KotterOT: emenda o proximo passo na hora (sem a pausa de 50ms) e continua
+-- andando enquanto a tecla estiver segurada, mesmo se outra tecla (hotkey)
+-- for apertada no meio - assim a diagonal e o andar ficam corridos.
+local function onWalkFinish(player)
+    local dir = nextWalkDir
+    if not dir and teclaSegurada() and g_keyboard.getModifiers() == KeyboardNoModifier then
+        dir = smartWalkDir
+    end
+    if dir then
+        walk(dir)
     end
 end
 
@@ -288,11 +318,26 @@ function WalkController:onGameEnd()
 end
 
 --- Utility functions for binding and unbinding keys.
+-- KotterOT: tecla do numpad (NumLock ligado) usada como hotkey nao anda
+local function numpadEhHotkey(key)
+    if not key:find('^Numpad') then
+        return false
+    end
+    local ab = modules.game_actionbar
+    if not (ab and ab.kotterHotkeyEmUso and ab.kotterHotkeyEmUso(key)) then
+        return false
+    end
+    local hk = modules.game_hotkeys
+    return not (hk and hk.canPerformKeyCombo) or hk.canPerformKeyCombo(key) and true or false
+end
+
 function bindWalkKey(key, dir)
     local gameRootPanel = modules.game_interface.getRootPanel()
     unbindWalkKey(key) -- KotterOT: nunca ligar a mesma tecla duas vezes
+    teclasAndar[key] = dir
 
     g_keyboard.bindKeyDown(key, function()
+        if numpadEhHotkey(key) then return end
         g_keyboard.setKeyDelay(key, 1)
         changeWalkDir(dir)
     end, gameRootPanel, true)
@@ -302,7 +347,19 @@ function bindWalkKey(key, dir)
         changeWalkDir(dir, true)
     end, gameRootPanel, true)
 
-    g_keyboard.bindKeyPress(key, function() smartWalk(dir) end, gameRootPanel)
+    g_keyboard.bindKeyPress(key, function()
+        if numpadEhHotkey(key) then return end
+        smartWalk(dir)
+    end, gameRootPanel)
+end
+
+-- KotterOT: chamado quando uma hotkey e removida da action bar
+function kotterReligarAndar(key)
+    for _, k in ipairs(keys) do
+        if k[1]:lower() == tostring(key):lower() then
+            bindWalkKey(k[1], k[2])
+        end
+    end
 end
 
 function bindTurnKey(key, dir)
@@ -318,6 +375,7 @@ function bindTurnKey(key, dir)
 end
 
 function unbindWalkKey(key)
+    teclasAndar[key] = nil
     local gameRootPanel = modules.game_interface.getRootPanel()
     g_keyboard.unbindKeyDown(key, gameRootPanel)
     g_keyboard.unbindKeyUp(key, gameRootPanel)

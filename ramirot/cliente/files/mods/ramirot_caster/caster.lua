@@ -630,6 +630,11 @@ local function criarLinhas()
             atualizarStatus()
         end
     end
+    W('encherQuiver').onCheckChange = function(_, m)
+        if carregando then return end
+        cfg.opcoes.encherQuiver = m
+        salvar()
+    end
     W('granadaPe').onCheckChange = function(_, m)
         if carregando then return end
         cfg.opcoes.granadaPe = m
@@ -787,6 +792,8 @@ function atualizarJanela()
     atualizarParty()
     marcar('granadaPe', cfg.opcoes.granadaPe)
     W('granadaPe'):setVisible(ehPaladin())
+    marcar('encherQuiver', cfg.opcoes.encherQuiver)
+    W('encherQuiver'):setVisible(ehPaladin())
 
     marca('janela: for _, id in ipairs({ virarAlvo, comboOrdem, hotkeyPrioridad')
     for _, id in ipairs({ 'virarAlvo', 'comboOrdem', 'hotkeyPrioridade', 'autoAlvo', 'shooter' }) do
@@ -1131,6 +1138,41 @@ local function magiaEmEspera(s)
     return false
 end
 
+-- quantidade do item em TODAS as bolsas (mesmo fechadas): usa a contagem
+-- que o servidor manda; se nao houver, cai na contagem das bolsas abertas
+local function qtd(player, id)
+    if not player or not id or id == 0 then
+        return 0
+    end
+    if player.getInventoryCount then
+        local ok, n = pcall(player.getInventoryCount, player, id, 0)
+        if ok and n and n > 0 then
+            return n
+        end
+    end
+    return player:getItemsCount(id)
+end
+
+-- usos feitos pelo proprio Kaster (para nao confundir com o jogador)
+local usoProprio = false
+local function usarCom(id, alvo)
+    usoProprio = true
+    g_game.useInventoryItemWith(id, alvo)
+    usoProprio = false
+end
+local function usarItem(id)
+    usoProprio = true
+    g_game.useInventoryItem(id)
+    usoProprio = false
+end
+
+-- o jogador usou runa/item na mao: o Kaster segura os ataques um pouco
+local function aoUsarManual()
+    if not usoProprio then
+        espera.manual = agora() + 1200
+    end
+end
+
 local ultimaFala = { texto = '', t = 0 }
 local function falar(palavras)
     -- uma fala por vez (o servidor ignora magias faladas juntas demais)
@@ -1183,8 +1225,8 @@ local function curar(player, p)
         table.sort(ordem, function(a, b) return (a.valor or 0) < (b.valor or 0) end)
         for _, d in ipairs(ordem) do
             local atual = d.tipo == 'Mana' and manaPct or vidaPct
-            if (d.item or 0) > 0 and atual <= (d.valor or 0) and player:getItemsCount(d.item) > 0 then
-                g_game.useInventoryItemWith(d.item, player)
+            if (d.item or 0) > 0 and atual <= (d.valor or 0) and qtd(player, d.item) > 0 then
+                usarCom(d.item, player)
                 espera.pocao = agora() + 1000
                 return true
             end
@@ -1279,11 +1321,24 @@ local function notaAlvo(modo, d, vida, junto)
     return -d * 1000 - vida -- A: mais perto
 end
 
+local function trocaAlvoLivre()
+    -- mage e paladin: o modo do target vale o tempo todo (troca de alvo
+    -- mesmo atacando); knight continua so trocando quando o alvo morre
+    local v = g_game.getLocalPlayer() and g_game.getLocalPlayer():getVocation() or 0
+    return v == 2 or v == 3 or v == 4 or v == 12 or v == 13 or v == 14
+end
+
 local function escolherAlvo(player)
-    if g_game.isAttacking() or espera.alvo > agora() then
+    if espera.alvo > agora() then
         return
     end
-    espera.alvo = agora() + 400
+    local atacando = g_game.isAttacking()
+    if atacando and not trocaAlvoLivre() then
+        return
+    end
+    espera.alvo = agora() + (atacando and 700 or 400)
+    local atual = atacando and g_game.getAttackingCreature() or nil
+    local notaAtual = nil
     local modo = preset().modoAlvo or 'A'
     local pos = player:getPosition()
     -- diamond arrow acerta 3x3 (raio 1); runas de area pegam raio 2
@@ -1301,6 +1356,9 @@ local function escolherAlvo(player)
                 if d <= 7 then
                     local junto = modo == 'E' and monstrosPerto(cp, raio) or 0
                     local nota = notaAlvo(modo, d, c:getHealthPercent(), junto)
+                    if atual and c == atual then
+                        notaAtual = nota
+                    end
                     if not melhorNota or nota > melhorNota then
                         melhor, melhorNota = c, nota
                     end
@@ -1308,8 +1366,11 @@ local function escolherAlvo(player)
             end
         end
     end
-    if melhor then
-        g_game.attack(melhor)
+    if melhor and melhor ~= atual then
+        -- so troca se o novo for realmente melhor que o atual
+        if not atual or not notaAtual or melhorNota > notaAtual then
+            g_game.attack(melhor)
+        end
     end
 end
 
@@ -1423,8 +1484,8 @@ local function atacar(player, p)
             end
         elseif alvo and alvo:getPosition().z == pos.z and distancia(pos, alvo:getPosition()) <= 7 then
             local r = runaInfo(d.item)
-            if monstrosPerto(alvo:getPosition(), r.raio) >= (d.criaturas or 1) and player:getItemsCount(d.item) > 0 then
-                g_game.useInventoryItemWith(d.item, alvo)
+            if monstrosPerto(alvo:getPosition(), r.raio) >= (d.criaturas or 1) and qtd(player, d.item) > 0 then
+                usarCom(d.item, alvo)
                 usou = true
             end
         end
@@ -1459,8 +1520,8 @@ local function extras(player, p)
         local regen = player.getRegenerationTime and player:getRegenerationTime() or 0
         if regen < 300 then
             for _, id in ipairs(COMIDAS) do
-                if player:getItemsCount(id) > 0 then
-                    g_game.useInventoryItem(id)
+                if qtd(player, id) > 0 then
+                    usarItem(id)
                     break
                 end
             end
@@ -1494,8 +1555,8 @@ local function extras(player, p)
                 end
             end
         end
-        if alvo and player:getItemsCount(e.item) > 0 then
-            g_game.useInventoryItemWith(e.item, alvo)
+        if alvo and qtd(player, e.item) > 0 then
+            usarCom(e.item, alvo)
             W('exerciseStatus'):setText('Treinando')
         else
             W('exerciseStatus'):setText(alvo and 'Sem arma' or 'Sem boneco')
@@ -1514,14 +1575,14 @@ local function aposMorte(nome, pos)
         ferramenta = ESTACA
     end
     local player = g_game.getLocalPlayer()
-    if not ferramenta or not player or player:getItemsCount(ferramenta) == 0 then
+    if not ferramenta or not player or qtd(player, ferramenta) == 0 then
         return
     end
     scheduleEvent(function()
         local tile = tileEm(pos)
         local corpo = tile and tile:getTopUseThing()
         if corpo and corpo:isContainer() then
-            g_game.useInventoryItemWith(ferramenta, corpo)
+            usarCom(ferramenta, corpo)
         end
     end, 500)
 end
@@ -1556,6 +1617,13 @@ local function ciclo()
     if not cfg.ligado then
         return
     end
+    if cfg.opcoes.encherQuiver and ehPaladin() and (espera.quiver or 0) <= agora() then
+        espera.quiver = agora() + 2500
+        local proto = g_game.getProtocolGame()
+        if proto then
+            proto:sendExtendedOpcode(85, 'Q')
+        end
+    end
     local p = preset()
     curar(player, p)
     curarParty(player, p)
@@ -1578,8 +1646,8 @@ local function aoFalar(nome, nivel, modo, texto)
     if type(texto) == 'string' and texto:lower() == ultimaFala.texto and agora() - ultimaFala.t < 2500 then
         return
     end
-    if preset().hotkeyPrioridade and type(texto) == 'string' and (texto:find('^ex') or texto:find('^ut') or texto:find('^ad')) then
-        espera.manual = agora() + 900
+    if type(texto) == 'string' and (texto:find('^ex') or texto:find('^ut') or texto:find('^ad')) then
+        espera.manual = agora() + 1200
     end
 end
 
@@ -1949,7 +2017,7 @@ function passoCave(player)
         elseif p.tipo == 'corda' then
             local alvo = usarNoChao(p, BURACOS_CORDA) or (tileEm(p) and tileEm(p):getTopUseThing())
             if alvo then
-                g_game.useInventoryItemWith(CORDA, alvo)
+                usarCom(CORDA, alvo)
             end
             cave.espera = agora() + 1200
             proximo()
@@ -1958,7 +2026,7 @@ function passoCave(player)
             local tile = tileEm(p)
             local alvo = tile and tile:getTopUseThing()
             if alvo then
-                g_game.useInventoryItemWith(PA, alvo)
+                usarCom(PA, alvo)
             end
             cave.espera = agora() + 1200
             proximo()
@@ -1969,7 +2037,7 @@ function passoCave(player)
             if escada then
                 g_game.use(escada)
             elseif usarNoChao(p, BURACOS_CORDA) then
-                g_game.useInventoryItemWith(CORDA, usarNoChao(p, BURACOS_CORDA))
+                usarCom(CORDA, usarNoChao(p, BURACOS_CORDA))
             elseif dist == 1 then
                 player:autoWalk(p)
             end
@@ -2449,7 +2517,7 @@ function init()
         botaoTopo = modules.client_topmenu.addRightGameToggleButton('ramirotCasterBotao', tr('KotterBOT'), '/ramirot_caster/botao', alternar, false)
     end
 
-    connect(g_game, { onGameStart = aoEntrar, onGameEnd = aoSair })
+    connect(g_game, { onGameStart = aoEntrar, onGameEnd = aoSair, onUseWith = aoUsarManual })
     if g_game.isOnline() then
         aoEntrar()
     end
@@ -2459,7 +2527,7 @@ function terminate()
     if ProtocolGame and ProtocolGame.unregisterExtendedOpcode then
         pcall(ProtocolGame.unregisterExtendedOpcode, OPCODE_POUCH)
     end
-    disconnect(g_game, { onGameStart = aoEntrar, onGameEnd = aoSair })
+    disconnect(g_game, { onGameStart = aoEntrar, onGameEnd = aoSair, onUseWith = aoUsarManual })
     aoSair()
     if botaoTopo then
         botaoTopo:destroy()

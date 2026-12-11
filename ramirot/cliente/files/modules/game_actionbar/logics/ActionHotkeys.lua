@@ -330,4 +330,14 @@ function unbindHotkey(hotkey)
     g_keyboard.unbindKeyPress(hotkey, nil, gameRootPanel)
     g_keyboard.unbindKeyDown(hotkey, nil, gameRootPanel)
     g_keyboard.unbindKeyUp(hotkey, nil, gameRootPanel)
+    -- KotterOT: se era uma tecla de andar (numpad), liga o andar de novo
+    local religar = rawget(_G, 'kotterReligarAndar') or (modules.game_walk and modules.game_walk.kotterReligarAndar)
+    if religar then
+        religar(hotkey)
+    end
+end
+
+-- KotterOT: o walk pergunta se uma tecla do numpad virou hotkey
+function kotterHotkeyEmUso(key)
+    return getUsedHotkeyButton(key) ~= nil
 end

@@ -1,0 +1,11 @@
+Module
+  name: kotter_npc_mapa
+  description: KotterOT - icones dos NPCs no minimapa
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1002
+  scripts: [ npcs, npc_mapa ]
+  @onLoad: init()
+  @onUnload: terminate()
