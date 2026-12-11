@@ -324,6 +324,13 @@ local function setup()
         modules.game_interface.onOptionsLoaded()
     end
     
+    -- KotterOT: sempre abre com Classic Controls e "Enter desativa o chat"
+    g_settings.set('mouseControlMode', 1)
+    g_settings.set('classicControl', true)
+    g_settings.set('smartLeftClick', false)
+    setOption('returnDisablesChat', true, true)
+    g_settings.set('returnDisablesChat', true)
+
     -- Special handling for mouseControlMode to ensure it's in sync with the underlying options
     local mouseControlMode = g_settings.getNumber('mouseControlMode')
     if mouseControlMode ~= nil then
