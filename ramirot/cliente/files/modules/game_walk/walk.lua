@@ -267,7 +267,12 @@ local function onWalkFinish(player)
         dir = smartWalkDir
     end
     if dir then
-        walk(dir)
+        local p = g_game.getLocalPlayer()
+        if p and p:canWalk() then
+            walk(dir)
+        else
+            addWalkEvent(dir, 20)
+        end
     end
 end
 
