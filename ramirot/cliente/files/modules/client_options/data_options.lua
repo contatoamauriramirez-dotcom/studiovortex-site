@@ -234,7 +234,7 @@ return {
         end
     },
     ambientLight                      = {
-        value = 0,
+        value = 100, -- KotterOT
         action = function(value, options, controller, panels, extraWidgets)
             panels.graphicsEffectsPanel:recursiveGetChildById('ambientLight'):setText(string.format(
                 'Ambient light: %s%%', value))
@@ -390,7 +390,7 @@ return {
         end
     },
     shadowFloorIntensity              = {
-        value = 30,
+        value = 100, -- KotterOT
         action = function(value, options, controller, panels, extraWidgets)
             panels.graphicsEffectsPanel:recursiveGetChildById('shadowFloorIntensity'):setText(string.format(
                 'Shadow floor Intensity: %s%%', value))

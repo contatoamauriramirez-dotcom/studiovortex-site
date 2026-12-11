@@ -324,6 +324,19 @@ local function setup()
         modules.game_interface.onOptionsLoaded()
     end
     
+    -- KotterOT: padrao de luzes/andares aplicado uma vez em quem ja jogava
+    if not g_settings.getBoolean('kotter_padrao_luz_v1', false) then
+        g_settings.set('kotter_padrao_luz_v1', true)
+        setOption('enableLights', true, true)
+        setOption('ambientLight', 100, true)
+        setOption('shadowFloorIntensity', 100, true)
+        setOption('floorFading', 500, true)
+        setOption('floorViewMode', 1, true)
+        for _, k in ipairs({'enableLights', 'ambientLight', 'shadowFloorIntensity', 'floorFading', 'floorViewMode'}) do
+            g_settings.set(k, getOption(k))
+        end
+    end
+
     -- KotterOT: sempre abre com Classic Controls e "Enter desativa o chat"
     g_settings.set('mouseControlMode', 1)
     g_settings.set('classicControl', true)
