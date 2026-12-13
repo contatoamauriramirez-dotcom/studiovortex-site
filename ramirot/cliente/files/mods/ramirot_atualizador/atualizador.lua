@@ -195,10 +195,26 @@ function init()
             if not ok or type(dados) ~= 'table' or type(dados.arquivos) ~= 'table' then
                 g_logger.warning(string.format('[Atualizador] resposta invalida (tentativa %d, %d bytes): %s',
                     tentativa, #texto, tostring(texto:sub(1, 80))))
-                if tentativa < 3 then
-                    return scheduleEvent(pedir, 1500)
+                if tentativa < 2 then
+                    return scheduleEvent(pedir, 1000)
                 end
-                return fechar()
+                -- plano B: baixa a lista como arquivo e le do disco
+                return HTTP.download(MANIFESTO .. '?d=' .. os.time(), 'kotter_manifest.json', function(path, checksum, erro)
+                    if cancelado then
+                        return
+                    end
+                    local okL, conteudo = pcall(function() return g_resources.readFileContents('/kotter_manifest.json') end)
+                    local okJ, d2 = false, nil
+                    if okL and conteudo and #conteudo > 0 then
+                        okJ, d2 = pcall(function() return json.decode(conteudo) end)
+                    end
+                    if not erro and okJ and type(d2) == 'table' and type(d2.arquivos) == 'table' then
+                        g_logger.info('[Atualizador] lista obtida pelo plano B (' .. #conteudo .. ' bytes)')
+                        return comparar(d2)
+                    end
+                    g_logger.warning('[Atualizador] plano B falhou: ' .. tostring(erro) .. ' / ' .. tostring(okL and #(conteudo or '') or conteudo))
+                    fechar()
+                end)
             end
             comparar(dados)
         end)
