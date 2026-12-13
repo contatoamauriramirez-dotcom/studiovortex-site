@@ -453,6 +453,10 @@ function criarBotaoStore()
     end
     botaoStore = mp.addStoreButton('kotterPasse', tr('Pass - Passe de Batalha'), '/ramirot_passe/botao_passe_large', alternar, false)
     botaoStore:setMarginTop(5)
+    botaoStore:setText('Pass')
+    botaoStore:setFont('Verdana Bold-11px-outline')
+    botaoStore:setColor('#ffe078')
+    botaoStore:setTextOffset({ x = 11, y = 0 })
     if mp.reloadMainPanelSizes then
         scheduleEvent(mp.reloadMainPanelSizes, 100)
     end

@@ -377,9 +377,10 @@ CasterEscolhaJanela < MainWindow
 
   VerticalScrollBar
     id: barra
-    anchors.top: lista.top
-    anchors.bottom: lista.bottom
+    anchors.top: parent.top
+    anchors.bottom: limpar.top
     anchors.right: parent.right
+    margin-bottom: 8
     step: 36
     pixels-scroll: true
 

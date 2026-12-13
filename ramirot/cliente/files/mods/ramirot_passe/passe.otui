@@ -599,7 +599,8 @@ PasseJanela < MainWindow
   UIButton
     id: fecharBotao
     anchors.right: parent.right
-    anchors.verticalCenter: comprar.verticalCenter
+    anchors.bottom: parent.bottom
+    margin-bottom: 3
     size: 90 30
     image-source: /ramirot_passe/btn_escuro
     image-border-left: 6
