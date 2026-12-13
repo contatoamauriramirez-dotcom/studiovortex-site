@@ -179,16 +179,31 @@ function init()
         end
         cancelado = true
     end, TEMPO_LIMITE)
-    HTTP.getJSON(MANIFESTO .. '?t=' .. os.time(), function(dados, err)
-        if cancelado then
-            return
-        end
-        if err then
-            g_logger.warning('[Atualizador] sem resposta do site: ' .. tostring(err))
-            return fechar()
-        end
-        comparar(dados)
-    end)
+    local tentativa = 0
+    local function pedir()
+        tentativa = tentativa + 1
+        HTTP.get(MANIFESTO .. '?t=' .. os.time() .. tentativa, function(texto, err)
+            if cancelado then
+                return
+            end
+            if err then
+                g_logger.warning('[Atualizador] sem resposta do site: ' .. tostring(err))
+                return fechar()
+            end
+            texto = texto or ''
+            local ok, dados = pcall(function() return json.decode(texto) end)
+            if not ok or type(dados) ~= 'table' or type(dados.arquivos) ~= 'table' then
+                g_logger.warning(string.format('[Atualizador] resposta invalida (tentativa %d, %d bytes): %s',
+                    tentativa, #texto, tostring(texto:sub(1, 80))))
+                if tentativa < 3 then
+                    return scheduleEvent(pedir, 1500)
+                end
+                return fechar()
+            end
+            comparar(dados)
+        end)
+    end
+    pedir()
 end
 
 function terminate()
