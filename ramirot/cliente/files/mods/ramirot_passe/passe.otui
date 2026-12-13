@@ -338,15 +338,18 @@ PasseJanela < MainWindow
         id: selo
         anchors.top: parent.top
         anchors.left: parent.left
-        margin-top: 38
+        margin-top: 34
         margin-left: 8
-        size: 62 66
+        size: 62 69
         image-source: /ramirot_passe/selo
-        image-smooth: true
+        image-smooth: false
 
         Label
           id: numero
-          anchors.centerIn: parent
+          anchors.top: parent.top
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-top: 24
+          margin-right: 2
           font: Verdana Bold-13px
           color: #ffffff
           text-auto-resize: true
