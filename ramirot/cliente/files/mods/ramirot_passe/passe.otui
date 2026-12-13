@@ -67,95 +67,55 @@ PasseColuna < UIWidget
     anchors.horizontalCenter: parent.horizontalCenter
     margin-top: 8
 
-PasseMissao < UIWidget
-  height: 52
-  background-color: #12161dee
-  border-width: 1
-  border-color: #2f5f86
+PassePill < UIWidget
+  image-source: /ramirot_passe/pill
+  image-border-left: 10
+  image-border-right: 10
+  phantom: true
 
   UIWidget
-    id: moldura
+    id: enchimento
     anchors.left: parent.left
-    anchors.verticalCenter: parent.verticalCenter
-    margin-left: 4
-    size: 44 44
-    image-source: /ramirot_passe/icone_moldura
-    phantom: true
-
-    UIItem
-      id: icone
-      anchors.centerIn: parent
-      size: 32 32
-      virtual: true
-      phantom: true
-
-  Label
-    id: texto
     anchors.top: parent.top
-    anchors.left: moldura.right
-    anchors.right: pontos.left
-    margin-top: 6
-    margin-left: 8
-    margin-right: 6
-    font: Verdana Bold-11px
-    color: #ececec
-    text-auto-resize: false
-
-  Label
-    id: pontos
-    anchors.top: parent.top
-    anchors.right: parent.right
-    margin-top: 6
-    margin-right: 8
-    font: Verdana Bold-11px
-    color: #ffd84a
-    text-auto-resize: true
-
-  UIWidget
-    id: barra
-    anchors.left: moldura.right
-    anchors.right: parent.right
     anchors.bottom: parent.bottom
-    margin-left: 8
-    margin-right: 8
-    margin-bottom: 7
-    height: 16
-    image-source: /ramirot_passe/barra_fundo
-    image-border: 7
+    margin: 3 0 3 4
+    width: 0
+    background-color: #2f6fb4aa
     phantom: true
 
-    UIWidget
-      id: enchimento
-      anchors.left: parent.left
-      anchors.top: parent.top
-      anchors.bottom: parent.bottom
-      width: 0
-      image-source: /ramirot_passe/barra_azul
-      image-border: 7
-      phantom: true
-
-    Label
-      id: progresso
-      anchors.centerIn: parent
-      font: Verdana Bold-11px
-      color: #ffffff
-      text-auto-resize: true
-      phantom: true
+  Label
+    id: progresso
+    anchors.centerIn: parent
+    font: Verdana Bold-11px-outline
+    color: #f2f2f2
+    text-auto-resize: true
+    phantom: true
 
 PasseCard < UIWidget
-  size: 104 124
-  background-color: #151a23ee
-  border-width: 1
-  border-color: #2f3a4a
+  size: 113 136
+  image-source: /ramirot_passe/card
+  image-border: 8
+
+  UIWidget
+    id: escudo
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 4
+    size: 56 56
+    image-source: /ramirot_passe/esc_prata
+    image-smooth: true
+    phantom: true
 
   UIWidget
     id: moldura
     anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
-    margin-top: 5
-    size: 44 44
-    image-source: /ramirot_passe/icone_moldura
+    margin-top: 6
+    size: 52 44
+    image-source: /ramirot_passe/moldura_item
+    image-border: 6
     phantom: true
+    visible: false
 
     UIItem
       id: icone
@@ -164,13 +124,24 @@ PasseCard < UIWidget
       virtual: true
       phantom: true
 
+  UIWidget
+    id: info
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 5
+    margin-right: 5
+    size: 18 18
+    image-source: /ramirot_passe/info
+    image-smooth: true
+    phantom: true
+
   Label
     id: pontos
-    anchors.top: moldura.bottom
+    anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
-    margin-top: 2
-    font: Verdana Bold-11px
-    color: #ffd84a
+    margin-top: 60
+    font: Verdana Bold-11px-outline
+    color: #e8c46a
     text-auto-resize: true
     phantom: true
 
@@ -179,17 +150,17 @@ PasseCard < UIWidget
     anchors.top: pontos.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    margin-top: 2
-    margin-left: 3
-    margin-right: 3
-    height: 28
-    font: verdana-11px-rounded
-    color: #ececec
+    margin-top: 1
+    margin-left: 4
+    margin-right: 4
+    height: 30
+    font: Verdana Bold-11px-outline
+    color: #ffffff
     text-align: center
     text-wrap: true
     phantom: true
 
-  UIWidget
+  PassePill
     id: barra
     anchors.left: parent.left
     anchors.right: parent.right
@@ -197,33 +168,13 @@ PasseCard < UIWidget
     margin-left: 6
     margin-right: 6
     margin-bottom: 6
-    height: 14
-    image-source: /ramirot_passe/barra_fundo
-    image-border: 6
-    phantom: true
-
-    UIWidget
-      id: enchimento
-      anchors.left: parent.left
-      anchors.top: parent.top
-      anchors.bottom: parent.bottom
-      width: 0
-      image-source: /ramirot_passe/barra_azul
-      image-border: 6
-      phantom: true
-
-    Label
-      id: progresso
-      anchors.centerIn: parent
-      font: verdana-11px-rounded
-      color: #ffffff
-      text-auto-resize: true
-      phantom: true
+    height: 19
 
   Label
     id: trava
     anchors.fill: parent
-    background-color: #000000aa
+    margin: 3
+    background-color: #000000b0
     font: Verdana Bold-13px
     color: #ffb000
     text: VIP
@@ -231,22 +182,43 @@ PasseCard < UIWidget
     phantom: true
     visible: false
 
-PasseAba < Button
-  size: 150 26
-  font: Verdana Bold-11px
+PasseAba < UIButton
+  size: 163 30
+  image-source: /ramirot_passe/aba_inativa
+  image-border-left: 11
+  image-border-right: 11
+  font: Verdana Bold-13px
+  color: #c8c8c8
+  text-offset: 12 0
+  icon-align: left
+  icon-offset: 22 0
   $on:
-    color: #ffd84a
+    image-source: /ramirot_passe/aba_ativa
+    color: #f0c760
+  $hover !on:
+    color: #ffffff
+
+PasseCaixaOuro < Label
+  image-source: /ramirot_passe/caixa_ouro
+  image-border: 8
+  icon: /ramirot_passe/ampulheta
+  icon-align: right
+  icon-offset: -8 0
+  font: Verdana Bold-11px-outline
+  color: #e8c46a
+  text-align: center
 
 PasseJanela < MainWindow
   id: passeJanela
   !text: tr('Passe de Batalha - KotterOT')
-  size: 800 600
+  size: 884 684
   @onEscape: modules.ramirot_passe.fechar()
 
   PasseAba
     id: abaDesafios
     anchors.top: parent.top
     anchors.left: parent.left
+    icon: /ramirot_passe/ic_espadas
     !text: tr('Desafios')
     @onClick: modules.ramirot_passe.mostrarAba('desafios')
 
@@ -254,7 +226,8 @@ PasseJanela < MainWindow
     id: abaRecompensas
     anchors.top: parent.top
     anchors.left: abaDesafios.right
-    margin-left: 4
+    margin-left: 7
+    icon: /ramirot_passe/ic_bau
     !text: tr('Recompensas')
     @onClick: modules.ramirot_passe.mostrarAba('recompensas')
 
@@ -262,8 +235,8 @@ PasseJanela < MainWindow
     id: temporada
     anchors.verticalCenter: abaDesafios.verticalCenter
     anchors.right: parent.right
-    font: Verdana Bold-11px
-    color: #ffd84a
+    font: Verdana Bold-13px
+    color: #e8c46a
     text-auto-resize: true
 
   Panel
@@ -279,66 +252,75 @@ PasseJanela < MainWindow
       id: banner
       anchors.top: parent.top
       anchors.left: parent.left
-      size: 176 150
+      size: 193 165
       image-source: /ramirot_passe/banner
+
+    UIWidget
+      id: linhaDiariasE
+      anchors.left: banner.left
+      anchors.right: tituloDiarias.left
+      anchors.verticalCenter: tituloDiarias.verticalCenter
+      margin-right: 6
+      height: 1
+      background-color: #6a7a8a
 
     Label
       id: tituloDiarias
       anchors.top: banner.bottom
-      anchors.left: banner.left
-      anchors.right: banner.right
+      anchors.horizontalCenter: banner.horizontalCenter
       margin-top: 8
-      height: 18
-      background-color: #1c2433
-      font: Verdana Bold-11px
-      color: #7cc6ff
+      font: Verdana Bold-13px
+      color: #8fc0ea
       text: Missoes Diarias
-      text-align: center
+      text-auto-resize: true
+
+    UIWidget
+      id: linhaDiariasD
+      anchors.left: tituloDiarias.right
+      anchors.right: banner.right
+      anchors.verticalCenter: tituloDiarias.verticalCenter
+      margin-left: 6
+      height: 1
+      background-color: #6a7a8a
 
     Panel
       id: diarias
       anchors.top: tituloDiarias.bottom
       anchors.left: banner.left
       anchors.right: banner.right
-      margin-top: 6
-      height: 124
+      margin-top: 7
+      height: 138
       layout:
         type: horizontalBox
-        spacing: 4
+        spacing: 9
 
-    Label
+    PasseCaixaOuro
       id: tempoDiaria
       anchors.top: diarias.bottom
       anchors.left: banner.left
       anchors.right: banner.right
-      margin-top: 6
-      height: 20
-      background-color: #5a4520
-      border-width: 1
-      border-color: #b08a3a
-      font: Verdana Bold-11px
-      color: #ffd84a
-      text-align: center
+      margin-top: 7
+      height: 24
 
     UIWidget
       id: cabecalho
       anchors.top: parent.top
       anchors.left: banner.right
       anchors.right: parent.right
-      margin-left: 10
-      height: 92
-      background-color: #121722ee
-      border-width: 1
-      border-color: #2f3a4a
+      margin-left: 12
+      margin-top: -2
+      height: 102
+      image-source: /ramirot_passe/painel
+      image-border: 10
 
       Label
         id: chamada
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        margin-top: 6
-        font: Verdana Bold-11px
-        color: #ffffff
+        margin-top: 8
+        font: Verdana Bold-13px
+        color: #f2f2f2
         text: Complete missoes para ganhar pontos e liberar recompensas!
         text-align: center
 
@@ -347,19 +329,20 @@ PasseJanela < MainWindow
         anchors.top: chamada.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        margin-top: 2
-        font: Verdana Bold-11px
-        color: #ffb000
+        margin-top: 3
+        font: Verdana Bold-13px
+        color: #e8b860
         text-align: center
 
       UIWidget
         id: selo
-        anchors.top: novasMissoes.bottom
+        anchors.top: parent.top
         anchors.left: parent.left
-        margin-top: 6
-        margin-left: 10
-        size: 46 46
-        image-source: /ramirot_passe/selo_nivel
+        margin-top: 38
+        margin-left: 8
+        size: 62 66
+        image-source: /ramirot_passe/selo
+        image-smooth: true
 
         Label
           id: numero
@@ -371,38 +354,54 @@ PasseJanela < MainWindow
 
       Label
         id: rotuloProgresso
-        anchors.top: selo.top
+        anchors.top: parent.top
         anchors.left: selo.right
-        margin-left: 12
-        font: Verdana Bold-11px
-        color: #cfcfcf
+        margin-top: 44
+        margin-left: 6
+        font: Verdana Bold-13px
+        color: #f2f2f2
         text: Progresso do nivel
         text-auto-resize: true
 
-      ProgressBar
+      UIWidget
         id: barraNivel
         anchors.top: rotuloProgresso.bottom
         anchors.left: rotuloProgresso.left
         anchors.right: fimTemporada.left
-        margin-top: 4
-        margin-right: 14
-        height: 18
-        background-color: #d5a33a
-        font: Verdana Bold-11px
-
-      Label
-        id: fimTemporada
-        anchors.top: selo.top
-        anchors.right: parent.right
+        margin-top: 3
         margin-right: 10
-        width: 170
-        height: 40
-        background-color: #5a4520
-        border-width: 1
-        border-color: #b08a3a
-        font: Verdana Bold-11px
-        color: #ffd84a
-        text-align: center
+        height: 26
+        image-source: /ramirot_passe/barra_fundo
+        image-border-left: 16
+        image-border-right: 37
+
+        UIWidget
+          id: enchimento
+          anchors.left: parent.left
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          margin: 5 0 5 12
+          width: 0
+          image-source: /ramirot_passe/barra_ouro
+          phantom: true
+
+        Label
+          id: textoBarra
+          anchors.centerIn: parent
+          font: Verdana Bold-11px-outline
+          color: #ffffff
+          text-auto-resize: true
+          phantom: true
+
+      PasseCaixaOuro
+        id: fimTemporada
+        anchors.top: parent.top
+        anchors.right: parent.right
+        margin-top: 42
+        margin-right: 10
+        size: 190 44
+        font: Verdana Bold-13px
+        color: #f2e2c2
 
     ScrollablePanel
       id: desafios
@@ -411,11 +410,12 @@ PasseJanela < MainWindow
       anchors.right: rolagem.left
       anchors.bottom: parent.bottom
       margin-top: 8
+      margin-right: 4
       vertical-scrollbar: rolagem
       layout:
         type: grid
-        cell-size: 104 124
-        cell-spacing: 6
+        cell-size: 113 136
+        cell-spacing: 9
         flow: true
 
     VerticalScrollBar
@@ -449,13 +449,12 @@ PasseJanela < MainWindow
       id: rotuloGratis
       anchors.left: parent.left
       anchors.top: nivelAtual.bottom
-      margin-top: 30
+      margin-top: 40
       width: 70
       height: 62
-      background-color: #4a4f55
-      border-width: 1
-      border-color: #6a7078
-      font: Verdana Bold-11px
+      image-source: /ramirot_passe/card
+      image-border: 8
+      font: Verdana Bold-11px-outline
       color: #f0f0f0
       text: GRATIS
       text-align: center
@@ -467,10 +466,9 @@ PasseJanela < MainWindow
       margin-top: 8
       width: 70
       height: 62
-      background-color: #5a4520
-      border-width: 1
-      border-color: #b08a3a
-      font: Verdana Bold-11px
+      image-source: /ramirot_passe/caixa_ouro
+      image-border: 8
+      font: Verdana Bold-11px-outline
       color: #ffc640
       text: VIP
       text-align: center
@@ -479,7 +477,8 @@ PasseJanela < MainWindow
       id: anterior
       anchors.left: rotuloGratis.right
       anchors.top: nivelAtual.bottom
-      margin-top: 70
+      margin-top: 80
+      margin-left: 6
       size: 20 60
       text: <
       @onClick: modules.ramirot_passe.pagina(-1)
@@ -488,7 +487,7 @@ PasseJanela < MainWindow
       id: trilha
       anchors.left: anterior.right
       anchors.top: nivelAtual.bottom
-      margin-top: 10
+      margin-top: 20
       margin-left: 4
       size: 620 158
       layout:
@@ -508,7 +507,7 @@ PasseJanela < MainWindow
       id: paginaTexto
       anchors.top: trilha.bottom
       anchors.horizontalCenter: trilha.horizontalCenter
-      margin-top: 2
+      margin-top: 4
       font: verdana-11px-rounded
       color: #9a9a9a
       text-auto-resize: true
@@ -518,7 +517,7 @@ PasseJanela < MainWindow
       anchors.top: paginaTexto.bottom
       anchors.left: parent.left
       anchors.right: resgatarTudo.left
-      margin-top: 10
+      margin-top: 14
       margin-right: 10
       font: verdana-11px-rounded
       color: #9a9a9a
@@ -526,62 +525,90 @@ PasseJanela < MainWindow
       text-wrap: true
       height: 30
 
-    Button
+    UIButton
       id: resgatarTudo
       anchors.top: paginaTexto.bottom
       anchors.right: parent.right
-      margin-top: 8
-      width: 140
-      height: 24
+      margin-top: 12
+      size: 160 30
+      image-source: /ramirot_passe/btn_vip
+      image-border-left: 24
+      image-border-right: 24
+      font: Verdana Bold-11px-outline
+      color: #f0d68a
       !text: tr('Resgatar tudo')
+      $pressed:
+        text-offset: 1 1
       @onClick: modules.ramirot_passe.resgatarTudo()
 
-  Label
-    id: saldo
-    anchors.verticalCenter: comprar.verticalCenter
+  UIWidget
+    id: caixaSaldo
     anchors.left: parent.left
-    height: 22
-    width: 150
-    background-color: #0e0e0e
+    anchors.verticalCenter: comprar.verticalCenter
+    size: 164 30
+    background-color: #151515
     border-width: 1
-    border-color: #3a3a3a
-    font: Verdana Bold-11px
-    color: #ffd84a
-    text-align: center
+    border-color: #3c3c3c
+
+    UIWidget
+      id: moedaSaldo
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 10
+      size: 12 12
+      image-source: /images/ui/tibiaCoin
+
+    Label
+      id: saldo
+      anchors.right: moedaSaldo.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 5
+      font: Verdana Bold-13px
+      color: #e6e6e6
+      text-auto-resize: true
 
   Label
     id: resultado
     anchors.verticalCenter: comprar.verticalCenter
-    anchors.left: saldo.right
+    anchors.left: caixaSaldo.right
     anchors.right: comprar.left
     margin-left: 10
     margin-right: 10
     font: Verdana Bold-11px
-    text-auto-resize: false
+    text-wrap: true
+    height: 30
 
   UIButton
     id: comprar
     anchors.bottom: parent.bottom
     anchors.right: fecharBotao.left
-    margin-right: 8
-    width: 230
-    height: 28
-    font: Verdana Bold-11px
-    color: #f3e3c3
+    margin-right: 14
+    size: 247 36
+    image-source: /ramirot_passe/btn_vip
+    image-border-left: 24
+    image-border-right: 24
+    font: Verdana Bold-13px
+    color: #f0d68a
     text-align: center
-    image-source: /ramirot_passe/botao_premium
-    image-border: 10
     $hover !disabled:
-      image-color: #ffffffdd
       color: #ffffff
     $pressed:
       text-offset: 1 1
     @onClick: modules.ramirot_passe.comprar()
 
-  Button
+  UIButton
     id: fecharBotao
     anchors.right: parent.right
     anchors.verticalCenter: comprar.verticalCenter
-    width: 80
+    size: 90 30
+    image-source: /ramirot_passe/btn_escuro
+    image-border-left: 6
+    image-border-right: 6
+    font: Verdana Bold-13px
+    color: #e6e6e6
     !text: tr('Fechar')
+    $hover:
+      color: #ffffff
+    $pressed:
+      text-offset: 1 1
     @onClick: modules.ramirot_passe.fechar()

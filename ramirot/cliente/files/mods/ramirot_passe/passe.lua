@@ -157,51 +157,70 @@ local function desenharTrilha()
     filho('proxima'):setEnabled(paginaAtual < paginas)
 end
 
--- icone (item do Tibia) de cada tipo de missao
+-- icone (item do Tibia) de cada tipo de missao diaria
 local ICONE_MISSAO = {
     matar = 3114,     -- skull
     pk = 37338,       -- red skull
     elite = 3324,     -- skull staff
     boss = 6434,      -- demon trophy
     bosstibia = 7393, -- ferumbras' hat
-    xp = 5805,        -- golden goblet
+    xp = 2856,        -- treasure chest (treino)
     online = 17722,   -- hourglass
 }
-local LARGURA_CARD = 104 - 12
+-- escudo de cada tipo de desafio da temporada
+local ESCUDO = {
+    matar = 'esc_prata', pk = 'esc_vermelho', elite = 'esc_roxo', boss = 'esc_bronze',
+    bosstibia = 'esc_bronze', xp = 'esc_azul', online = 'esc_verde',
+}
 
-local function pintarCard(w, m, cor)
+local function koins(n)
+    local s = tostring(math.floor(tonumber(n) or 0))
+    local r = s:reverse():gsub('(%d%d%d)', '%1,'):reverse()
+    return (r:gsub('^,', ''))
+end
+
+local function pintarCard(w, m, diaria)
     w:getChildById('nome'):setText(m.nome ~= '' and m.nome or m.texto)
     w:getChildById('pontos'):setText(m.pontos .. ' pts')
-    w:getChildById('moldura'):getChildById('icone'):setItemId(ICONE_MISSAO[m.tipo] or 3114)
-    w:setBorderColor(cor)
+    local escudo, moldura = w:getChildById('escudo'), w:getChildById('moldura')
+    if diaria then
+        escudo:setVisible(false)
+        moldura:setVisible(true)
+        moldura:getChildById('icone'):setItemId(ICONE_MISSAO[m.tipo] or 3114)
+    else
+        escudo:setVisible(true)
+        moldura:setVisible(false)
+        escudo:setImageSource('/ramirot_passe/' .. (ESCUDO[m.tipo] or 'esc_prata'))
+    end
     local barra = w:getChildById('barra')
     local fill = barra:getChildById('enchimento')
     local texto = barra:getChildById('progresso')
     local pct = m.alvo > 0 and math.min(1, m.prog / m.alvo) or 0
     local tip = (m.nome ~= '' and (m.nome .. '\n') or '') .. m.texto .. '\n+' .. m.pontos .. ' pontos'
     if m.feito then
-        pct = 1
-        fill:setImageSource('/ramirot_passe/barra_verde')
+        w:setImageSource('/ramirot_passe/card_ok')
+        barra:setImageSource('/ramirot_passe/pill_ok')
+        fill:setWidth(0)
         texto:setText('FEITO')
-        w:setBorderColor('#3f8f3f')
         tip = tip .. '\n(concluida)'
     else
-        fill:setImageSource('/ramirot_passe/barra_azul')
+        w:setImageSource('/ramirot_passe/card')
+        barra:setImageSource('/ramirot_passe/pill')
         if m.tipo == 'xp' then
             texto:setText(math.floor(pct * 100) .. '%')
         else
             texto:setText(numero(m.prog) .. '/' .. numero(m.alvo))
         end
+        local largura = math.floor((w:getWidth() - 12 - 8) * pct)
+        fill:setWidth(largura)
     end
-    local largura = math.floor(LARGURA_CARD * pct)
-    fill:setWidth(largura)
-    fill:setVisible(largura >= 12)
+    w:getChildById('info'):setTooltip(tip)
+    w:setTooltip(tip)
     local trava = w:getChildById('trava')
     trava:setVisible(m.bloqueado == true)
     if m.bloqueado then
-        tip = tip .. '\n(missao do Passe VIP - compre o passe para liberar)'
+        w:setTooltip(tip .. '\n(missao do Passe VIP - compre o passe para liberar)')
     end
-    w:setTooltip(tip)
 end
 
 local function desenharMissoes()
@@ -209,16 +228,16 @@ local function desenharMissoes()
     painel:destroyChildren()
     for _, m in ipairs(dados.diarias) do
         local w = g_ui.createWidget('PasseCard', painel)
-        w:setWidth(86)
+        w:setSize({ width = 92, height = 138 })
         m.bloqueado = m.vip and not dados.premium
-        pintarCard(w, m, m.vip and '#b08a3a' or '#2f5f86')
+        pintarCard(w, m, true)
     end
 
     local grade = filho('desafios')
     grade:destroyChildren()
     for _, m in ipairs(dados.desafios) do
         local w = g_ui.createWidget('PasseCard', grade)
-        pintarCard(w, m, '#5e3a86')
+        pintarCard(w, m, false)
     end
     -- semanas que ainda vao liberar
     for semana = (dados.semana or 1) + 1, (dados.totalSemanas or 1) do
@@ -226,6 +245,7 @@ local function desenharMissoes()
         w:getChildById('nome'):setText('Semana ' .. semana)
         w:getChildById('pontos'):setText('???')
         w:getChildById('barra'):setVisible(false)
+        w:getChildById('escudo'):setOpacity(0.35)
         local trava = w:getChildById('trava')
         trava:setVisible(true)
         trava:setText('BLOQUEADO')
@@ -240,7 +260,7 @@ local function atualizarRelogios()
     end
     local passou = os.time() - recebidoEm
     local dia = (dados.segsDia or 0) - passou
-    filho('tempoDiaria'):setText(dia > 3600 and (math.floor(dia / 3600) .. ' horas restantes') or ('Renova em ' .. hhmmss(dia)))
+    filho('tempoDiaria'):setText((dia > 3600 and (math.floor(dia / 3600) .. ' horas restantes') or ('Renova em ' .. hhmmss(dia))))
     local sem = (dados.segsSemana or 0) - passou
     if (dados.segsSemana or 0) > 0 and sem > 0 then
         filho('novasMissoes'):setText('Novos desafios em ' .. hhmmss(sem))
@@ -276,24 +296,33 @@ local function desenhar()
     filho('numero'):setText(tostring(nivel))
     filho('nivelAtual'):setText('Nivel ' .. nivel .. ' / ' .. (dados.maxNivel or 30) .. '   (' .. numero(dados.pontos) .. ' pontos)')
     local barra = filho('barraNivel')
+    local fill = barra:getChildById('enchimento')
+    local pct
     if nivel >= (dados.maxNivel or 30) then
-        barra:setPercent(100)
-        barra:setText('PASSE COMPLETO!')
+        pct = 1
+        filho('textoBarra'):setText('PASSE COMPLETO!')
     else
         local dentro = (dados.pontos or 0) % (dados.porNivel or 200)
-        barra:setPercent(math.floor(dentro * 100 / (dados.porNivel or 200)))
-        barra:setText(dentro .. ' / ' .. (dados.porNivel or 200))
+        pct = dentro / (dados.porNivel or 200)
+        filho('textoBarra'):setText(dentro .. ' / ' .. (dados.porNivel or 200))
     end
+    fill:setWidth(0)
+    scheduleEvent(function()
+        if janela and not barra:isDestroyed() then
+            fill:setWidth(math.max(0, math.floor((barra:getWidth() - 12 - 30) * pct)))
+        end
+    end, 50)
 
     local comprar = filho('comprar')
     if dados.premium then
         comprar:setText('Passe VIP ativo')
         comprar:setEnabled(false)
     else
-        comprar:setText('Comprar Passe VIP - ' .. numero(dados.preco) .. ' Koins')
+        comprar:setText('Comprar Passe VIP - ' .. koins(dados.preco) .. ' Koins')
         comprar:setEnabled(true)
     end
-    filho('saldo'):setText(numero(dados.saldo) .. ' Koins')
+    filho('saldo'):setText(koins(dados.saldo))
+    filho('caixaSaldo'):setTooltip('Seu saldo: ' .. koins(dados.saldo) .. ' Koins')
 
     desenharTrilha()
     desenharMissoes()
