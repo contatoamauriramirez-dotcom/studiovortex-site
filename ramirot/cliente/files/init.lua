@@ -62,8 +62,8 @@ local ENABLE_SERVERS = true
 --
 
 Servers_init = {
-    ["http://mcgraw-retrieved.tun.ply.gg:46739/login.php"] = {
-        port = 46739,
+    ["http://189.11.179.49:7180/login.php"] = {
+        port = 7180,
         protocol = 1511,
         httpLogin = true,
         useAuthenticator = false

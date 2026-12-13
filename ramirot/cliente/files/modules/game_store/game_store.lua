@@ -27,7 +27,7 @@ local currentIndex = 1
 GameStore = {}
 -- == Enums ==--
 GameStore.website = {
-    WEBSITE_GETCOINS = "http://mcgraw-retrieved.tun.ply.gg:46739/coins",
+    WEBSITE_GETCOINS = "http://189.11.179.49:7180/coins",
     --IMAGES_URL =  "http://localhost/images/store/" --./game_store --https://docs.opentibiabr.com/opentibiabr/downloads/website-applications/applications#store-for-client-13-1
 }
 
