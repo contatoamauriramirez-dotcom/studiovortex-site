@@ -38026,5 +38026,13 @@
   "firstspriteid": 280269,
   "lastspriteid": 280304,
   "area": 0
+ },
+ {
+  "type": "sprite",
+  "file": "sprites-kotterscroll-1.bmp.lzma",
+  "spritetype": 0,
+  "firstspriteid": 280305,
+  "lastspriteid": 280448,
+  "area": 0
  }
 ]
