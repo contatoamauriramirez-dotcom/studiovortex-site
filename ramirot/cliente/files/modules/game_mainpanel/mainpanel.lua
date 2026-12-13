@@ -66,6 +66,11 @@ function reloadMainPanelSizes()
                             PANEL_CONSTANTS.MAX_ICONS_PER_ROW.STORE)
                         if store_count > 0 then
                             store_height = store_count * PANEL_CONSTANTS.MULTI_STORE_HEIGHT + (store_count - 1) * 2
+                            -- KotterOT: espaco extra entre a Store e o botao do Passe
+                            local kp = store_panel:getChildById('kotterPasse')
+                            if kp and kp:isVisible() then
+                                store_height = store_height + kp:getMarginTop()
+                            end
                         end
                         local combined_height = store_height + math.max(options_height, specials_height)
                         local extra_height = PANEL_CONSTANTS.HEIGHT_EXTRA_ONPANEL

@@ -420,9 +420,10 @@ PasseJanela < MainWindow
 
     VerticalScrollBar
       id: rolagem
-      anchors.top: desafios.top
-      anchors.bottom: desafios.bottom
+      anchors.top: cabecalho.bottom
+      anchors.bottom: parent.bottom
       anchors.right: parent.right
+      margin-top: 8
       step: 40
       pixels-scroll: true
 

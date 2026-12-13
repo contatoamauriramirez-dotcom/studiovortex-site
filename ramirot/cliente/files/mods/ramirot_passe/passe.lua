@@ -422,7 +422,8 @@ function criarBotaoStore()
     if botaoStore and not botaoStore:isDestroyed() then
         return
     end
-    botaoStore = mp.addStoreButton('kotterPasse', tr('Passe de Batalha'), '/ramirot_passe/botao_passe_large', alternar, false)
+    botaoStore = mp.addStoreButton('kotterPasse', tr('Pass - Passe de Batalha'), '/ramirot_passe/botao_passe_large', alternar, false)
+    botaoStore:setMarginTop(5)
     if mp.reloadMainPanelSizes then
         scheduleEvent(mp.reloadMainPanelSizes, 100)
     end
