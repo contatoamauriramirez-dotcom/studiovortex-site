@@ -800,6 +800,7 @@ function atualizarJanela()
         marcar(id, p[id])
     end
     atualizarModoAlvo()
+    pintarPosturas()
     marca('janela: for _, id in ipairs({ autoHaste, hastePZ, comer, trocarGold,')
     for _, id in ipairs({ 'autoHaste', 'hastePZ', 'comer', 'trocarGold', 'esfolar', 'estacar' }) do
         marcar(id, cfg.opcoes[id])
@@ -1180,6 +1181,8 @@ local function falar(palavras)
         return false
     end
     ultimaFala.texto, ultimaFala.t = palavras:lower(), agora()
+    ultimaFala.recentes = ultimaFala.recentes or {}
+    ultimaFala.recentes[palavras:lower()] = agora()
     g_game.talk(palavras)
     return true
 end
@@ -1380,8 +1383,31 @@ function atualizarModoAlvo()
         return
     end
     local letra = preset().modoAlvo or 'A'
-    b:setText('[' .. letra .. ']')
-    b:setTooltip('Modo do auto target: ' .. letra .. ' - ' .. nomeModoAlvo(letra) .. '\nClique para trocar.')
+    b:setText(letra)
+    b:setTooltip('Modo do auto target: ' .. letra .. ' - ' .. nomeModoAlvo(letra) .. '\nClique para abrir a lista.')
+    local info = W('infoAlvo')
+    if info then
+        local linhas = { 'Modos do auto target', 'O modo define quem vira alvo primeiro.', '' }
+        for _, m in ipairs(MODOS_ALVO) do
+            linhas[#linhas + 1] = m[1] .. '   ' .. m[2]
+        end
+        info:setTooltip(table.concat(linhas, '\n'))
+    end
+end
+
+function passarModoAlvo(delta)
+    local atual = preset().modoAlvo or 'A'
+    local i = 1
+    for k, m in ipairs(MODOS_ALVO) do
+        if m[1] == atual then
+            i = k
+        end
+    end
+    i = ((i - 1 + delta) % #MODOS_ALVO) + 1
+    preset().modoAlvo = MODOS_ALVO[i][1]
+    salvar()
+    atualizarModoAlvo()
+    espera.alvo = 0
 end
 
 function escolherModoAlvo()
@@ -1390,14 +1416,87 @@ function escolherModoAlvo()
     local atual = preset().modoAlvo or 'A'
     for _, m in ipairs(MODOS_ALVO) do
         local letra, texto = m[1], m[2]
-        menu:addOption((letra == atual and '> ' or '') .. letra .. ' | ' .. texto, function()
+        menu:addOption((letra == atual and '> ' or '   ') .. letra, function()
             preset().modoAlvo = letra
             salvar()
             atualizarModoAlvo()
+            espera.alvo = 0
             modules.game_textmessage.displayStatusMessage('KotterBOT: auto target ' .. letra .. ' - ' .. texto)
         end)
     end
-    menu:display(g_window.getMousePosition())
+    local b = W('modoAlvo')
+    if b then
+        local p = b:getPosition()
+        menu:display({ x = p.x, y = p.y + b:getHeight() })
+    else
+        menu:display(g_window.getMousePosition())
+    end
+end
+
+-- ---------------------------------------------------------------------
+-- Posturas do Monk (virtudes): o Kaster mantem a escolhida ativa
+-- ---------------------------------------------------------------------
+POSTURAS = {
+    harmony = { nome = 'Virtue of Harmony', palavras = 'utori virtu', clientId = 162, widget = 'posturaHarmony' },
+    justice = { nome = 'Virtue of Justice', palavras = 'utito virtu', clientId = 163, widget = 'posturaJustice' },
+    sustain = { nome = 'Virtue of Sustain', palavras = 'utura tio', clientId = 164, widget = 'posturaSustain' },
+}
+
+local function ehMonk()
+    local v = g_game.getLocalPlayer() and g_game.getLocalPlayer():getVocation() or 0
+    return v == 5 or v == 15
+end
+
+function pintarPosturas()
+    local escolhida = preset().postura
+    for chave, p in pairs(POSTURAS) do
+        local w = W(p.widget)
+        if w then
+            local img = w:getChildById('img')
+            img:setImageSource(SpelllistSettings['Default'].iconFile)
+            img:setImageClip(Spells.getImageClip(p.clientId))
+            w:setOn(escolhida == chave)
+            w:setOpacity(ehMonk() and 1 or 0.45)
+            w:setTooltip(p.nome .. ' (' .. p.palavras .. ')\n' ..
+                (ehMonk() and 'Clique para o Kaster manter esta postura. Clique de novo para desligar.' or 'So para Monk.'))
+        end
+    end
+end
+
+function escolherPostura(chave)
+    if not ehMonk() then
+        modules.game_textmessage.displayFailureMessage('KotterBOT: posturas sao so para Monk.')
+        return
+    end
+    preset().postura = preset().postura ~= chave and chave or nil
+    salvar()
+    pintarPosturas()
+    espera.postura = 0
+    espera.posturaFeita = nil
+end
+
+-- chamado no ciclo: lanca a postura escolhida quando ainda nao foi lancada
+-- (ou depois de entrar no jogo / morrer) e de tempos em tempos confere
+local function manterPostura(player)
+    local chave = preset().postura
+    if not chave or not ehMonk() then
+        return
+    end
+    local p = POSTURAS[chave]
+    if not p or (espera.postura or 0) > agora() then
+        return
+    end
+    if espera.posturaFeita == chave then
+        espera.postura = agora() + 300000
+        espera.posturaFeita = nil -- confere de novo daqui a 5 minutos
+        return
+    end
+    if player:getMana() >= 210 and falar(p.palavras) then
+        espera.posturaFeita = chave
+        espera.postura = agora() + 11000
+    else
+        espera.postura = agora() + 2000
+    end
 end
 
 local function runaInfo(id)
@@ -1617,6 +1716,7 @@ local function ciclo()
     if not cfg.ligado then
         return
     end
+    manterPostura(player)
     if cfg.opcoes.encherQuiver and ehPaladin() and (espera.quiver or 0) <= agora() then
         espera.quiver = agora() + 2500
         local proto = g_game.getProtocolGame()
@@ -1643,7 +1743,9 @@ local function aoFalar(nome, nivel, modo, texto)
     if not cfg or not player or nome ~= player:getName() then
         return
     end
-    if type(texto) == 'string' and texto:lower() == ultimaFala.texto and agora() - ultimaFala.t < 2500 then
+    -- fala do proprio Kaster (qualquer uma dos ultimos 3s) nao conta como manual
+    local r = type(texto) == 'string' and ultimaFala.recentes and ultimaFala.recentes[texto:lower()]
+    if r and agora() - r < 3000 then
         return
     end
     if type(texto) == 'string' and (texto:find('^ex') or texto:find('^ut') or texto:find('^ad')) then

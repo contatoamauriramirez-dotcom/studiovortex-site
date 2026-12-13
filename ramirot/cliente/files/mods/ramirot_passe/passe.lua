@@ -8,8 +8,21 @@ local POR_PAGINA = 10
 
 local janela = nil
 local botaoTopo = nil
-local dados = { niveis = {}, diarias = {}, semanais = {} }
+local botaoStore = nil
+local dados = { niveis = {}, diarias = {}, desafios = {} }
 local paginaAtual = 1
+local abaAtual = 'desafios'
+local relogio = nil
+local recebidoEm = 0
+
+local function filho(id)
+    return janela and janela:recursiveGetChildById(id)
+end
+
+local function hhmmss(seg)
+    seg = math.max(0, math.floor(seg))
+    return string.format('%02d:%02d:%02d', math.floor(seg / 3600), math.floor(seg % 3600 / 60), seg % 60)
+end
 
 local function enviar(texto)
     local p = g_game.getProtocolGame()
@@ -38,6 +51,10 @@ local function nivelDoJogador()
 end
 
 function fechar()
+    if relogio then
+        removeEvent(relogio)
+        relogio = nil
+    end
     if janela then
         janela:destroy()
         janela = nil
@@ -46,7 +63,7 @@ end
 
 local function resultado(ok, texto)
     if janela then
-        local r = janela:getChildById('resultado')
+        local r = filho('resultado')
         r:setText(texto or '')
         r:setColor(ok and '#7cfc7c' or '#ff7070')
     end
@@ -117,7 +134,7 @@ local function desenharTrilha()
     if not janela then
         return
     end
-    local trilha = janela:getChildById('trilha')
+    local trilha = filho('trilha')
     trilha:destroyChildren()
     local total = dados.maxNivel or 30
     local paginas = math.max(1, math.ceil(total / POR_PAGINA))
@@ -135,89 +152,156 @@ local function desenharTrilha()
             pintarCaixa(col:getChildById('premium'), n.p, 'p', nivel)
         end
     end
-    janela:getChildById('paginaTexto'):setText(string.format('Niveis %d a %d  (pagina %d de %d)', inicio, fim, paginaAtual, paginas))
-    janela:getChildById('anterior'):setEnabled(paginaAtual > 1)
-    janela:getChildById('proxima'):setEnabled(paginaAtual < paginas)
+    filho('paginaTexto'):setText(string.format('Niveis %d a %d  (pagina %d de %d)', inicio, fim, paginaAtual, paginas))
+    filho('anterior'):setEnabled(paginaAtual > 1)
+    filho('proxima'):setEnabled(paginaAtual < paginas)
 end
 
 -- icone (item do Tibia) de cada tipo de missao
 local ICONE_MISSAO = {
-    matar = 3114,   -- skull
-    pk = 37338,     -- red skull
-    boss = 6434,    -- demon trophy
-    xp = 5805,      -- golden goblet
-    online = 17722, -- hourglass
+    matar = 3114,     -- skull
+    pk = 37338,       -- red skull
+    elite = 3324,     -- skull staff
+    boss = 6434,      -- demon trophy
+    bosstibia = 7393, -- ferumbras' hat
+    xp = 5805,        -- golden goblet
+    online = 17722,   -- hourglass
 }
-local LARGURA_BARRA = 358 - 4 - 44 - 8 - 8 -- linha - moldura - margens
+local LARGURA_CARD = 104 - 12
 
-local function desenharMissoes(painelId, lista)
-    local painel = janela:getChildById(painelId)
-    painel:destroyChildren()
-    local semanal = painelId == 'semanais'
-    for _, m in ipairs(lista) do
-        local w = g_ui.createWidget('PasseMissao', painel)
-        w:getChildById('texto'):setText(m.texto)
-        w:getChildById('pontos'):setText('+' .. m.pontos .. ' pts')
-        local icone = w:getChildById('moldura'):getChildById('icone')
-        icone:setItemId(ICONE_MISSAO[m.tipo] or 3114)
-        w:setBorderColor(semanal and '#5e3a86' or '#2f5f86')
-
-        local barra = w:getChildById('barra')
-        local fill = barra:getChildById('enchimento')
-        local texto = barra:getChildById('progresso')
-        local pct = m.alvo > 0 and math.min(1, m.prog / m.alvo) or 0
-        if m.feito then
-            pct = 1
-            fill:setImageSource('/ramirot_passe/barra_verde')
-            texto:setText('CONCLUIDA')
-            w:setBorderColor('#3f8f3f')
+local function pintarCard(w, m, cor)
+    w:getChildById('nome'):setText(m.nome ~= '' and m.nome or m.texto)
+    w:getChildById('pontos'):setText(m.pontos .. ' pts')
+    w:getChildById('moldura'):getChildById('icone'):setItemId(ICONE_MISSAO[m.tipo] or 3114)
+    w:setBorderColor(cor)
+    local barra = w:getChildById('barra')
+    local fill = barra:getChildById('enchimento')
+    local texto = barra:getChildById('progresso')
+    local pct = m.alvo > 0 and math.min(1, m.prog / m.alvo) or 0
+    local tip = (m.nome ~= '' and (m.nome .. '\n') or '') .. m.texto .. '\n+' .. m.pontos .. ' pontos'
+    if m.feito then
+        pct = 1
+        fill:setImageSource('/ramirot_passe/barra_verde')
+        texto:setText('FEITO')
+        w:setBorderColor('#3f8f3f')
+        tip = tip .. '\n(concluida)'
+    else
+        fill:setImageSource('/ramirot_passe/barra_azul')
+        if m.tipo == 'xp' then
+            texto:setText(math.floor(pct * 100) .. '%')
         else
-            fill:setImageSource(semanal and '/ramirot_passe/barra_roxa' or '/ramirot_passe/barra_azul')
-            if m.tipo == 'xp' then
-                texto:setText(math.floor(pct * 100) .. '%')
-            else
-                texto:setText(numero(m.prog) .. ' / ' .. numero(m.alvo))
-            end
+            texto:setText(numero(m.prog) .. '/' .. numero(m.alvo))
         end
-        local largura = math.floor(LARGURA_BARRA * pct)
-        fill:setWidth(largura)
-        fill:setVisible(largura >= 14)
     end
+    local largura = math.floor(LARGURA_CARD * pct)
+    fill:setWidth(largura)
+    fill:setVisible(largura >= 12)
+    local trava = w:getChildById('trava')
+    trava:setVisible(m.bloqueado == true)
+    if m.bloqueado then
+        tip = tip .. '\n(missao do Passe VIP - compre o passe para liberar)'
+    end
+    w:setTooltip(tip)
+end
+
+local function desenharMissoes()
+    local painel = filho('diarias')
+    painel:destroyChildren()
+    for _, m in ipairs(dados.diarias) do
+        local w = g_ui.createWidget('PasseCard', painel)
+        w:setWidth(86)
+        m.bloqueado = m.vip and not dados.premium
+        pintarCard(w, m, m.vip and '#b08a3a' or '#2f5f86')
+    end
+
+    local grade = filho('desafios')
+    grade:destroyChildren()
+    for _, m in ipairs(dados.desafios) do
+        local w = g_ui.createWidget('PasseCard', grade)
+        pintarCard(w, m, '#5e3a86')
+    end
+    -- semanas que ainda vao liberar
+    for semana = (dados.semana or 1) + 1, (dados.totalSemanas or 1) do
+        local w = g_ui.createWidget('PasseCard', grade)
+        w:getChildById('nome'):setText('Semana ' .. semana)
+        w:getChildById('pontos'):setText('???')
+        w:getChildById('barra'):setVisible(false)
+        local trava = w:getChildById('trava')
+        trava:setVisible(true)
+        trava:setText('BLOQUEADO')
+        trava:setColor('#9a9a9a')
+        w:setTooltip('3 novos desafios liberam na semana ' .. semana .. ' da temporada.')
+    end
+end
+
+local function atualizarRelogios()
+    if not janela then
+        return
+    end
+    local passou = os.time() - recebidoEm
+    local dia = (dados.segsDia or 0) - passou
+    filho('tempoDiaria'):setText(dia > 3600 and (math.floor(dia / 3600) .. ' horas restantes') or ('Renova em ' .. hhmmss(dia)))
+    local sem = (dados.segsSemana or 0) - passou
+    if (dados.segsSemana or 0) > 0 and sem > 0 then
+        filho('novasMissoes'):setText('Novos desafios em ' .. hhmmss(sem))
+    elseif (dados.segsSemana or 0) > 0 then
+        filho('novasMissoes'):setText('Novos desafios liberados! Reabra o passe.')
+    else
+        filho('novasMissoes'):setText('Todos os desafios da temporada ja foram liberados.')
+    end
+    relogio = scheduleEvent(atualizarRelogios, 1000)
+end
+
+function mostrarAba(aba)
+    abaAtual = aba
+    if not janela then
+        return
+    end
+    filho('paginaDesafios'):setVisible(aba == 'desafios')
+    filho('paginaRecompensas'):setVisible(aba == 'recompensas')
+    filho('abaDesafios'):setOn(aba == 'desafios')
+    filho('abaRecompensas'):setOn(aba == 'recompensas')
 end
 
 local function desenhar()
     if not janela then
         return
     end
-    local mes, ano = (dados.temporada or ''):match('%d+%-(%d+)'), (dados.temporada or ''):match('(%d+)%-')
-    janela:getChildById('temporada'):setText('Temporada ' .. (mes or '?') .. '/' .. (ano or '?') .. (dados.premium and '   -   PREMIUM ATIVO' or ''))
-    janela:getChildById('dias'):setText('Termina em ' .. (dados.dias or 0) .. ' dia(s)')
+    local ano, bim = (dados.temporada or ''):match('(%d+)%-B(%d)')
+    local NOMES = { 'Jan/Fev', 'Mar/Abr', 'Mai/Jun', 'Jul/Ago', 'Set/Out', 'Nov/Dez' }
+    filho('temporada'):setText('Temporada ' .. (NOMES[tonumber(bim) or 0] or '?') .. ' ' .. (ano or '') .. (dados.premium and '  -  VIP ATIVO' or ''))
+    filho('fimTemporada'):setText('Temporada termina em\n' .. (dados.dias or 0) .. ' dia(s)')
 
     local nivel = nivelDoJogador()
-    janela:getChildById('nivelAtual'):setText('Nivel ' .. nivel .. ' / ' .. (dados.maxNivel or 30))
-    local barra = janela:getChildById('barraNivel')
+    filho('numero'):setText(tostring(nivel))
+    filho('nivelAtual'):setText('Nivel ' .. nivel .. ' / ' .. (dados.maxNivel or 30) .. '   (' .. numero(dados.pontos) .. ' pontos)')
+    local barra = filho('barraNivel')
     if nivel >= (dados.maxNivel or 30) then
         barra:setPercent(100)
-        barra:setText('PASSE COMPLETO! (' .. numero(dados.pontos) .. ' pontos)')
+        barra:setText('PASSE COMPLETO!')
     else
         local dentro = (dados.pontos or 0) % (dados.porNivel or 200)
         barra:setPercent(math.floor(dentro * 100 / (dados.porNivel or 200)))
-        barra:setText(dentro .. ' / ' .. (dados.porNivel or 200) .. ' pontos para o nivel ' .. (nivel + 1))
+        barra:setText(dentro .. ' / ' .. (dados.porNivel or 200))
     end
 
-    local comprar = janela:getChildById('comprar')
+    local comprar = filho('comprar')
     if dados.premium then
-        comprar:setText('Passe Premium ativo')
+        comprar:setText('Passe VIP ativo')
         comprar:setEnabled(false)
     else
-        comprar:setText('Comprar Premium - ' .. numero(dados.preco) .. ' Koins')
+        comprar:setText('Comprar Passe VIP - ' .. numero(dados.preco) .. ' Koins')
         comprar:setEnabled(true)
     end
-    janela:getChildById('saldo'):setText('Seu saldo: ' .. numero(dados.saldo) .. ' Koins')
+    filho('saldo'):setText(numero(dados.saldo) .. ' Koins')
 
     desenharTrilha()
-    desenharMissoes('diarias', dados.diarias)
-    desenharMissoes('semanais', dados.semanais)
+    desenharMissoes()
+    mostrarAba(abaAtual)
+    if relogio then
+        removeEvent(relogio)
+    end
+    atualizarRelogios()
 end
 
 local function abrir()
@@ -235,7 +319,8 @@ end
 local function aoReceber(protocol, opcode, buffer)
     local abrirJanela = false
     local msg = nil
-    dados.niveis, dados.diarias, dados.semanais = {}, {}, {}
+    dados.niveis, dados.diarias, dados.desafios = {}, {}, {}
+    recebidoEm = os.time()
     for _, linha in ipairs(dividir(buffer, '\n')) do
         local p = dividir(linha, '|')
         local tipo = p[1]
@@ -249,14 +334,21 @@ local function aoReceber(protocol, opcode, buffer)
             dados.maxNivel = tonumber(p[7]) or 30
             dados.preco = tonumber(p[8]) or 1000
             dados.saldo = tonumber(p[9]) or 0
+            dados.segsDia = tonumber(p[10]) or 0
+            dados.semana = tonumber(p[11]) or 1
+            dados.totalSemanas = tonumber(p[12]) or 1
+            dados.segsSemana = tonumber(p[13]) or 0
         elseif tipo == 'N' then
             dados.niveis[tonumber(p[2])] = {
                 g = { texto = p[3], icone = p[4], feito = p[5] == '1' },
                 p = { texto = p[6], icone = p[7], feito = p[8] == '1' },
             }
-        elseif tipo == 'D' or tipo == 'S' then
-            local m = { texto = p[2], prog = tonumber(p[3]) or 0, alvo = tonumber(p[4]) or 1, pontos = tonumber(p[5]) or 0, feito = p[6] == '1', tipo = p[7] }
-            table.insert(tipo == 'D' and dados.diarias or dados.semanais, m)
+        elseif tipo == 'D' then
+            table.insert(dados.diarias, { texto = p[2], prog = tonumber(p[3]) or 0, alvo = tonumber(p[4]) or 1, pontos = tonumber(p[5]) or 0,
+                feito = p[6] == '1', tipo = p[7], vip = p[8] == '1', nome = p[9] or '' })
+        elseif tipo == 'C' then
+            table.insert(dados.desafios, { semana = tonumber(p[2]) or 1, nome = p[3] or '', texto = p[4], prog = tonumber(p[5]) or 0, alvo = tonumber(p[6]) or 1,
+                pontos = tonumber(p[7]) or 0, feito = p[8] == '1', tipo = p[9] })
         elseif tipo == 'M' then
             msg = { ok = p[2] == '1', texto = p[3] }
         end
@@ -293,7 +385,7 @@ function comprar()
         caixa:destroy()
     end
     caixa = displayGeneralBox(tr('Passe Premium'),
-        'Comprar o Passe de Batalha Premium desta temporada por ' .. numero(dados.preco) .. ' Koins?\nAs recompensas premium dos niveis que voce ja alcancou ficam liberadas na hora.',
+        'Comprar o Passe de Batalha VIP desta temporada (2 meses) por ' .. numero(dados.preco) .. ' Koins?\nLibera a missao diaria VIP e as recompensas VIP dos niveis que voce ja alcancou.',
         { { text = tr('Comprar'), callback = sim }, { text = tr('Cancelar'), callback = nao }, anchor = AnchorHorizontalCenter }, sim, nao)
 end
 
@@ -315,12 +407,34 @@ function init()
     if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
         botaoTopo = modules.client_topmenu.addRightGameToggleButton('ramirotPasseBotao', tr('Passe de Batalha'), '/ramirot_passe/botao', alternar, false)
     end
-    connect(g_game, { onGameEnd = fechar })
+    connect(g_game, { onGameEnd = fechar, onGameStart = criarBotaoStore })
+    if g_game.isOnline() then
+        criarBotaoStore()
+    end
+end
+
+-- botao dourado "Passe de Batalha" logo abaixo do botao da Store
+function criarBotaoStore()
+    local mp = modules.game_mainpanel
+    if not mp or not mp.addStoreButton then
+        return
+    end
+    if botaoStore and not botaoStore:isDestroyed() then
+        return
+    end
+    botaoStore = mp.addStoreButton('kotterPasse', tr('Passe de Batalha'), '/ramirot_passe/botao_passe_large', alternar, false)
+    if mp.reloadMainPanelSizes then
+        scheduleEvent(mp.reloadMainPanelSizes, 100)
+    end
 end
 
 function terminate()
     ProtocolGame.unregisterExtendedOpcode(OPCODE)
-    disconnect(g_game, { onGameEnd = fechar })
+    disconnect(g_game, { onGameEnd = fechar, onGameStart = criarBotaoStore })
+    if botaoStore and not botaoStore:isDestroyed() then
+        botaoStore:destroy()
+        botaoStore = nil
+    end
     if botaoTopo then
         botaoTopo:destroy()
         botaoTopo = nil

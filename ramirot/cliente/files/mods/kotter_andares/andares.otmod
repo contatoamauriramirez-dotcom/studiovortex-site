@@ -1,0 +1,11 @@
+Module
+  name: kotter_andares
+  description: KotterOT - embaixo da terra mostra so o andar atual (sem o chao de cima por cima das cavernas)
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1003
+  scripts: [ andares ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -89,6 +89,22 @@ RbIcone < UIWidget
     text-auto-resize: true
     phantom: true
 
+RbPostura < UIWidget
+  size: 34 34
+  background-color: #0b0b0b
+  border-width: 1
+  border-color: #3a3a3a
+  $hover:
+    border-color: #d0d0d0
+  $on:
+    border-color: #ffd24a
+
+  UIWidget
+    id: img
+    size: 32 32
+    anchors.centerIn: parent
+    phantom: true
+
 RbAba < UIButton
   height: 44
   width: 208
@@ -1106,19 +1122,49 @@ CasterJanela < MainWindow
           type: verticalBox
           spacing: 4
 
-      Label
-        id: dicaAtaque
+      RbCab
+        id: cabPostura
         anchors.top: runas.bottom
         anchors.left: vsepA.right
+        margin-top: 12
+        margin-left: 12
+        text: Postura
+        !tooltip: tr('Monk: escolha a postura (virtude) e o Kaster mantem ela ativa')
+
+      RbPostura
+        id: posturaHarmony
+        anchors.top: cabPostura.bottom
+        anchors.left: cabPostura.left
+        margin-top: 4
+        @onClick: modules.ramirot_caster.escolherPostura('harmony')
+
+      RbPostura
+        id: posturaJustice
+        anchors.top: posturaHarmony.top
+        anchors.left: posturaHarmony.right
+        margin-left: 6
+        @onClick: modules.ramirot_caster.escolherPostura('justice')
+
+      RbPostura
+        id: posturaSustain
+        anchors.top: posturaHarmony.top
+        anchors.left: posturaJustice.right
+        margin-left: 6
+        @onClick: modules.ramirot_caster.escolherPostura('sustain')
+
+      Label
+        id: dicaAtaque
+        anchors.top: cabPostura.top
+        anchors.left: posturaSustain.right
         anchors.right: parent.right
-        margin-top: 14
+        margin-top: 0
         margin-left: 12
         margin-right: 10
-        height: 96
+        height: 60
         font: verdana-11px-rounded
         color: #9a9a9a
         text-wrap: true
-        text: Clique no quadrado para escolher a magia ou runa (botao direito limpa). Mana % = so usa se a sua mana estiver acima. Criaturas = minimo de monstros no alcance. Prioridade 1 e tentada primeiro.
+        text: Clique no quadrado para escolher a magia ou runa (direito limpa). Mana % = minimo de mana. Prioridade 1 vem primeiro.
 
       HorizontalSeparator
         id: hsepB
@@ -1187,15 +1233,36 @@ CasterJanela < MainWindow
         !text: tr('Auto target')
         !tooltip: tr('Ataca sozinho um monstro, do jeito escolhido no modo [A]...[I]')
 
-      RbBotaoP
-        id: modoAlvo
+      RbInfo
+        id: infoAlvo
         anchors.verticalCenter: autoAlvo.verticalCenter
         anchors.left: autoAlvo.right
-        margin-left: 2
-        width: 30
+        margin-left: -4
+
+      RbSeta
+        id: modoMenos
+        anchors.verticalCenter: autoAlvo.verticalCenter
+        anchors.left: infoAlvo.right
+        margin-left: 10
+        text: <
+        @onClick: modules.ramirot_caster.passarModoAlvo(-1)
+
+      RbValor
+        id: modoAlvo
+        anchors.verticalCenter: autoAlvo.verticalCenter
+        anchors.left: modoMenos.right
+        width: 26
+        phantom: false
         color: #ffd27a
-        text: [A]
+        text: A
         @onClick: modules.ramirot_caster.escolherModoAlvo()
+
+      RbSeta
+        id: modoMais
+        anchors.verticalCenter: autoAlvo.verticalCenter
+        anchors.left: modoAlvo.right
+        text: >
+        @onClick: modules.ramirot_caster.passarModoAlvo(1)
 
       RbBotaoP
         id: definirAlvo
