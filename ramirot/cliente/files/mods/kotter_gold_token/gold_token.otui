@@ -1,0 +1,158 @@
+GoldTokenBotao < Button
+  size: 86 22
+  font: verdana-11px-rounded
+
+GoldTokenQtd < UIItem
+  size: 34 34
+  virtual: true
+  margin-right: 4
+
+GoldTokenLinha < UIWidget
+  height: 66
+  background-color: #1a1a1acc
+  border-width: 1
+  border-color: #3a3a3a
+  margin-bottom: 4
+
+  UIWidget
+    id: icone
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    size: 52 52
+    image-source: /game_imbuing/new_design/images/imbuement-icons-64
+    image-clip: 0 0 64 64
+    image-smooth: true
+
+  Label
+    id: nome
+    anchors.top: parent.top
+    anchors.left: icone.right
+    margin-top: 6
+    margin-left: 8
+    font: verdana-11px-rounded
+    color: #ffd84a
+    text-auto-resize: true
+
+  Label
+    id: desc
+    anchors.top: nome.bottom
+    anchors.left: nome.left
+    margin-top: 3
+    width: 170
+    height: 32
+    font: verdana-11px-rounded
+    color: #cfcfcf
+    text-wrap: true
+
+  Panel
+    id: itens
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 240
+    size: 118 34
+    layout:
+      type: horizontalBox
+      spacing: 4
+
+  GoldTokenBotao
+    id: b3
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-right: 8
+    margin-top: 4
+
+  GoldTokenBotao
+    id: b2
+    anchors.right: b3.left
+    anchors.top: b3.top
+    margin-right: 4
+
+  GoldTokenBotao
+    id: b1
+    anchors.right: b2.left
+    anchors.top: b3.top
+    margin-right: 4
+
+  Label
+    id: dicaNivel
+    anchors.left: b1.left
+    anchors.right: b3.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 6
+    font: verdana-11px-rounded
+    color: #8a8a8a
+    text: passe o mouse nos botoes para ver o que cada nivel faz
+    text-align: center
+
+GoldTokenJanela < MainWindow
+  id: goldTokenJanela
+  !text: tr('Gold Token - Itens de Imbuement')
+  size: 700 520
+  @onEscape: modules.kotter_gold_token.fechar()
+
+  UIItem
+    id: moedaToken
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 32 32
+    item-id: 22721
+    virtual: true
+
+  Label
+    id: saldo
+    anchors.verticalCenter: moedaToken.verticalCenter
+    anchors.left: moedaToken.right
+    margin-left: 8
+    font: verdana-11px-rounded
+    color: #ffd84a
+    text-auto-resize: true
+
+  Label
+    id: explica
+    anchors.verticalCenter: moedaToken.verticalCenter
+    anchors.right: parent.right
+    font: verdana-11px-rounded
+    color: #bdbdbd
+    text-auto-resize: true
+
+  ScrollablePanel
+    id: lista
+    anchors.top: moedaToken.bottom
+    anchors.left: parent.left
+    anchors.right: rolagem.left
+    anchors.bottom: resultado.top
+    margin-top: 8
+    margin-bottom: 6
+    vertical-scrollbar: rolagem
+    layout:
+      type: verticalBox
+
+  VerticalScrollBar
+    id: rolagem
+    anchors.top: moedaToken.bottom
+    anchors.bottom: resultado.top
+    anchors.right: parent.right
+    margin-top: 8
+    margin-bottom: 6
+    step: 70
+    pixels-scroll: true
+
+  Label
+    id: resultado
+    anchors.left: parent.left
+    anchors.right: fecharBotao.left
+    anchors.bottom: parent.bottom
+    margin-right: 10
+    height: 22
+    font: verdana-11px-rounded
+    color: #9fe39f
+    text-wrap: true
+
+  Button
+    id: fecharBotao
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 80
+    !text: tr('Fechar')
+    @onClick: modules.kotter_gold_token.fechar()

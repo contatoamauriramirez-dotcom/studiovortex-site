@@ -5,6 +5,12 @@
 --  O botao "N" ao lado do minimapa liga e desliga.
 -- =====================================================================
 local ICONE = '/kotter_npc_mapa/npc'
+-- icone de cada tipo de NPC (feitos com os itens do jogo)
+NOMES_TIPO = {
+    banco = 'banco', viagem = 'viagem', pocoes = 'pocoes', runas = 'runas e magia',
+    equipamento = 'armas e armaduras', comida = 'comida', ferramentas = 'ferramentas',
+    loot = 'compra loot', bencao = 'bencaos', magias = 'ensina magias',
+}
 local ligado = true
 local botao = nil
 local colocados = false
@@ -40,7 +46,10 @@ local function colocar()
     end
     for _, n in ipairs(KOTTER_NPCS or {}) do
         local pos = { x = n[2], y = n[3], z = n[4] }
-        mapa:addFlag(pos, ICONE, 'NPC: ' .. n[1], true)
+        local tipo = n[5]
+        local icone = tipo and ('/kotter_npc_mapa/ic_' .. tipo) or ICONE
+        local dica = 'NPC: ' .. n[1] .. (tipo and (' (' .. (NOMES_TIPO[tipo] or tipo) .. ')') or '')
+        mapa:addFlag(pos, icone, dica, true)
         local f = mapa:getFlag(pos)
         if f then
             f.kotterNpc = true

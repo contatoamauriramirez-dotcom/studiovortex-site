@@ -1,0 +1,11 @@
+Module
+  name: kotter_gold_token
+  description: KotterOT - troca de gold tokens por itens de imbuement
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1005
+  scripts: [ gold_token ]
+  @onLoad: init()
+  @onUnload: terminate()
