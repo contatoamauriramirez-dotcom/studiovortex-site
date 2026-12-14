@@ -975,6 +975,20 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
         end)
     end
 
+    -- KotterOT: trancar o item contra o martelo de raridade
+    if lookThing and not lookThing:isCreature() and lookThing:isPickupable() then
+        local pos = lookThing:getPosition()
+        if pos and pos.x == 65535 then
+            menu:addSeparator()
+            menu:addOption(tr('Trancar / destrancar (protege do martelo)'), function()
+                local proto = g_game.getProtocolGame()
+                if proto then
+                    proto:sendExtendedOpcode(87, string.format('L;%d;%d;%d;%d;%d', pos.x, pos.y, pos.z, lookThing:getStackPos() or 0, lookThing:getId()))
+                end
+            end)
+        end
+    end
+
     if g_game.getClientVersion() >= 1410 then
         if lookThing and not lookThing:isCreature() and not lookThing:isNotMoveable() and lookThing:isPickupable() then
             local player = g_game.getLocalPlayer()
