@@ -533,7 +533,7 @@ PasseJanela < MainWindow
       anchors.top: paginaTexto.bottom
       anchors.right: parent.right
       margin-top: 12
-      size: 160 30
+      size: 160 28
       image-source: /ramirot_passe/btn_vip
       image-border-left: 24
       image-border-right: 24
@@ -586,7 +586,7 @@ PasseJanela < MainWindow
     anchors.bottom: parent.bottom
     anchors.right: fecharBotao.left
     margin-right: 14
-    size: 247 36
+    size: 247 31
     image-source: /ramirot_passe/btn_vip
     image-border-left: 24
     image-border-right: 24
