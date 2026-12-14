@@ -185,7 +185,9 @@ function onModalDialog(id, title, message, buttons, enterButton, escapeButton, c
 
         if button then
             button.onClick = createButtonHandler(id, buttonId, choiceList)
-            buttonsWidth = buttonsWidth + button:getWidth() + button:getMarginLeft() + button:getMarginRight()
+            -- KotterOT: o botao em HTML ainda nao tem a largura final aqui; estima pelo texto
+            local largura = math.max(button:getWidth(), #tostring(buttonText) * 7 + 26)
+            buttonsWidth = buttonsWidth + largura + math.max(6, button:getMarginLeft() + button:getMarginRight())
         end
     end
     ui.onKeyDown = function(_, keyCode, keyboardModifiers)
