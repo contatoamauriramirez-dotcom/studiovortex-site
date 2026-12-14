@@ -100,7 +100,7 @@ local function montar(info, pacotes, msg)
     janela:recursiveGetChildById('saldo'):setText(string.format('Voce tem %d gold token(s)', tokens))
     local legenda = janela:recursiveGetChildById('legenda')
     legenda:destroyChildren()
-    local TEXTOS = { 'Basico (1o item)', 'Intricado (1o e 2o itens)', 'Poderoso (todos os itens)' }
+    local TEXTOS = { 'Basico', 'Intricado', 'Poderoso' }
     for n = 1, 3 do
         local l = g_ui.createWidget('GoldTokenLegenda', legenda)
         l:getChildById('bolinhas'):setImageSource('/kotter_gold_token/bolinhas' .. n)
