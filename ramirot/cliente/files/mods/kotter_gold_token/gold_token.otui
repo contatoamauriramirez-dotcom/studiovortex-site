@@ -1,6 +1,51 @@
 GoldTokenBotao < Button
-  size: 86 22
-  font: verdana-11px-rounded
+  size: 86 24
+
+  UIWidget
+    id: bolinhas
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 7
+    size: 24 8
+    phantom: true
+
+  UIItem
+    id: moeda
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 34
+    size: 20 20
+    item-id: 22721
+    virtual: true
+    phantom: true
+
+  Label
+    id: custo
+    anchors.left: moeda.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    font: verdana-11px-rounded
+    color: #ffd84a
+    text-auto-resize: true
+    phantom: true
+
+GoldTokenLegenda < UIWidget
+  size: 150 16
+
+  UIWidget
+    id: bolinhas
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    size: 24 8
+
+  Label
+    id: texto
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 28
+    font: verdana-11px-rounded
+    color: #d0d0d0
+    text-auto-resize: true
 
 GoldTokenQtd < UIItem
   size: 34 34
@@ -58,9 +103,8 @@ GoldTokenLinha < UIWidget
   GoldTokenBotao
     id: b3
     anchors.right: parent.right
-    anchors.top: parent.top
+    anchors.verticalCenter: parent.verticalCenter
     margin-right: 8
-    margin-top: 4
 
   GoldTokenBotao
     id: b2
@@ -74,16 +118,6 @@ GoldTokenLinha < UIWidget
     anchors.top: b3.top
     margin-right: 4
 
-  Label
-    id: dicaNivel
-    anchors.left: b1.left
-    anchors.right: b3.right
-    anchors.bottom: parent.bottom
-    margin-bottom: 6
-    font: verdana-11px-rounded
-    color: #8a8a8a
-    text: passe o mouse nos botoes para ver o que cada nivel faz
-    text-align: center
 
 GoldTokenJanela < MainWindow
   id: goldTokenJanela
@@ -108,17 +142,30 @@ GoldTokenJanela < MainWindow
     color: #ffd84a
     text-auto-resize: true
 
-  Label
-    id: explica
+  CheckBox
+    id: confirmar
     anchors.verticalCenter: moedaToken.verticalCenter
     anchors.right: parent.right
-    font: verdana-11px-rounded
-    color: #bdbdbd
-    text-auto-resize: true
+    width: 170
+    !text: tr('confirmar antes de trocar')
+    @onCheckChange: modules.kotter_gold_token.mudarConfirmar(self)
+
+  Panel
+    id: legenda
+    anchors.top: moedaToken.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 22
+    background-color: #00000066
+    padding-left: 8
+    layout:
+      type: horizontalBox
+      spacing: 18
 
   ScrollablePanel
     id: lista
-    anchors.top: moedaToken.bottom
+    anchors.top: legenda.bottom
     anchors.left: parent.left
     anchors.right: rolagem.left
     anchors.bottom: resultado.top
@@ -130,7 +177,7 @@ GoldTokenJanela < MainWindow
 
   VerticalScrollBar
     id: rolagem
-    anchors.top: moedaToken.bottom
+    anchors.top: legenda.bottom
     anchors.bottom: resultado.top
     anchors.right: parent.right
     margin-top: 8

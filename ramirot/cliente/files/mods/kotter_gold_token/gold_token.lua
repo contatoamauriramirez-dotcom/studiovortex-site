@@ -29,10 +29,56 @@ local function dividir(texto, sep)
 end
 
 function fechar()
+    if caixaConfirma then
+        caixaConfirma:destroy()
+        caixaConfirma = nil
+    end
     if janela then
         janela:destroy()
         janela = nil
     end
+end
+
+local confirmar = g_settings.getBoolean('kotter_gt_confirmar', false)
+local caixaConfirma = nil
+
+function mudarConfirmar(widget)
+    confirmar = widget:isChecked()
+    g_settings.set('kotter_gt_confirmar', confirmar)
+end
+
+function pedirTroca(p, nivel, custo)
+    local cmd = string.format('T;%d;%d', p.indice, nivel)
+    if not confirmar then
+        return enviar(cmd)
+    end
+    if caixaConfirma then
+        caixaConfirma:destroy()
+        caixaConfirma = nil
+    end
+    local recebe = {}
+    for i = 1, nivel do
+        local it = p.itens[i]
+        if it then
+            recebe[#recebe + 1] = it.qtd .. 'x ' .. it.nome
+        end
+    end
+    local function sim()
+        if caixaConfirma then
+            caixaConfirma:destroy()
+            caixaConfirma = nil
+        end
+        enviar(cmd)
+    end
+    local function nao()
+        if caixaConfirma then
+            caixaConfirma:destroy()
+            caixaConfirma = nil
+        end
+    end
+    caixaConfirma = displayGeneralBox(tr('Confirmar troca'),
+        string.format('Trocar %d gold tokens por %s %s?\n\nVoce recebe: %s', custo, p.nome, NIVEIS[nivel], table.concat(recebe, ', ')),
+        { { text = tr('Sim'), callback = sim }, { text = tr('Nao'), callback = nao }, anchor = AnchorHorizontalCenter }, sim, nao)
 end
 
 local function clipIcone(icone)
@@ -52,7 +98,19 @@ local function montar(info, pacotes, msg)
     local tokens = tonumber(info[2]) or 0
     local custo = { tonumber(info[3]) or 2, tonumber(info[4]) or 4, tonumber(info[5]) or 6 }
     janela:recursiveGetChildById('saldo'):setText(string.format('Voce tem %d gold token(s)', tokens))
-    janela:recursiveGetChildById('explica'):setText(string.format('Basico %d  |  Intricado %d  |  Poderoso %d tokens', custo[1], custo[2], custo[3]))
+    local legenda = janela:recursiveGetChildById('legenda')
+    legenda:destroyChildren()
+    local TEXTOS = { 'Basico (1o item)', 'Intricado (1o e 2o itens)', 'Poderoso (todos os itens)' }
+    for n = 1, 3 do
+        local l = g_ui.createWidget('GoldTokenLegenda', legenda)
+        l:getChildById('bolinhas'):setImageSource('/kotter_gold_token/bolinhas' .. n)
+        l:getChildById('bolinhas'):setWidth(n * 8)
+        l:getChildById('texto'):setMarginLeft(n * 8 + 5)
+        l:getChildById('texto'):setText(string.format('%s = %d tokens', TEXTOS[n], custo[n]))
+        l:setWidth(n * 8 + 5 + l:getChildById('texto'):getTextSize().width + 4)
+    end
+    local caixa = janela:recursiveGetChildById('confirmar')
+    caixa:setChecked(confirmar)
     local res = janela:recursiveGetChildById('resultado')
     res:setText(msg or '')
 
@@ -74,7 +132,11 @@ local function montar(info, pacotes, msg)
         end
         for nivel = 1, 3 do
             local b = linha:getChildById('b' .. nivel)
-            b:setText(string.format('%s (%d)', NIVEIS[nivel], custo[nivel]))
+            local bol = b:getChildById('bolinhas')
+            bol:setImageSource('/kotter_gold_token/bolinhas' .. nivel)
+            bol:setWidth(nivel * 8)
+            b:getChildById('moeda'):setMarginLeft(10 + nivel * 8)
+            b:getChildById('custo'):setText(tostring(custo[nivel]))
             local recebe = {}
             for i = 1, nivel do
                 local it = p.itens[i]
@@ -85,7 +147,7 @@ local function montar(info, pacotes, msg)
             b:setTooltip(string.format('%s %s: %s\nCusta %d gold tokens.\nRecebe: %s', p.nome, NIVEIS[nivel], p.desc[nivel] or '', custo[nivel], table.concat(recebe, ', ')))
             b:setEnabled(tokens >= custo[nivel])
             b.onClick = function()
-                enviar(string.format('T;%d;%d', p.indice, nivel))
+                pedirTroca(p, nivel, custo[nivel])
             end
         end
     end

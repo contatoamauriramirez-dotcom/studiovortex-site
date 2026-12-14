@@ -5,7 +5,12 @@
 --  O botao "N" ao lado do minimapa liga e desliga.
 -- =====================================================================
 local ICONE = '/kotter_npc_mapa/npc'
--- icone de cada tipo de NPC (feitos com os itens do jogo)
+-- marca do minimapa (as mesmas do Tibia) para cada tipo de NPC
+MARCA_OUTROS = 2 -- "!" (quests e conversa)
+MARCA_TIPO = {
+    banco = 13, viagem = 9, pocoes = 5, runas = 3, equipamento = 8, comida = 6,
+    ferramentas = 7, loot = 11, bencao = 0, magias = 1,
+}
 NOMES_TIPO = {
     banco = 'banco', viagem = 'viagem', pocoes = 'pocoes', runas = 'runas e magia',
     equipamento = 'armas e armaduras', comida = 'comida', ferramentas = 'ferramentas',
@@ -47,8 +52,8 @@ local function colocar()
     for _, n in ipairs(KOTTER_NPCS or {}) do
         local pos = { x = n[2], y = n[3], z = n[4] }
         local tipo = n[5]
-        local icone = tipo and ('/kotter_npc_mapa/ic_' .. tipo) or ICONE
-        local dica = 'NPC: ' .. n[1] .. (tipo and (' (' .. (NOMES_TIPO[tipo] or tipo) .. ')') or '')
+        local icone = '/images/game/minimap/flag' .. (MARCA_TIPO[tipo] or MARCA_OUTROS)
+        local dica = 'NPC: ' .. n[1] .. (tipo and (' (' .. (NOMES_TIPO[tipo] or tipo) .. ')') or ' (quest / conversa)')
         mapa:addFlag(pos, icone, dica, true)
         local f = mapa:getFlag(pos)
         if f then
