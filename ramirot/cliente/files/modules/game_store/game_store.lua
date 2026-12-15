@@ -138,7 +138,15 @@ local function setImagenHttp(widget, url, isIcon)
         end)
     else
         url = tostring(url or ""):gsub("^/+", "")
-        if not g_resources.fileExists("/game_store/images/" .. url) then
+        if isIcon then
+            -- icones das categorias (13x13) desenhados para o KotterOT
+            local caminho = "/game_store/images/" .. url:gsub("%.png$", "")
+            if g_resources.fileExists(caminho .. ".png") then
+                widget:setIcon(caminho)
+            else
+                widget:setIcon("/game_store/images/13/Category_UsefulThings")
+            end
+        elseif not g_resources.fileExists("/game_store/images/" .. url) then
             widget:setImageSource("/game_store/images/dynamic-image-error")
             widget:setImageFixedRatio(false)
         else
