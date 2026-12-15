@@ -274,7 +274,11 @@ end
 
 local function podeMostrar(menuPosition, lookThing, useThing, creatureThing)
     local t = useThing or lookThing
-    if not t or not t:isItem() or t:isStackable() or t:isContainer() then
+    if not t or not t:isItem() or t:isStackable() then
+        return false
+    end
+    -- mochilas nao recebem pedras, exceto a Kotter Backpack (51961)
+    if t:isContainer() and t:getId() ~= 51961 then
         return false
     end
     local pos = t:getPosition()
