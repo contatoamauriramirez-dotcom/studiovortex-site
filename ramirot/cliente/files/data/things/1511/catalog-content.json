@@ -38037,6 +38037,14 @@
  },
  {
   "type": "sprite",
+  "file": "sprites-kotterbag-1.bmp.lzma",
+  "spritetype": 0,
+  "firstspriteid": 280377,
+  "lastspriteid": 280520,
+  "area": 0
+ },
+ {
+  "type": "sprite",
   "file": "sprites-kotterscroll-1.bmp.lzma",
   "spritetype": 3,
   "firstspriteid": 280305,
