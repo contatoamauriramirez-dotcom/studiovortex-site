@@ -455,12 +455,12 @@ PasseJanela < MainWindow
       margin-top: 40
       width: 70
       height: 62
-      image-source: /ramirot_passe/card
-      image-border: 8
+      image-source: /ramirot_passe/rotulo_gratis
       font: Verdana Bold-11px-outline
       color: #f0f0f0
       text: GRATIS
       text-align: center
+      text-offset: 0 18
 
     Label
       id: rotuloPremium
@@ -469,12 +469,12 @@ PasseJanela < MainWindow
       margin-top: 8
       width: 70
       height: 62
-      image-source: /ramirot_passe/caixa_ouro
-      image-border: 8
+      image-source: /ramirot_passe/rotulo_vip
       font: Verdana Bold-11px-outline
-      color: #ffc640
+      color: #ffd860
       text: VIP
       text-align: center
+      text-offset: 0 18
 
     Button
       id: anterior
