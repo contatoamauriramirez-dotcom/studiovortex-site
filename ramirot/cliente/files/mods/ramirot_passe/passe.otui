@@ -67,6 +67,57 @@ PasseColuna < UIWidget
     anchors.horizontalCenter: parent.horizontalCenter
     margin-top: 8
 
+PasseBloco < UIWidget
+  height: 182
+  phantom: true
+
+  Label
+    id: titulo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    font: Verdana Bold-11px
+    color: #f0c760
+    text-auto-resize: true
+
+  Label
+    id: selo1
+    anchors.left: parent.left
+    anchors.top: titulo.bottom
+    margin-top: 24
+    size: 70 62
+    image-source: /ramirot_passe/rotulo_gratis
+    font: Verdana Bold-11px-outline
+    color: #f0f0f0
+    text: GRATIS
+    text-align: center
+    text-offset: 0 18
+    phantom: true
+
+  Label
+    id: selo2
+    anchors.left: parent.left
+    anchors.top: selo1.bottom
+    margin-top: 8
+    size: 70 62
+    image-source: /ramirot_passe/rotulo_vip
+    font: Verdana Bold-11px-outline
+    color: #ffd860
+    text: VIP
+    text-align: center
+    text-offset: 0 18
+    phantom: true
+
+  Panel
+    id: linha
+    anchors.left: selo1.right
+    anchors.top: titulo.bottom
+    margin-left: 8
+    margin-top: 4
+    size: 620 158
+    layout:
+      type: horizontalBox
+      spacing: 0
+
 PassePill < UIWidget
   image-source: /ramirot_passe/pill
   image-border-left: 10
@@ -448,91 +499,10 @@ PasseJanela < MainWindow
       color: #ffffff
       text-auto-resize: true
 
-    Label
-      id: rotuloGratis
-      anchors.left: parent.left
-      anchors.top: nivelAtual.bottom
-      margin-top: 40
-      width: 70
-      height: 62
-      image-source: /ramirot_passe/rotulo_gratis
-      font: Verdana Bold-11px-outline
-      color: #f0f0f0
-      text: GRATIS
-      text-align: center
-      text-offset: 0 18
-
-    Label
-      id: rotuloPremium
-      anchors.left: parent.left
-      anchors.top: rotuloGratis.bottom
-      margin-top: 8
-      width: 70
-      height: 62
-      image-source: /ramirot_passe/rotulo_vip
-      font: Verdana Bold-11px-outline
-      color: #ffd860
-      text: VIP
-      text-align: center
-      text-offset: 0 18
-
-    Button
-      id: anterior
-      anchors.left: rotuloGratis.right
-      anchors.top: nivelAtual.bottom
-      margin-top: 80
-      margin-left: 6
-      size: 20 60
-      text: <
-      @onClick: modules.ramirot_passe.pagina(-1)
-
-    Panel
-      id: trilha
-      anchors.left: anterior.right
-      anchors.top: nivelAtual.bottom
-      margin-top: 20
-      margin-left: 4
-      size: 620 158
-      layout:
-        type: horizontalBox
-        spacing: 0
-
-    Button
-      id: proxima
-      anchors.left: trilha.right
-      anchors.top: anterior.top
-      margin-left: 4
-      size: 20 60
-      text: >
-      @onClick: modules.ramirot_passe.pagina(1)
-
-    Label
-      id: paginaTexto
-      anchors.top: trilha.bottom
-      anchors.horizontalCenter: trilha.horizontalCenter
-      margin-top: 4
-      font: verdana-11px-rounded
-      color: #9a9a9a
-      text-auto-resize: true
-
-    Label
-      id: dica
-      anchors.top: paginaTexto.bottom
-      anchors.left: parent.left
-      anchors.right: resgatarTudo.left
-      margin-top: 14
-      margin-right: 10
-      font: verdana-11px-rounded
-      color: #9a9a9a
-      text: Verde = pronto para resgatar (clique). Passe o mouse para ver a recompensa. Itens vao para a Bolsa do Passe (caixa de entrada da Store).
-      text-wrap: true
-      height: 30
-
     UIButton
       id: resgatarTudo
-      anchors.top: paginaTexto.bottom
+      anchors.top: parent.top
       anchors.right: parent.right
-      margin-top: 12
       size: 160 28
       image-source: /ramirot_passe/btn_vip
       image-border-left: 24
@@ -543,6 +513,41 @@ PasseJanela < MainWindow
       $pressed:
         text-offset: 1 1
       @onClick: modules.ramirot_passe.resgatarTudo()
+
+    ScrollablePanel
+      id: blocos
+      anchors.top: nivelAtual.bottom
+      anchors.left: parent.left
+      anchors.right: rolagemRec.left
+      anchors.bottom: dica.top
+      margin-top: 14
+      margin-right: 4
+      margin-bottom: 6
+      vertical-scrollbar: rolagemRec
+      layout:
+        type: verticalBox
+        spacing: 8
+
+    VerticalScrollBar
+      id: rolagemRec
+      anchors.top: nivelAtual.bottom
+      anchors.bottom: dica.top
+      anchors.right: parent.right
+      margin-top: 14
+      margin-bottom: 6
+      step: 60
+      pixels-scroll: true
+
+    Label
+      id: dica
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      font: verdana-11px-rounded
+      color: #9a9a9a
+      text: Verde = pronto para resgatar (clique). Passe o mouse para ver a recompensa. Itens vao para a Bolsa do Passe (caixa de entrada da Store).
+      text-wrap: true
+      height: 28
 
   UIWidget
     id: caixaSaldo

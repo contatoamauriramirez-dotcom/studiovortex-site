@@ -130,31 +130,49 @@ local function pintarCaixa(caixa, info, trilha, nivel)
     end
 end
 
+local ALTURA_BLOCO = 182 + 8
+
+local function rolarParaNivelAtual()
+    local barra = filho('rolagemRec')
+    if not barra then return end
+    local bloco = math.floor(math.max(0, math.min(nivelDoJogador(), (dados.maxNivel or 30) - 1)) / POR_PAGINA)
+    barra:setValue(bloco * ALTURA_BLOCO)
+end
+
 local function desenharTrilha()
     if not janela then
         return
     end
-    local trilha = filho('trilha')
-    trilha:destroyChildren()
+    local blocos = filho('blocos')
+    if not blocos then return end
+    local rolagem = filho('rolagemRec')
+    local antes = rolagem and rolagem:getValue() or 0
+    blocos:destroyChildren()
     local total = dados.maxNivel or 30
-    local paginas = math.max(1, math.ceil(total / POR_PAGINA))
-    paginaAtual = math.max(1, math.min(paginas, paginaAtual))
-    local inicio = (paginaAtual - 1) * POR_PAGINA + 1
-    local fim = math.min(total, inicio + POR_PAGINA - 1)
-    for nivel = inicio, fim do
-        local n = dados.niveis[nivel]
-        if n then
-            local col = g_ui.createWidget('PasseColuna', trilha)
-            local rot = col:getChildById('nivel')
-            rot:setText('Nivel ' .. nivel)
-            rot:setColor(nivelDoJogador() >= nivel and '#ffd84a' or '#9a9a9a')
-            pintarCaixa(col:getChildById('gratis'), n.g, 'g', nivel)
-            pintarCaixa(col:getChildById('premium'), n.p, 'p', nivel)
+    local nivelJog = nivelDoJogador()
+    for inicio = 1, total, POR_PAGINA do
+        local fim = math.min(total, inicio + POR_PAGINA - 1)
+        local bloco = g_ui.createWidget('PasseBloco', blocos)
+        bloco:getChildById('titulo'):setText(string.format('Niveis %d a %d', inicio, fim))
+        local linha = bloco:getChildById('linha')
+        for nivel = inicio, fim do
+            local n = dados.niveis[nivel]
+            if n then
+                local col = g_ui.createWidget('PasseColuna', linha)
+                local rot = col:getChildById('nivel')
+                rot:setText('Nivel ' .. nivel)
+                rot:setColor(nivelJog >= nivel and '#ffd84a' or '#9a9a9a')
+                pintarCaixa(col:getChildById('gratis'), n.g, 'g', nivel)
+                pintarCaixa(col:getChildById('premium'), n.p, 'p', nivel)
+            end
         end
     end
-    filho('paginaTexto'):setText(string.format('Niveis %d a %d  (pagina %d de %d)', inicio, fim, paginaAtual, paginas))
-    filho('anterior'):setEnabled(paginaAtual > 1)
-    filho('proxima'):setEnabled(paginaAtual < paginas)
+    -- mantem a rolagem onde o jogador estava (ex.: depois de resgatar)
+    if rolagem then
+        scheduleEvent(function()
+            if janela and rolagem then rolagem:setValue(antes) end
+        end, 10)
+    end
 end
 
 -- icone (item do Tibia) de cada tipo de missao diaria
@@ -334,15 +352,19 @@ local function desenhar()
 end
 
 local function abrir()
+    local nova = false
     if not janela then
         janela = g_ui.createWidget('PasseJanela', rootWidget)
-        -- comeca na pagina do nivel atual
-        paginaAtual = math.floor(math.min(nivelDoJogador(), (dados.maxNivel or 30) - 1) / POR_PAGINA) + 1
+        nova = true
     end
     janela:show()
     janela:raise()
     janela:focus()
     desenhar()
+    if nova then
+        -- abre ja mostrando o bloco do nivel atual
+        scheduleEvent(rolarParaNivelAtual, 60)
+    end
 end
 
 local function aoReceber(protocol, opcode, buffer)
