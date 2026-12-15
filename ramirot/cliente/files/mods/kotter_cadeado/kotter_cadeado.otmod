@@ -1,0 +1,11 @@
+Module
+  name: kotter_cadeado
+  description: KotterOT - mostra um cadeado nos itens trancados
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1006
+  scripts: [ cadeado ]
+  @onLoad: init()
+  @onUnload: terminate()
