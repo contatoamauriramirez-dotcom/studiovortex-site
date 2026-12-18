@@ -126,7 +126,14 @@ PasseIcone < UIWidget
   $hover:
     background-color: #ffffff14
 
-  Item
+  UIWidget
+    id: brilhoIcone
+    size: 60 60
+    anchors.centerIn: parent
+    image-source: /ramirot_passe/icone_brilho_ouro
+    phantom: true
+
+  UIItem
     id: item
     size: 40 40
     anchors.centerIn: parent
@@ -614,7 +621,7 @@ PasseJanela < MainWindow
         image-source: /ramirot_passe/vit_brilho
         phantom: true
 
-      Item
+      UIItem
         id: vitItem
         size: 96 96
         anchors.centerIn: vitBrilho
@@ -631,7 +638,7 @@ PasseJanela < MainWindow
       Label
         id: vitXp
         anchors.centerIn: vitBrilho
-        font: sans-bold-16px
+        font: Verdana Bold-13px
         color: #7cfc7c
         text: XP
         text-auto-resize: true
@@ -671,7 +678,7 @@ PasseJanela < MainWindow
         anchors.left: vitTipo.left
         anchors.right: parent.right
         margin: 8 14 0 0
-        font: sans-bold-16px
+        font: Verdana Bold-13px
         color: #f4ecdc
         text-wrap: true
         text-auto-resize: true

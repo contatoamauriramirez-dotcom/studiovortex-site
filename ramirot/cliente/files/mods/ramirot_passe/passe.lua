@@ -174,6 +174,7 @@ local function desenharTrilha()
                 local info = d[t]
                 local w = no:getChildById(t == 'p' and 'premium' or 'gratis')
                 pintarIcone(w:getChildById('item'), w:getChildById('imagem'), w:getChildById('xp'), info.icone)
+                w:getChildById('brilhoIcone'):setImageSource(t == 'p' and '/ramirot_passe/icone_brilho_ouro' or '/ramirot_passe/icone_brilho_azul')
                 local est = estadoDe(info, t, nivel)
                 if est == 'pronto' then algumPronto = true end
                 w:getChildById('cadeado'):setVisible(est == 'vip')
