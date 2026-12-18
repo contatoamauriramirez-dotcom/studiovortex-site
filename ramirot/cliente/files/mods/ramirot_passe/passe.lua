@@ -69,9 +69,19 @@ local function resultado(ok, texto)
     end
 end
 
-local function pintarCaixa(caixa, info, trilha, nivel)
-    local texto, icone, feito = info.texto, info.icone, info.feito
-    local item, imagem, xp, estado = caixa:getChildById('item'), caixa:getChildById('imagem'), caixa:getChildById('xp'), caixa:getChildById('estado')
+local VISIVEIS = 9
+local inicioTrilha = nil
+local selecionado = nil -- { nivel = n, trilha = 'g' ou 'p' }
+
+-- 'feito', 'pronto', 'vip' (precisa do passe VIP), 'futuro'
+local function estadoDe(info, trilha, nivel)
+    if info.feito then return 'feito' end
+    if trilha == 'p' and not dados.premium then return 'vip' end
+    if nivelDoJogador() >= nivel then return 'pronto' end
+    return 'futuro'
+end
+
+local function pintarIcone(item, imagem, xp, icone)
     item:setVisible(false)
     imagem:setVisible(false)
     xp:setVisible(false)
@@ -84,95 +94,136 @@ local function pintarCaixa(caixa, info, trilha, nivel)
     else
         xp:setVisible(true)
     end
-
-    caixa:setImageSource(trilha == 'p' and '/ramirot_passe/slot_ouro' or '/ramirot_passe/slot_prata')
-    caixa:setBackgroundColor('#00000000')
-    local alcancou = nivelDoJogador() >= nivel
-    local liberado = trilha == 'g' or dados.premium
-    local tip = texto
-    if feito then
-        caixa:setBorderColor('#2c6b2c')
-        caixa:setOpacity(0.55)
-        estado:setText('resgatado')
-        estado:setColor('#7cfc7c')
-        tip = tip .. '\n(ja resgatado)'
-    elseif alcancou and liberado then
-        caixa:setBorderColor('#4cff4c')
-        caixa:setOpacity(1)
-        estado:setText('RESGATAR')
-        estado:setColor('#aaffaa')
-        tip = tip .. '\n(clique para resgatar)'
-    elseif alcancou and not liberado then
-        caixa:setBorderColor('#00000000')
-        caixa:setOpacity(1)
-        estado:setText('premium')
-        estado:setColor('#ffb000')
-        tip = tip .. '\n(compre o Passe Premium para liberar)'
-    else
-        caixa:setBorderColor('#00000000')
-        caixa:setOpacity(0.85)
-        estado:setText('nv ' .. nivel)
-        estado:setColor('#8a8a8a')
-        tip = tip .. '\n(chegue ao nivel ' .. nivel .. ')'
-    end
-    caixa:setTooltip(tip)
-    caixa.onClick = function()
-        if feito then
-            resultado(false, 'Voce ja resgatou: ' .. texto)
-        elseif not alcancou then
-            resultado(false, 'Chegue ao nivel ' .. nivel .. ' do passe para resgatar: ' .. texto)
-        elseif not liberado then
-            resultado(false, 'Essa recompensa e do Passe Premium.')
-        else
-            enviar('R;' .. nivel .. ';' .. trilha)
-        end
-        return true
-    end
 end
 
-local ALTURA_BLOCO = 182 + 8
+local function escolherPadrao()
+    local total = dados.maxNivel or 30
+    for n = 1, total do
+        local d = dados.niveis[n]
+        if d then
+            if estadoDe(d.g, 'g', n) == 'pronto' then return { nivel = n, trilha = 'g' } end
+            if estadoDe(d.p, 'p', n) == 'pronto' then return { nivel = n, trilha = 'p' } end
+        end
+    end
+    local n = math.min(total, nivelDoJogador() + 1)
+    return { nivel = math.max(1, n), trilha = 'p' }
+end
 
-local function rolarParaNivelAtual()
-    local barra = filho('rolagemRec')
-    if not barra then return end
-    local bloco = math.floor(math.max(0, math.min(nivelDoJogador(), (dados.maxNivel or 30) - 1)) / POR_PAGINA)
-    barra:setValue(bloco * ALTURA_BLOCO)
+local function desenharVitrine()
+    if not selecionado or not dados.niveis[selecionado.nivel] then
+        selecionado = escolherPadrao()
+    end
+    local n, t = selecionado.nivel, selecionado.trilha
+    local d = dados.niveis[n]
+    if not d then return end
+    local info = d[t]
+    pintarIcone(filho('vitItem'), filho('vitImagem'), filho('vitXp'), info.icone)
+    filho('vitTipo'):setText((t == 'p' and 'RECOMPENSA VIP' or 'RECOMPENSA GRATIS') .. '  -  NIVEL ' .. n)
+    filho('vitNome'):setText(info.texto)
+    local est = estadoDe(info, t, n)
+    local cad, rot, bt = filho('vitCadeado'), filho('vitEstado'), filho('vitResgatar')
+    cad:setVisible(est == 'vip')
+    bt:setVisible(est == 'pronto')
+    filho('vitBrilho'):setOpacity(est == 'futuro' and 0.45 or 1)
+    if est == 'feito' then
+        rot:setText('JA RESGATADO') rot:setColor('#7cfc7c')
+    elseif est == 'pronto' then
+        rot:setText('PRONTO PARA RESGATAR') rot:setColor('#7cfc7c')
+    elseif est == 'vip' then
+        rot:setText('PASSE VIP NECESSARIO') rot:setColor('#e8b860')
+    else
+        rot:setText('CHEGUE AO NIVEL ' .. n .. ' DO PASSE') rot:setColor('#9aa8b8')
+    end
+    bt.onClick = function()
+        enviar('R;' .. n .. ';' .. t)
+        return true
+    end
 end
 
 local function desenharTrilha()
     if not janela then
         return
     end
-    local blocos = filho('blocos')
-    if not blocos then return end
-    local rolagem = filho('rolagemRec')
-    local antes = rolagem and rolagem:getValue() or 0
-    blocos:destroyChildren()
+    local trilha = filho('trilha')
+    if not trilha then return end
     local total = dados.maxNivel or 30
-    local nivelJog = nivelDoJogador()
-    for inicio = 1, total, POR_PAGINA do
-        local fim = math.min(total, inicio + POR_PAGINA - 1)
-        local bloco = g_ui.createWidget('PasseBloco', blocos)
-        bloco:getChildById('titulo'):setText(string.format('Niveis %d a %d', inicio, fim))
-        local linha = bloco:getChildById('linha')
-        for nivel = inicio, fim do
-            local n = dados.niveis[nivel]
-            if n then
-                local col = g_ui.createWidget('PasseColuna', linha)
-                local rot = col:getChildById('nivel')
-                rot:setText('Nivel ' .. nivel)
-                rot:setColor(nivelJog >= nivel and '#ffd84a' or '#9a9a9a')
-                pintarCaixa(col:getChildById('gratis'), n.g, 'g', nivel)
-                pintarCaixa(col:getChildById('premium'), n.p, 'p', nivel)
+    local nj = nivelDoJogador()
+    local maxInicio = math.max(1, total - VISIVEIS + 1)
+    if not inicioTrilha then
+        inicioTrilha = nj - 3
+    end
+    inicioTrilha = math.max(1, math.min(maxInicio, inicioTrilha))
+    trilha:destroyChildren()
+    for nivel = inicioTrilha, math.min(total, inicioTrilha + VISIVEIS - 1) do
+        local d = dados.niveis[nivel]
+        if d then
+            local no = g_ui.createWidget('PasseNo', trilha)
+            local hex = no:getChildById('hex')
+            local num = hex:getChildById('numero')
+            num:setText(tostring(nivel))
+            if nivel <= nj then
+                hex:setImageSource('/ramirot_passe/hex_on') num:setColor('#e8fbff')
+            elseif nivel == nj + 1 then
+                hex:setImageSource('/ramirot_passe/hex_atual') num:setColor('#ffffff')
+            else
+                hex:setImageSource('/ramirot_passe/hex_off') num:setColor('#7f93a8')
             end
+            no:getChildById('linha'):setBackgroundColor(nivel <= nj and '#2ec4d6' or '#23405a')
+            local algumPronto = false
+            for _, t in ipairs({ 'p', 'g' }) do
+                local info = d[t]
+                local w = no:getChildById(t == 'p' and 'premium' or 'gratis')
+                pintarIcone(w:getChildById('item'), w:getChildById('imagem'), w:getChildById('xp'), info.icone)
+                local est = estadoDe(info, t, nivel)
+                if est == 'pronto' then algumPronto = true end
+                w:getChildById('cadeado'):setVisible(est == 'vip')
+                w:getChildById('ok'):setVisible(est == 'feito')
+                w:setOpacity((est == 'feito' and 0.45) or (est == 'futuro' and 0.8) or 1)
+                local sel = selecionado and selecionado.nivel == nivel and selecionado.trilha == t
+                w:setBorderColor(sel and '#f0c35a' or '#00000000')
+                w:setBackgroundColor(sel and '#f0c35a22' or '#00000000')
+                w:setTooltip(info.texto)
+                w.onClick = function()
+                    selecionado = { nivel = nivel, trilha = t }
+                    desenharTrilha()
+                    return true
+                end
+            end
+            no:getChildById('brilho'):setVisible(algumPronto)
         end
     end
-    -- mantem a rolagem onde o jogador estava (ex.: depois de resgatar)
-    if rolagem then
-        scheduleEvent(function()
-            if janela and rolagem then rolagem:setValue(antes) end
-        end, 10)
+    trilha.onMouseWheel = function(self, pos, dir)
+        mover(dir == MouseWheelUp and -1 or 1)
+        return true
     end
+    filho('setaEsq'):setEnabled(inicioTrilha > 1)
+    filho('setaDir'):setEnabled(inicioTrilha < maxInicio)
+
+    -- quantas recompensas estao prontas
+    local prontos = 0
+    for n = 1, total do
+        local d = dados.niveis[n]
+        if d then
+            if estadoDe(d.g, 'g', n) == 'pronto' then prontos = prontos + 1 end
+            if estadoDe(d.p, 'p', n) == 'pronto' then prontos = prontos + 1 end
+        end
+    end
+    local bt = filho('resgatarTudo')
+    bt:setText(prontos > 0 and ('Resgatar (' .. prontos .. ')') or 'Nada para resgatar')
+    bt:setEnabled(prontos > 0)
+
+    filho('circNumero'):setText(tostring(nj))
+    if nj >= total then
+        filho('xpTexto'):setText('Passe completo!')
+    else
+        filho('xpTexto'):setText(((dados.pontos or 0) % (dados.porNivel or 200)) .. ' / ' .. (dados.porNivel or 200) .. ' pontos para o nivel ' .. (nj + 1))
+    end
+    desenharVitrine()
+end
+
+function mover(delta)
+    inicioTrilha = (inicioTrilha or 1) + delta
+    desenharTrilha()
 end
 
 -- icone (item do Tibia) de cada tipo de missao diaria
@@ -312,7 +363,8 @@ local function desenhar()
 
     local nivel = nivelDoJogador()
     filho('numero'):setText(tostring(nivel))
-    filho('nivelAtual'):setText('Nivel ' .. nivel .. ' / ' .. (dados.maxNivel or 30) .. '   (' .. numero(dados.pontos) .. ' pontos)')
+    filho('vitTemporada'):setText(filho('temporada'):getText())
+    filho('vitDias'):setText((dados.dias or 0) .. ' dia(s) restantes')
     local barra = filho('barraNivel')
     local fill = barra:getChildById('enchimento')
     local pct
@@ -356,15 +408,14 @@ local function abrir()
     if not janela then
         janela = g_ui.createWidget('PasseJanela', rootWidget)
         nova = true
+        inicioTrilha = nil
+        selecionado = nil
     end
     janela:show()
     janela:raise()
     janela:focus()
     desenhar()
-    if nova then
-        -- abre ja mostrando o bloco do nivel atual
-        scheduleEvent(rolarParaNivelAtual, 60)
-    end
+
 end
 
 local function aoReceber(protocol, opcode, buffer)
