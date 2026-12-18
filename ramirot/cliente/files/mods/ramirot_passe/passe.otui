@@ -120,11 +120,7 @@ PasseBloco < UIWidget
 
 PasseIcone < UIWidget
   size: 50 50
-  border-width: 1
-  border-color: #00000000
   focusable: false
-  $hover:
-    background-color: #ffffff14
 
   UIWidget
     id: brilhoIcone
@@ -142,7 +138,7 @@ PasseIcone < UIWidget
 
   UIWidget
     id: imagem
-    size: 32 32
+    size: 36 36
     anchors.centerIn: parent
     phantom: true
     visible: false
@@ -630,7 +626,7 @@ PasseJanela < MainWindow
 
       UIWidget
         id: vitImagem
-        size: 72 72
+        size: 96 96
         anchors.centerIn: vitBrilho
         phantom: true
         visible: false

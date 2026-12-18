@@ -92,7 +92,8 @@ local function pintarIcone(item, imagem, xp, icone)
         imagem:setVisible(true)
         imagem:setImageSource('/ramirot_passe/moeda')
     else
-        xp:setVisible(true)
+        imagem:setVisible(true)
+        imagem:setImageSource('/ramirot_passe/xp_icone')
     end
 end
 
@@ -174,16 +175,21 @@ local function desenharTrilha()
                 local info = d[t]
                 local w = no:getChildById(t == 'p' and 'premium' or 'gratis')
                 pintarIcone(w:getChildById('item'), w:getChildById('imagem'), w:getChildById('xp'), info.icone)
-                w:getChildById('brilhoIcone'):setImageSource(t == 'p' and '/ramirot_passe/icone_brilho_ouro' or '/ramirot_passe/icone_brilho_azul')
                 local est = estadoDe(info, t, nivel)
                 if est == 'pronto' then algumPronto = true end
                 w:getChildById('cadeado'):setVisible(est == 'vip')
                 w:getChildById('ok'):setVisible(est == 'feito')
                 w:setOpacity((est == 'feito' and 0.45) or (est == 'futuro' and 0.8) or 1)
                 local sel = selecionado and selecionado.nivel == nivel and selecionado.trilha == t
-                w:setBorderColor(sel and '#f0c35a' or '#00000000')
-                w:setBackgroundColor(sel and '#f0c35a22' or '#00000000')
                 w:setTooltip(info.texto)
+                local brilho = w:getChildById('brilhoIcone')
+                if sel then
+                    brilho:setImageSource('/ramirot_passe/icone_brilho_sel')
+                    brilho:setSize({ width = 72, height = 72 })
+                else
+                    brilho:setImageSource(t == 'p' and '/ramirot_passe/icone_brilho_ouro' or '/ramirot_passe/icone_brilho_azul')
+                    brilho:setSize({ width = 60, height = 60 })
+                end
                 w.onClick = function()
                     selecionado = { nivel = nivel, trilha = t }
                     desenharTrilha()
