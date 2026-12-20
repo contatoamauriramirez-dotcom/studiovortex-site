@@ -103,7 +103,9 @@ MainWindow
 
     ScrollablePanel
       id: chatLista
-      anchors.fill: parent
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
       anchors.right: chatScroll.left
       margin: 4 2 4 6
       vertical-scrollbar: chatScroll
@@ -122,9 +124,9 @@ MainWindow
 
   Panel
     id: barraRapida
-    anchors.left: chatFundo.left
-    anchors.right: chatFundo.right
+    anchors.left: parent.left
     anchors.bottom: chatEntrada.top
+    width: 326
     margin-bottom: 4
     height: 32
     layout:
@@ -133,9 +135,9 @@ MainWindow
 
   TextEdit
     id: chatEntrada
-    anchors.left: chatFundo.left
-    anchors.right: chatFundo.right
+    anchors.left: parent.left
     anchors.bottom: parent.bottom
+    width: 326
     height: 20
     placeholder: Type here to chat
     placeholder-color: #8a8a8a
@@ -256,7 +258,8 @@ MainWindow
     id: buscaLimpar
     size: 18 18
     anchors.right: parent.right
-    anchors.verticalCenter: searchText.verticalCenter
+    anchors.bottom: setupPanel.top
+    margin-bottom: 4
     text: x
     color: #dcdcdc
     background-color: #2a2c30
