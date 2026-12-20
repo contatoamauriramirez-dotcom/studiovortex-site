@@ -38074,5 +38074,13 @@
   "firstspriteid": 280305,
   "lastspriteid": 280340,
   "area": 0
+ },
+ {
+  "type": "sprite",
+  "file": "sprites-kotter32-1.bmp.lzma",
+  "spritetype": 0,
+  "firstspriteid": 280629,
+  "lastspriteid": 280772,
+  "area": 0
  }
 ]

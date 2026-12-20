@@ -389,6 +389,17 @@ local function copyFilesRecursively(sourcePath, targetPath)
     end
 end
 
+-- KotterOT: quando o RamirOT_Bot do cliente e atualizado (kotter_versao.txt
+-- muda), os scripts do bot do jogador sao trocados pelos novos. As
+-- configuracoes salvas (pasta storage) nao sao apagadas.
+local function versaoDoBot(path)
+    local arquivo = path .. "/kotter_versao.txt"
+    if g_resources.fileExists(arquivo) then
+        return (g_resources.readFileContents(arquivo) or ""):gsub("%s+", "")
+    end
+    return ""
+end
+
 function createDefaultConfigs()
     local defaultConfigFiles = g_resources.listDirectoryFiles("default_configs", false, false)
     for _, configName in ipairs(defaultConfigFiles) do
@@ -399,6 +410,11 @@ function createDefaultConfigs()
                 return onError("Can't create directory: " .. targetDir)
             end
             copyFilesRecursively("default_configs/" .. configName, targetDir)
+        else
+            local nova = versaoDoBot("default_configs/" .. configName)
+            if nova ~= "" and nova ~= versaoDoBot(targetDir) then
+                copyFilesRecursively("default_configs/" .. configName, targetDir)
+            end
         end
     end
 end

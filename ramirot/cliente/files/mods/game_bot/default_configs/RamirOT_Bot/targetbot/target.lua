@@ -35,6 +35,66 @@ end
 
 local oldTibia = g_game.getClientVersion() < 960
 
+-- KotterOT: monstros que o bot nao consegue alcancar (atras de parede etc.)
+-- ficam ignorados por um tempo e o cavebot segue a rota.
+local IGNORAR_POR = 30000 -- ms
+local SEM_PROGRESSO = 5000 -- ms atacando sem dano e sem chegar perto
+local inalcancaveis = {}
+local alvoAtual = { id = 0, desde = 0, hp = 100, dist = 99, ultimoProgresso = 0 }
+
+local function distancia(a, b)
+  return math.max(math.abs(a.x - b.x), math.abs(a.y - b.y))
+end
+
+local function temCaminho(pos, cpos)
+  if distancia(pos, cpos) <= 1 then return true end
+  return findPath(pos, cpos, 12, {ignoreLastCreature=true, ignoreCreatures=true, precision=1}) ~= nil
+end
+
+local function enxerga(pos, cpos)
+  local ok, res = pcall(function() return g_map.isSightClear(pos, cpos) end)
+  return not ok or res
+end
+
+local function alcancavel(pos, creature)
+  local cpos = creature:getPosition()
+  if not cpos or cpos.z ~= pos.z then return false end
+  return temCaminho(pos, cpos) or enxerga(pos, cpos)
+end
+
+local function ignorado(creature)
+  local ate = inalcancaveis[creature:getId()]
+  if ate and ate > now then return true end
+  if ate then inalcancaveis[creature:getId()] = nil end
+  return false
+end
+
+local function vigiarAlvo(creature)
+  local pos = player:getPosition()
+  local cpos = creature:getPosition()
+  local hp = creature:getHealthPercent()
+  local d = distancia(pos, cpos)
+  if alvoAtual.id ~= creature:getId() then
+    alvoAtual = { id = creature:getId(), desde = now, hp = hp, dist = d, ultimoProgresso = now }
+    return false
+  end
+  if hp < alvoAtual.hp or d < alvoAtual.dist or d <= 1 then
+    alvoAtual.hp = math.min(alvoAtual.hp, hp)
+    alvoAtual.dist = math.min(alvoAtual.dist, d)
+    alvoAtual.ultimoProgresso = now
+    return false
+  end
+  if now - alvoAtual.ultimoProgresso >= SEM_PROGRESSO and (not temCaminho(pos, cpos) or not enxerga(pos, cpos)) then
+    inalcancaveis[creature:getId()] = now + IGNORAR_POR
+    alvoAtual = { id = 0, desde = 0, hp = 100, dist = 99, ultimoProgresso = 0 }
+    if g_game.isAttacking() and g_game.getAttackingCreature() == creature then
+      g_game.cancelAttack()
+    end
+    return true
+  end
+  return false
+end
+
 -- main loop, controlled by config
 targetbotMacro = macro(100, function()
   local pos = player:getPosition()
@@ -58,7 +118,8 @@ targetbotMacro = macro(100, function()
     local hppc = creature:getHealthPercent()
     if hppc and hppc > 0 then
       local path = findPath(player:getPosition(), creature:getPosition(), 7, {ignoreLastCreature=true, ignoreNonPathable=true, ignoreCost=true, ignoreCreatures=true})
-      if creature:isMonster() and (oldTibia or creature:getType() < 3) and path then
+      if creature:isMonster() and (oldTibia or creature:getType() < 3) and path
+        and not ignorado(creature) and alcancavel(player:getPosition(), creature) then
         local params = TargetBot.Creature.calculateParams(creature, path) -- return {craeture, config, danger, priority}
         dangerLevel = dangerLevel + params.danger
         if params.priority > 0 then
@@ -85,6 +146,9 @@ targetbotMacro = macro(100, function()
   dangerValue = dangerLevel
 
   ui.danger.right:setText(dangerLevel)
+  if highestPriorityParams and not isInPz() and vigiarAlvo(highestPriorityParams.creature) then
+    highestPriorityParams = nil
+  end
   if highestPriorityParams and not isInPz() then
     ui.target.right:setText(highestPriorityParams.creature:getName())
     ui.config.right:setText(highestPriorityParams.config.name)

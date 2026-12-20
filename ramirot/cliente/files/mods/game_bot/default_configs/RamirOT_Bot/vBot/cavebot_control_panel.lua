@@ -61,3 +61,36 @@ local backOffline = UI.Button("Offline", function(widget)
     storage.caveBot.backOffline = true
     print("[CaveBot] Going back to city on next supply check and going to label 'toOfflineTraining' on depositer action.")
 end, panel.buttons)
+
+-- [[ KOTTEROT: ATALHO PARA LIGAR/DESLIGAR O CAVEBOT ]] --
+if type(storage.atalhoCaveBot) ~= "string" or storage.atalhoCaveBot:len() == 0 then
+  storage.atalhoCaveBot = "Ctrl+Shift+C"
+end
+
+UI.Label("Atalho liga/desliga CaveBot:", panel)
+UI.TextEdit(storage.atalhoCaveBot, function(widget, text)
+  storage.atalhoCaveBot = text
+end, panel)
+
+local function avisoCaveBot(texto)
+  local tm = modules.game_textmessage
+  if tm and tm.displayGameMessage then
+    pcall(tm.displayGameMessage, texto)
+  end
+end
+
+onKeyDown(function(keys)
+  if keys ~= storage.atalhoCaveBot then return end
+  if modules.game_console and modules.game_console.consoleTextEdit
+    and modules.game_console.consoleTextEdit:isFocused()
+    and modules.game_console.consoleTextEdit:getText():len() > 0 then
+    return
+  end
+  if CaveBot.isOn() then
+    CaveBot.setOff()
+    avisoCaveBot("CaveBot DESLIGADO")
+  else
+    CaveBot.setOn()
+    avisoCaveBot("CaveBot LIGADO")
+  end
+end)

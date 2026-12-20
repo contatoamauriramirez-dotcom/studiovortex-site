@@ -23,7 +23,7 @@ end
 
 UI.Label("Eatable items:")
 if type(storage.foodItems) ~= "table" then
-  storage.foodItems = {3582, 3577}
+  storage.foodItems = {30088, 3582, 3577}
 end
 
 local foodContainer = UI.Container(function(widget, items)
@@ -32,17 +32,41 @@ end, true)
 foodContainer:setHeight(100)
 foodContainer:setItems(storage.foodItems)
 
-macro(15000, "Eat Food", function()
-  if player:getRegenerationTime() > 400 or not storage.foodItems[1] then return end
-  -- search for food in containers
+-- KotterOT: a Kotter Food (30088) sempre conta como comida
+local KOTTER_FOOD = 30088
+local function idDaComida(v)
+  if type(v) == "table" then return v.id end
+  return tonumber(v)
+end
+local function ehComida(id)
+  if id == KOTTER_FOOD then return true end
+  for _, v in ipairs(storage.foodItems or {}) do
+    if idDaComida(v) == id then return true end
+  end
+  return false
+end
+
+macro(5000, "Eat Food", function()
+  if player:getRegenerationTime() > 400 then return end
+  -- procura comida nas mochilas abertas (Kotter Food primeiro)
+  local achada = nil
   for _, container in pairs(g_game.getContainers()) do
     for __, item in ipairs(container:getItems()) do
-      for i, foodItem in ipairs(storage.foodItems) do
-        if item:getId() == foodItem.id then
-          return g_game.use(item)
-        end
+      local id = item:getId()
+      if id == KOTTER_FOOD then
+        return g_game.use(item)
+      end
+      if not achada and ehComida(id) then
+        achada = item
       end
     end
+  end
+  if achada then
+    return g_game.use(achada)
+  end
+  -- sem mochila aberta: usa pelo id (como uma hotkey)
+  if findItem and findItem(KOTTER_FOOD) then
+    return g_game.useInventoryItem(KOTTER_FOOD)
   end
 end)
 UI.Separator()
