@@ -109,10 +109,10 @@ MainWindow
       anchors.right: chatScroll.left
       margin: 4 2 4 6
       vertical-scrollbar: chatScroll
+      inverted-scroll: true
       layout:
         type: verticalBox
         align-bottom: true
-        fit-children: true
 
     VerticalScrollBar
       id: chatScroll
