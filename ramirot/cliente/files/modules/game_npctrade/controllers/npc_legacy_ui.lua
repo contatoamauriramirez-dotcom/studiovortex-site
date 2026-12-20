@@ -1126,7 +1126,11 @@ local function vendaTudoResposta(protocol, opcode, buffer)
         removeEvent(vendaEspera)
         vendaEspera = nil
     end
-    local tipo, a, b = (buffer or ''):match('^(%a);?([^;]*);?(.*)$')
+    local tipo, a, b, info = (buffer or ''):match('^(%a);?([^;]*);?([^;]*);?(.*)$')
+    if tipo == 'R' and (tonumber(a) or 0) == 0 and info and info ~= '' then
+        g_logger.info('[SellAll] nada vendido: ' .. info)
+        modules.game_textmessage.displayFailureMessage('Sell All: nada vendido (' .. info .. ')')
+    end
     if tipo == 'R' then
         vendendo = false
         if vendaJanela then
