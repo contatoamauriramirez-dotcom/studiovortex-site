@@ -86,8 +86,21 @@ local function pintarIcone(item, imagem, xp, icone)
     imagem:setVisible(false)
     xp:setVisible(false)
     if icone:sub(1, 2) == 'i:' then
+        -- imagem em alta (96x96) so para a janela do passe; no jogo o item segue normal
+        local id = tonumber(icone:sub(3)) or 0
+        local hd = '/ramirot_passe/hd/' .. id
+        if g_resources.fileExists(hd .. '.png') then
+            imagem:setVisible(true)
+            imagem:setImageSource(hd)
+            imagem:setImageSmooth(true)
+            return
+        end
         item:setVisible(true)
-        item:setItemId(tonumber(icone:sub(3)) or 0)
+        item:setItemId(id)
+    elseif icone:sub(1, 2) == 'h:' then
+        imagem:setVisible(true)
+        imagem:setImageSource('/ramirot_passe/hd/' .. icone:sub(3))
+        imagem:setImageSmooth(true)
     elseif icone == 'c' then
         imagem:setVisible(true)
         imagem:setImageSource('/ramirot_passe/moeda')

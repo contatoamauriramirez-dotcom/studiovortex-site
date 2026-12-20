@@ -56,7 +56,7 @@ local ARMAS_EXERCISE = {
 }
 local BONECOS = { [28558] = true, [28559] = true, [28560] = true, [28561] = true, [28562] = true, [28563] = true, [28564] = true, [28565] = true }
 
-local COMIDAS = { 3725, 3582, 3577, 3600, 3607, 3731, 3723, 3592, 3601, 3578, 3583, 3585, 3589, 3606, 8010, 23535 }
+local COMIDAS = { 30088, 3725, 3582, 3577, 3600, 3607, 3731, 3723, 3592, 3601, 3578, 3583, 3585, 3589, 3606, 8010, 23535 }
 local FACA, ESTACA = 5908, 5942
 local ESFOLAR = { ['minotaur'] = true, ['minotaur archer'] = true, ['minotaur guard'] = true, ['minotaur mage'] = true,
     ['dragon'] = true, ['dragon lord'] = true, ['lizard sentinel'] = true, ['lizard snakecharmer'] = true, ['lizard templar'] = true,
