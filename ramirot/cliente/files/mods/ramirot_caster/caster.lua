@@ -1492,7 +1492,7 @@ function escolherModoAlvo()
     local atual = preset().modoAlvo or 'A'
     for _, m in ipairs(MODOS_ALVO) do
         local letra, texto = m[1], m[2]
-        menu:addOption((letra == atual and '> ' or '   ') .. letra, function()
+        menu:addOption((letra == atual and '> ' or '   ') .. letra .. '  -  ' .. texto, function()
             preset().modoAlvo = letra
             salvar()
             atualizarModoAlvo()

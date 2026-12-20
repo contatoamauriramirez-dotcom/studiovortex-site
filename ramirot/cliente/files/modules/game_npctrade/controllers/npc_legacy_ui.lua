@@ -935,27 +935,20 @@ local function itensDaVenda()
 end
 
 local function itensDaLista()
-    -- BlackList: tudo que este NPC compra + o que ja estiver bloqueado
-    local lista, visto = {}, {}
+    -- BlackList: so os itens que o jogador marcou para nao vender
+    local nomes = {}
     for _, item in pairs(tradeItems[SELL] or {}) do
         local id = item.ptr and item.ptr:getId()
-        if id and not visto[id] then
-            visto[id] = true
-            lista[#lista + 1] = { id = id, nome = item.name, qtd = playerItems[id] or 0, preco = item.price or 0, bloqueado = kotterNaoVenderBloqueado(id) }
+        if id then
+            nomes[id] = { nome = item.name, preco = item.price or 0 }
         end
     end
+    local lista = {}
     for id in pairs(KOTTER_NAO_VENDER) do
-        if not visto[id] then
-            visto[id] = true
-            lista[#lista + 1] = { id = id, nome = 'item ' .. id, qtd = playerItems[id] or 0, preco = 0, bloqueado = true }
-        end
+        local n = nomes[id]
+        lista[#lista + 1] = { id = id, nome = n and n.nome or ('item ' .. id), qtd = playerItems[id] or 0, preco = n and n.preco or 0, bloqueado = true }
     end
-    table.sort(lista, function(a, b)
-        if a.bloqueado ~= b.bloqueado then
-            return a.bloqueado
-        end
-        return a.nome < b.nome
-    end)
+    table.sort(lista, function(x, y) return x.nome < y.nome end)
     return lista
 end
 
@@ -1008,7 +1001,7 @@ local function desenharVendaTudo()
 
     local vazio = vendaJanela:getChildById('vazio')
     if #itens == 0 then
-        vazio:setText(vendaAbaAtual == 'vender' and tr('Nada para vender a este NPC.') or tr('Este NPC nao compra nenhum item.'))
+        vazio:setText(vendaAbaAtual == 'vender' and tr('Nada para vender a este NPC.') or tr('BlackList vazia. Clique num item da aba Sell All para nao vender.'))
         vazio:setVisible(true)
     else
         vazio:setVisible(false)
@@ -1017,7 +1010,7 @@ local function desenharVendaTudo()
     local botao = vendaJanela:getChildById('botaoVender')
     botao:setVisible(vendaAbaAtual == 'vender')
     botao:setEnabled(not vendendo and #venda > 0)
-    vendaJanela:getChildById('dica'):setText(vendaAbaAtual == 'vender' and tr('Clique num item para nao vender') or tr('Itens com X nunca sao vendidos. Clique para marcar/desmarcar'))
+    vendaJanela:getChildById('dica'):setText(vendaAbaAtual == 'vender' and tr('Clique num item para nao vender') or tr('Clique num item para voltar a vender'))
     if not vendendo then
         local p = vendaJanela:getChildById('progresso')
         p:setPercent(0)

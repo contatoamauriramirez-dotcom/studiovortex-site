@@ -144,7 +144,8 @@ local function atualizar()
 end
 
 function init()
-    vigia = cycleEvent(atualizar, 300)
+    -- a barra em cima do chat foi tirada: os botoes ficam so na janela do NPC
+    -- (KotterNpcBotoesCriar, chamado pela janela de trade)
 end
 
 function terminate()
