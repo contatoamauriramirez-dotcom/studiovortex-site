@@ -42,6 +42,7 @@ local cancelNextRelease = nil
 
 function controllerNpcTrader:legacy_init()
     kotterNaoVenderRegistrar()
+    kotterVendaRegistrar()
     npcWindow = g_ui.displayUI('/game_npctrade/templates/npctrade_legacy')
     npcWindow:setVisible(false)
 
@@ -75,6 +76,7 @@ function controllerNpcTrader:legacy_init()
     radioTabs.onSelectionChange = onTradeTypeChange
 
     cancelNextRelease = false
+    kotterChatIniciar()
 
     -- KotterOT: digitar um numero no teclado ja escolhe a quantidade
     local digitado, ultimoDigito = '', 0
@@ -117,7 +119,117 @@ function controllerNpcTrader:legacy_init()
     initialized = true
 end
 
+-- =====================================================================
+--  KotterOT: janela do NPC estilo RubinOT (conversa + botoes rapidos + loja)
+-- =====================================================================
+local npcNomeAtual = nil
+local MAX_LINHAS = 60
+
+function kotterChatLinha(texto, cor)
+    if not npcWindow then
+        return
+    end
+    local lista = npcWindow:recursiveGetChildById('chatLista')
+    if not lista then
+        return
+    end
+    local l = g_ui.createWidget('NpcChatLinha', lista)
+    l:setText(os.date('%H:%M:%S') .. ' ' .. texto)
+    if cor then
+        l:setColor(cor)
+    end
+    while lista:getChildCount() > MAX_LINHAS do
+        lista:getFirstChild():destroy()
+    end
+    scheduleEvent(function()
+        local barra = npcWindow and npcWindow:recursiveGetChildById('chatScroll')
+        if barra then
+            barra:setValue(barra:getMaximum())
+        end
+    end, 30)
+end
+
+local function kotterFalarNpc(texto)
+    local c = modules.game_console
+    local tab = c and c.getTab and c.getTab('NPCs') or nil
+    if c and tab and c.sendMessage then
+        c.sendMessage(texto, tab)
+    else
+        g_game.talk(texto)
+    end
+end
+
+function kotterFalarNpcJanela(texto)
+    kotterFalarNpc(texto)
+    kotterChatLinha(g_game.getCharacterName() .. ': ' .. texto, '#9fd0ff')
+end
+
+local function kotterAoFalar(nome, nivel, modo, texto)
+    if modo == MessageModes.NpcFrom or modo == MessageModes.NpcFromStartBlock then
+        if nome and nome ~= '' and nome ~= npcNomeAtual then
+            npcNomeAtual = nome
+            if npcWindow then
+                npcWindow:setText(nome)
+                kotterAtualizarRetrato()
+            end
+        end
+        kotterChatLinha(nome .. ': ' .. texto, '#5ff7f7')
+    end
+end
+
+function kotterAtualizarRetrato()
+    local retrato = npcWindow and npcWindow:getChildById('npcRetrato')
+    if not retrato or not npcNomeAtual then
+        return
+    end
+    local player = g_game.getLocalPlayer()
+    if not player then
+        return
+    end
+    for _, criatura in ipairs(g_map.getSpectators(player:getPosition(), false)) do
+        if criatura:getName() == npcNomeAtual then
+            retrato:setCreature(criatura)
+            return
+        end
+    end
+end
+
+function kotterChatIniciar()
+    connect(g_game, { onTalk = kotterAoFalar })
+    local entrada = npcWindow:recursiveGetChildById('chatEntrada')
+    if entrada then
+        entrada.onKeyPress = function(widget, keyCode)
+            if keyCode == KeyEnter or keyCode == KeyReturn then
+                local t = widget:getText()
+                if t ~= '' then
+                    kotterFalarNpcJanela(t)
+                    widget:clearText()
+                end
+                return true
+            end
+            return false
+        end
+    end
+    local barra = npcWindow:recursiveGetChildById('barraRapida')
+    if barra and KotterNpcBotoesCriar then
+        KotterNpcBotoesCriar(barra, kotterFalarNpcJanela)
+    elseif barra then
+        -- o mod dos botoes pode carregar depois: tenta de novo
+        scheduleEvent(function()
+            if KotterNpcBotoesCriar and barra:getChildCount() == 0 then
+                KotterNpcBotoesCriar(barra, kotterFalarNpcJanela)
+            end
+        end, 2000)
+    end
+end
+
+function kotterChatParar()
+    disconnect(g_game, { onTalk = kotterAoFalar })
+end
+
 function controllerNpcTrader:legacy_terminate()
+    kotterChatParar()
+    kotterVendaSoltar()
     kotterNaoVenderSoltar()
     initialized = false
     if npcWindow then
@@ -138,6 +250,14 @@ function controllerNpcTrader:legacy_show()
             radioTabs:selectWidget(sellTab)
         end
 
+        if npcNomeAtual then
+            npcWindow:setText(npcNomeAtual)
+        end
+        kotterAtualizarRetrato()
+        local barraR = npcWindow:recursiveGetChildById('barraRapida')
+        if barraR and barraR:getChildCount() == 0 and KotterNpcBotoesCriar then
+            KotterNpcBotoesCriar(barraR, kotterFalarNpcJanela)
+        end
         npcWindow:show()
         npcWindow:raise()
         npcWindow:focus()
@@ -145,6 +265,10 @@ function controllerNpcTrader:legacy_show()
 end
 
 function controllerNpcTrader:legacy_hide()
+    local lista = npcWindow and npcWindow:recursiveGetChildById('chatLista')
+    if lista then
+        lista:destroyChildren()
+    end
     if npcWindow then
         npcWindow:hide()
     end
@@ -186,7 +310,7 @@ function onTradeTypeChange(radioTabs, selected, deselected)
     ignoreCapacity:setVisible(currentTradeType == BUY)
     ignoreEquipped:setVisible(currentTradeType == SELL)
     showAllItems:setVisible(currentTradeType == SELL)
-    sellAllButton:setVisible(currentTradeType == SELL)
+    sellAllButton:setVisible(true)
     local nvb = npcWindow:recursiveGetChildById('naoVenderButton')
     if nvb then nvb:setVisible(currentTradeType == SELL) end
 
@@ -265,14 +389,9 @@ end
 
 function setShowWeight(state)
     showWeight = state
-    weightDesc:setVisible(state)
-    weightLabel:setVisible(state)
 end
 
 function setShowYourCapacity(state)
-    capacityDesc:setVisible(state)
-    capacityLabel:setVisible(state)
-    ignoreCapacity:setVisible(state)
 end
 
 function clearSelectedItem()
@@ -532,16 +651,13 @@ function refreshTradeItems()
         local itemBox = g_ui.createWidget('NPCItemBox', itemsPanel)
         itemBox.item = item
 
-        local text = ''
-        local name = item.name
-        text = text .. name
+        -- estilo RubinOT: "nome" e embaixo "Price: 950, 1.70"
+        local text = item.name .. '\nPrice: ' .. tostring(item.price)
         if showWeight then
-            local weight = string.format('%.2f', item.weight) .. ' ' .. WEIGHT_UNIT
-            text = text .. '\n' .. weight
+            text = text .. ', ' .. string.format('%.2f', item.weight)
         end
-        local price = formatCurrency(item.price)
-        text = text .. '\n' .. price
         itemBox:setText(text)
+        itemBox:setTooltip(string.format('%s\n%s gold  -  %.2f %s', item.name, tostring(item.price), item.weight, WEIGHT_UNIT))
 
         local itemWidget = itemBox:getChildById('item')
         itemWidget:setItem(item.ptr)
@@ -657,6 +773,9 @@ function onPlayerGoods(money, items)
     end
 
     refreshPlayerGoods()
+    if vendaTudoConfirmada then
+        vendaTudoConfirmada()
+    end
 end
 
 function onFreeCapacityChange(localPlayer, freeCapacity, oldFreeCapacity)
@@ -786,6 +905,7 @@ end
 local vendaJanela = nil
 local vendaAbaAtual = 'vender'
 local vendendo = false
+local vendaFila, vendaPos, vendaTotal, vendaEvento = {}, 0, 0, nil
 
 local function formatarGold(n)
     local s = tostring(math.floor(n or 0))
@@ -815,14 +935,27 @@ local function itensDaVenda()
 end
 
 local function itensDaLista()
-    local lista = {}
-    for id in pairs(KOTTER_NAO_VENDER) do
-        local data = getTradeItemData(id, SELL)
-        local nome = data and data.name or ('item ' .. id)
-        local qtd = playerItems[id] or 0
-        lista[#lista + 1] = { id = id, nome = nome, qtd = qtd, preco = data and data.price or 0 }
+    -- BlackList: tudo que este NPC compra + o que ja estiver bloqueado
+    local lista, visto = {}, {}
+    for _, item in pairs(tradeItems[SELL] or {}) do
+        local id = item.ptr and item.ptr:getId()
+        if id and not visto[id] then
+            visto[id] = true
+            lista[#lista + 1] = { id = id, nome = item.name, qtd = playerItems[id] or 0, preco = item.price or 0, bloqueado = kotterNaoVenderBloqueado(id) }
+        end
     end
-    table.sort(lista, function(a, b) return a.nome < b.nome end)
+    for id in pairs(KOTTER_NAO_VENDER) do
+        if not visto[id] then
+            visto[id] = true
+            lista[#lista + 1] = { id = id, nome = 'item ' .. id, qtd = playerItems[id] or 0, preco = 0, bloqueado = true }
+        end
+    end
+    table.sort(lista, function(a, b)
+        if a.bloqueado ~= b.bloqueado then
+            return a.bloqueado
+        end
+        return a.nome < b.nome
+    end)
     return lista
 end
 
@@ -857,9 +990,12 @@ local function desenharVendaTudo()
         if vendaAbaAtual == 'vender' then
             marca:setImageSource('/game_npctrade/assets/images/venda_check')
             cel:setTooltip(string.format('%s\n%dx por %s gold = %s gold\nClique: colocar na BlackList (nao vender)', v.nome, v.qtd, formatarGold(v.preco), formatarGold(v.preco * v.qtd)))
-        else
+        elseif v.bloqueado then
             marca:setImageSource('/game_npctrade/assets/images/venda_x')
             cel:setTooltip(string.format('%s\nNa BlackList: nunca e vendido\nClique: tirar da BlackList', v.nome))
+        else
+            w:setOpacity(0.35)
+            cel:setTooltip(string.format('%s (%s gold)\nClique: colocar na BlackList', v.nome, formatarGold(v.preco)))
         end
         cel.onClick = function()
             if vendendo then
@@ -872,7 +1008,7 @@ local function desenharVendaTudo()
 
     local vazio = vendaJanela:getChildById('vazio')
     if #itens == 0 then
-        vazio:setText(vendaAbaAtual == 'vender' and tr('Nada para vender a este NPC.') or tr('BlackList vazia. Clique num item da aba Sell All para bloquear.'))
+        vazio:setText(vendaAbaAtual == 'vender' and tr('Nada para vender a este NPC.') or tr('Este NPC nao compra nenhum item.'))
         vazio:setVisible(true)
     else
         vazio:setVisible(false)
@@ -881,7 +1017,7 @@ local function desenharVendaTudo()
     local botao = vendaJanela:getChildById('botaoVender')
     botao:setVisible(vendaAbaAtual == 'vender')
     botao:setEnabled(not vendendo and #venda > 0)
-    vendaJanela:getChildById('dica'):setText(vendaAbaAtual == 'vender' and tr('Clique num item para nao vender') or tr('Clique num item para voltar a vender'))
+    vendaJanela:getChildById('dica'):setText(vendaAbaAtual == 'vender' and tr('Clique num item para nao vender') or tr('Itens com X nunca sao vendidos. Clique para marcar/desmarcar'))
     if not vendendo then
         local p = vendaJanela:getChildById('progresso')
         p:setPercent(0)
@@ -912,55 +1048,148 @@ end
 
 function fecharVendaTudo()
     vendendo = false
+    if vendaEvento then
+        removeEvent(vendaEvento)
+        vendaEvento = nil
+    end
     if vendaJanela then
         vendaJanela:destroy()
         vendaJanela = nil
     end
 end
 
--- vende tudo da aba Sell All, uma venda por vez (sem derrubar o personagem)
-function vendaTudoVender()
-    if vendendo or not vendaJanela then
+-- vende tudo da aba Sell All: um pacote por vez, o proximo so sai depois que o
+-- servidor confirma a venda (atualizacao dos itens), entao nao trava nem derruba
+
+local function vendaTudoProximo()
+    if vendaEvento then
+        removeEvent(vendaEvento)
+        vendaEvento = nil
+    end
+    if not vendendo then
         return
     end
-    local venda = itensDaVenda()
-    if #venda == 0 then
+    if not g_game.isOnline() or not isTradingLegacy() or vendaPos >= vendaTotal then
+        vendendo = false
+        vendaFila = {}
+        desenharVendaTudo()
         return
     end
-    local maximo = g_game.getFeature(GameDoubleShopSellAmount) and 10000 or 100
-    local fila = {}
-    for _, v in ipairs(venda) do
-        local resta = v.qtd
-        while resta > 0 do
-            local q = math.min(resta, maximo)
-            fila[#fila + 1] = { ptr = v.ptr, qtd = q }
-            resta = resta - q
-        end
-    end
-    vendendo = true
+    vendaPos = vendaPos + 1
+    local item = vendaFila[vendaPos]
     local ignorar = true
     if ignoreEquipped then
         ignorar = ignoreEquipped:isChecked()
     end
-    local total = #fila
-    for i, item in ipairs(fila) do
-        scheduleEvent(function()
-            if not vendendo or not g_game.isOnline() or not isTradingLegacy() then
-                return
-            end
-            g_game.sellItem(item.ptr, item.qtd, ignorar)
-            if vendaJanela then
-                local p = vendaJanela:getChildById('progresso')
-                p:setPercent(math.floor(i * 100 / total))
-                p:setText(string.format('%s  %d / %d', tr('Sale Progress'), i, total))
-            end
-            if i == total then
-                scheduleEvent(function()
-                    vendendo = false
-                    desenharVendaTudo()
-                end, 600)
-            end
-        end, (i - 1) * 40)
+    g_game.sellItem(item.ptr, item.qtd, ignorar)
+    if vendaJanela then
+        local p = vendaJanela:getChildById('progresso')
+        p:setPercent(math.floor(vendaPos * 100 / vendaTotal))
+        p:setText(string.format('%s  %d / %d', tr('Sale Progress'), vendaPos, vendaTotal))
     end
-    desenharVendaTudo()
+    -- se o servidor nao responder, segue sozinho depois de 500 ms
+    vendaEvento = scheduleEvent(vendaTudoProximo, 500)
+end
+
+-- chamado quando o servidor manda os itens atualizados depois de cada venda
+function vendaTudoConfirmada()
+    if vendendo and vendaEvento then
+        removeEvent(vendaEvento)
+        vendaEvento = scheduleEvent(vendaTudoProximo, 60)
+    end
+end
+
+-- Sell All de uma vez: o servidor vende tudo numa tacada so (opcode 86).
+-- Se o servidor nao conseguir (loja especial), cai na venda item por item.
+local OPCODE_VENDA = 86
+local vendaEspera = nil
+
+local function vendaTudoItemPorItem()
+    local venda = itensDaVenda()
+    if #venda == 0 then
+        vendendo = false
+        desenharVendaTudo()
+        return
+    end
+    local maximo = g_game.getFeature(GameDoubleShopSellAmount) and 10000 or 100
+    vendaFila = {}
+    for _, v in ipairs(venda) do
+        local resta = v.qtd
+        while resta > 0 do
+            local q = math.min(resta, maximo)
+            vendaFila[#vendaFila + 1] = { ptr = v.ptr, qtd = q }
+            resta = resta - q
+        end
+    end
+    vendaPos, vendaTotal = 0, #vendaFila
+    vendaTudoProximo()
+end
+
+local function vendaTudoResposta(protocol, opcode, buffer)
+    if not vendendo or vendaFila[1] then
+        return
+    end
+    if vendaEspera then
+        removeEvent(vendaEspera)
+        vendaEspera = nil
+    end
+    local tipo, a, b = (buffer or ''):match('^(%a);?([^;]*);?(.*)$')
+    if tipo == 'R' then
+        vendendo = false
+        if vendaJanela then
+            local p = vendaJanela:getChildById('progresso')
+            p:setPercent(100)
+            p:setText(string.format('%s  -  %s itens, %s gold', tr('Sale Progress'), a or '0', formatarGold(tonumber(b) or 0)))
+            vendaJanela:getChildById('valor'):setText(formatarGold(tonumber(b) or 0))
+            vendaJanela:getChildById('botaoVender'):setEnabled(false)
+        end
+        scheduleEvent(function()
+            if not vendendo then
+                desenharVendaTudo()
+            end
+        end, 1500)
+    else
+        vendaTudoItemPorItem()
+    end
+end
+
+function kotterVendaRegistrar()
+    pcall(function() ProtocolGame.unregisterExtendedOpcode(OPCODE_VENDA) end)
+    ProtocolGame.registerExtendedOpcode(OPCODE_VENDA, vendaTudoResposta)
+end
+
+function kotterVendaSoltar()
+    pcall(function() ProtocolGame.unregisterExtendedOpcode(OPCODE_VENDA) end)
+end
+
+function vendaTudoVender()
+    if vendendo or not vendaJanela then
+        return
+    end
+    if #itensDaVenda() == 0 then
+        return
+    end
+    vendendo = true
+    vendaFila = {}
+    vendaPos, vendaTotal = 0, 0
+    local p = vendaJanela:getChildById('progresso')
+    p:setPercent(50)
+    p:setText(tr('Sale Progress') .. '  ...')
+    vendaJanela:getChildById('botaoVender'):setEnabled(false)
+    local ignorar = true
+    if ignoreEquipped then
+        ignorar = ignoreEquipped:isChecked()
+    end
+    local proto = g_game.getProtocolGame()
+    if not proto then
+        vendaTudoItemPorItem()
+        return
+    end
+    proto:sendExtendedOpcode(OPCODE_VENDA, 'V;' .. (ignorar and '1' or '0'))
+    vendaEspera = scheduleEvent(function()
+        vendaEspera = nil
+        if vendendo and not vendaFila[1] then
+            vendaTudoItemPorItem()
+        end
+    end, 2500)
 end

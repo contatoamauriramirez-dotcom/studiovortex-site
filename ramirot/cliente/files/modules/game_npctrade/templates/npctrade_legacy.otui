@@ -5,23 +5,31 @@ NPCOfferLabel < Label
   text-auto-resize: true
 
 NPCItemBox < UICheckBox
+  height: 34
+  background-color: #1b1d20
   border-width: 1
   border-color: #000000
-  color: #aaaaaa
-  text-align: center
-  text-offset: 0 20
+  color: #e0e0e0
+  font: verdana-11px-rounded
+  text-align: left
+  text-offset: 40 1
   @onCheckChange: modules.game_npctrade.onItemBoxChecked(self)
 
   Item
     id: item
     phantom: true
-    anchors.top: parent.top
-    anchors.horizontalCenter: parent.horizontalCenter
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 1
     image-color: #ffffffff
-    margin-top: 5
+
+  $hover:
+    background-color: #2a2d32
 
   $checked on:
     border-color: #ffffff
+    background-color: #33373d
 
   $!checked:
     border-color: #000000
@@ -30,252 +38,344 @@ NPCItemBox < UICheckBox
     image-color: #ffffff88
     color: #aaaaaa88
 
+NpcChatLinha < Label
+  font: verdana-11px-rounded
+  color: #5ff7f7
+  text-wrap: true
+  text-auto-resize: true
+
+NpcRotulo < Label
+  font: verdana-11px-rounded
+  color: #dcdcdc
+  text-auto-resize: true
+
+NpcAbaMoeda < UIButton
+  size: 36 16
+  font: verdana-11px-rounded
+  color: #c8c8c8
+  background-color: #2a2c30
+  border-width: 1
+  border-color: #50545a
+  $on:
+    background-color: #24456a
+    border-color: #7ab4ff
+    color: #ffffff
+  $hover !on:
+    background-color: #34373c
+
 MainWindow
   id: npcWindow
   !text: tr('NPC Trade')
-  size: 550 515
+  size: 560 352
   @onEscape: modules.game_npctrade.closeNpcTrade()
 
-  TabButton
-    id: buyTab
-    !tooltip: tr("List of items that you're able to buy")
-    !text: tr('Buy')
-    checked: true
-    on: true
+  UICreature
+    id: npcRetrato
+    size: 36 36
+    anchors.top: parent.top
     anchors.left: parent.left
-    anchors.right: parent.horizontalCenter
-    anchors.top: parent.top
-    margin-right: 5
-    margin-top: 5
+    margin-top: -30
+    margin-left: -8
+    phantom: true
 
-  TabButton
-    id: sellTab
-    !tooltip: tr("List of items that you're able to sell")
-    !text: tr('Sell')
-    anchors.left: parent.horizontalCenter
-    anchors.right: parent.right
+  UIButton
+    id: fecharX
+    size: 14 14
     anchors.top: parent.top
-    margin-left: 5
-    margin-top: 5
+    anchors.right: parent.right
+    margin-top: -24
+    margin-right: -4
+    text: x
+    font: verdana-11px-rounded
+    color: #ffffff
+    background-color: #3a1616
+    border-width: 1
+    border-color: #a03030
+    @onClick: modules.game_npctrade.closeNpcTrade()
 
   FlatPanel
-    height: 250
+    id: chatFundo
+    anchors.top: parent.top
     anchors.left: parent.left
+    anchors.bottom: barraRapida.top
+    width: 326
+    margin-bottom: 4
+
+    ScrollablePanel
+      id: chatLista
+      anchors.fill: parent
+      anchors.right: chatScroll.left
+      margin: 4 2 4 6
+      vertical-scrollbar: chatScroll
+      layout:
+        type: verticalBox
+        align-bottom: true
+        fit-children: true
+
+    VerticalScrollBar
+      id: chatScroll
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      step: 14
+      pixels-scroll: true
+
+  Panel
+    id: barraRapida
+    anchors.left: chatFundo.left
+    anchors.right: chatFundo.right
+    anchors.bottom: chatEntrada.top
+    margin-bottom: 4
+    height: 32
+    layout:
+      type: horizontalBox
+      spacing: 3
+
+  TextEdit
+    id: chatEntrada
+    anchors.left: chatFundo.left
+    anchors.right: chatFundo.right
+    anchors.bottom: parent.bottom
+    height: 20
+    placeholder: Type here to chat
+    placeholder-color: #8a8a8a
+
+  NpcRotulo
+    id: moedaRotulo
+    anchors.top: parent.top
+    anchors.left: chatFundo.right
+    margin-left: 10
+    !text: tr('Currency:')
+
+  UIItem
+    id: moedaIcone
+    size: 18 18
+    anchors.verticalCenter: moedaRotulo.verticalCenter
+    anchors.left: moedaRotulo.right
+    margin-left: 6
+    item-id: 3031
+    virtual: true
+    phantom: true
+
+  NpcAbaMoeda
+    id: buyTab
+    !text: tr('Buy')
+    !tooltip: tr("List of items that you're able to buy")
     anchors.right: parent.right
-    anchors.top: prev.bottom
-    margin-top: 10
+    anchors.top: parent.top
+    on: true
+
+  NpcAbaMoeda
+    id: sellTab
+    !text: tr('Sell')
+    !tooltip: tr("List of items that you're able to sell")
+    anchors.right: parent.right
+    anchors.top: buyTab.bottom
+    margin-top: 2
+
+  NpcRotulo
+    id: moedaNome
+    anchors.top: moedaRotulo.bottom
+    anchors.left: moedaRotulo.left
+    margin-top: 4
+    !text: tr('Gold Coins')
+
+  NpcRotulo
+    id: rapidaRotulo
+    anchors.top: moedaNome.bottom
+    anchors.left: moedaRotulo.left
+    margin-top: 6
+    !text: tr('Quick Sell Items')
+
+  Label
+    id: rapidaInfo
+    size: 13 13
+    anchors.verticalCenter: rapidaRotulo.verticalCenter
+    anchors.left: rapidaRotulo.right
+    margin-left: 6
+    background-color: #7a1a1a
+    border-width: 1
+    border-color: #ff6a6a
+    font: verdana-11px-rounded
+    color: #ffffff
+    text: i
+    text-align: center
+    !tooltip: tr('Sell All vende numa tacada so tudo da sua mochila que este NPC compra, menos os itens da sua BlackList.')
+
+  Button
+    id: sellAllButton
+    !text: tr('Sell All')
+    size: 50 18
+    font: verdana-11px-rounded
+    anchors.verticalCenter: rapidaRotulo.verticalCenter
+    anchors.right: parent.right
+    @onClick: modules.game_npctrade.abrirVendaTudo()
+
+  FlatPanel
+    id: listaFundo
+    anchors.top: rapidaRotulo.bottom
+    anchors.left: moedaRotulo.left
+    anchors.right: parent.right
+    anchors.bottom: searchText.top
+    margin-top: 6
+    margin-bottom: 4
 
     VerticalScrollBar
       id: itemsPanelListScrollBar
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       anchors.right: parent.right
-      step: 24
+      step: 36
       pixels-scroll: true
 
     ScrollablePanel
       id: itemsPanel
-      height: 250
       anchors.left: parent.left
       anchors.right: prev.left
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       vertical-scrollbar: itemsPanelListScrollBar
-      margin-left: 5
-      margin-right: 5
+      margin: 2
       layout:
-        type: grid
-        cell-size: 160 95
-        flow: true
-        auto-spacing: true
+        type: verticalBox
+        spacing: 1
 
-  FlatPanel
+  TextEdit
+    id: searchText
+    anchors.left: moedaRotulo.left
+    anchors.right: buscaLimpar.left
+    anchors.bottom: setupPanel.top
+    margin-bottom: 4
+    margin-right: 2
+    height: 18
+    placeholder: Type to search
+    placeholder-color: #8a8a8a
+    @onTextChange: modules.game_npctrade.onSearchTextChange()
+
+  UIButton
+    id: buscaLimpar
+    size: 18 18
+    anchors.right: parent.right
+    anchors.verticalCenter: searchText.verticalCenter
+    text: x
+    color: #dcdcdc
+    background-color: #2a2c30
+    border-width: 1
+    border-color: #50545a
+    @onClick: self:getParent():getChildById('searchText'):clearText()
+
+  Panel
     id: setupPanel
-    height: 140
+    anchors.left: moedaRotulo.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 62
     enabled: false
-    anchors.left: parent.left
-    anchors.right: parent.horizontalCenter
-    anchors.top: prev.bottom
-    margin-top: 10
-    margin-right: 5
-    image-color: #ffffff88
 
-    Label
-      !text: tr('Name') .. ':'
+    NpcRotulo
+      id: quantidadeRotulo
       anchors.left: parent.left
       anchors.top: parent.top
-      margin-top: 5
-      margin-left: 5
-      width: 85
-
-    NPCOfferLabel
-      id: name
-
-    Label
-      !text: tr('Price') .. ':'
-      anchors.left: parent.left
-      anchors.top: prev.bottom
-      margin-top: 5
-      margin-left: 5
-      width: 85
-
-    NPCOfferLabel
-      id: price
-
-    Label
-      !text: tr('Your Money') .. ':'
-      anchors.left: parent.left
-      anchors.top: prev.bottom
-      margin-top: 5
-      margin-left: 5
-      width: 85
-
-    NPCOfferLabel
-      id: money
-
-    Label
-      id: weightDesc
-      !text: tr('Weight') .. ':'
-      anchors.left: parent.left
-      anchors.top: prev.bottom
-      margin-top: 5
-      margin-left: 5
-      width: 85
-
-    NPCOfferLabel
-      id: weight
-
-    Label
-      id: capacityDesc
-      !text: tr('Your Capacity') .. ':'
-      anchors.left: parent.left
-      anchors.top: prev.bottom
-      margin-top: 5
-      margin-left: 5
-      width: 85
-
-    NPCOfferLabel
-      id: capacity
+      margin-top: 3
+      !text: tr('Amount:')
 
     HorizontalScrollBar
       id: quantityScroll
       anchors.left: parent.left
       anchors.right: parent.right
-      anchors.top: prev.bottom
-      margin-top: 5
-      margin-left: 5
-      margin-right: 5
+      anchors.verticalCenter: quantidadeRotulo.verticalCenter
+      margin-left: 52
       show-value: true
       minimum: 1
       maximum: 100
       step: 1
       @onValueChange: modules.game_npctrade.onQuantityValueChange(self:getValue())
 
-  FlatPanel
-    id: buyOptions
-    height: 140
-    anchors.top: prev.top
-    anchors.left: parent.horizontalCenter
-    anchors.right: parent.right
-    margin-left: 5
-    image-color: #ffffff88
+    NpcRotulo
+      id: precoRotulo
+      anchors.left: parent.left
+      anchors.top: quantidadeRotulo.bottom
+      margin-top: 6
+      width: 50
+      !text: tr('Price:')
+
+    NPCOfferLabel
+      id: price
+
+    NpcRotulo
+      id: ouroRotulo
+      anchors.left: parent.left
+      anchors.top: precoRotulo.bottom
+      margin-top: 4
+      width: 50
+      !text: tr('Gold:')
+
+    NPCOfferLabel
+      id: money
 
     Label
-      id: searchLabel
-      !text: tr('Search') .. ':'
-      anchors.left: parent.left
-      anchors.top: parent.top
-      text-auto-resize: true
-      margin-top: 7
-      margin-left: 5
-
-    TextEdit
-      id: searchText
-      anchors.left: prev.right
-      anchors.top: prev.top
-      anchors.right: parent.right
-      margin-top: -2
-      margin-left: 5
-      margin-right: 5
-      @onTextChange: modules.game_npctrade.onSearchTextChange()
-
-    CheckBox
-      id: buyWithBackpack
-      !text: tr('Buy with backpack')
-      anchors.top: searchText.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      margin-left: 5
-      margin-top: 5
-      @onCheckChange: modules.game_npctrade.onBuyWithBackpackChange()
-
-    CheckBox
-      id: ignoreCapacity
-      !text: tr('Ignore capacity')
-      anchors.top: prev.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      margin-left: 5
-      margin-top: 5
-      @onCheckChange: modules.game_npctrade.onIgnoreCapacityChange()
-
-    CheckBox
-      id: ignoreEquipped
-      !text: tr('Ignore equipped')
-      anchors.top: searchText.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      margin-left: 5
-      margin-top: 5
+      id: name
       visible: false
-      checked: true
-      @onCheckChange: modules.game_npctrade.onIgnoreEquippedChange()
-
-    CheckBox
-      id: showAllItems
-      !text: tr('Show all items')
-      anchors.top: prev.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      margin-left: 5
-      margin-top: 5
+    Label
+      id: weightDesc
       visible: false
-      checked: true
-      @onCheckChange: modules.game_npctrade.onShowAllItemsChange()
-
-  Button
-    id: naoVenderButton
-    !text: tr('Nao vender')
-    !tooltip: tr('Itens que voce nunca quer vender. Botao direito num item da lista para colocar aqui.')
-    width: 96
-    anchors.right: sellAllButton.left
-    anchors.bottom: parent.bottom
-    margin-right: 6
-    visible: false
-    @onClick: modules.game_npctrade.abrirNaoVender()
-
-  Button
-    id: sellAllButton
-    !text: tr('Sell All')
-    width: 64
-    anchors.right: next.left
-    anchors.bottom: parent.bottom
-    margin-right: 10
-    visible: false
-    @onClick: modules.game_npctrade.abrirVendaTudo()
+    Label
+      id: weight
+      visible: false
+    Label
+      id: capacityDesc
+      visible: false
+    Label
+      id: capacity
+      visible: false
 
   Button
     id: tradeButton
     !text: tr('Buy')
-    width: 64
-    anchors.right: next.left
-    anchors.bottom: parent.bottom
-    margin-right: 10
-    @onClick: modules.game_npctrade.onTradeClick()
-
-  Button
-    !text: tr('Close')
-    width: 64
+    size: 50 20
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    @onClick: modules.game_npctrade.closeNpcTrade()
+    @onClick: modules.game_npctrade.onTradeClick()
+
+  Panel
+    id: opcoesOcultas
+    visible: false
+    size: 1 1
+    anchors.left: parent.left
+    anchors.top: parent.top
+
+    Panel
+      id: buyOptions
+      anchors.fill: parent
+
+      CheckBox
+        id: buyWithBackpack
+        anchors.left: parent.left
+        anchors.top: parent.top
+        @onCheckChange: modules.game_npctrade.onBuyWithBackpackChange()
+
+      CheckBox
+        id: ignoreCapacity
+        anchors.left: parent.left
+        anchors.top: parent.top
+        @onCheckChange: modules.game_npctrade.onIgnoreCapacityChange()
+
+      CheckBox
+        id: ignoreEquipped
+        anchors.left: parent.left
+        anchors.top: parent.top
+        checked: true
+        @onCheckChange: modules.game_npctrade.onIgnoreEquippedChange()
+
+      CheckBox
+        id: showAllItems
+        anchors.left: parent.left
+        anchors.top: parent.top
+        checked: true
+        @onCheckChange: modules.game_npctrade.onShowAllItemsChange()
+
+    Button
+      id: naoVenderButton
+      anchors.left: parent.left
+      anchors.top: parent.top
+      @onClick: modules.game_npctrade.abrirNaoVender()

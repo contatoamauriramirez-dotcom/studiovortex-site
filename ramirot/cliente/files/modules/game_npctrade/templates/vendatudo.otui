@@ -84,9 +84,11 @@ MainWindow
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 8
-    height: 18
+    height: 20
     !text: tr('Sale Progress')
-    background-color: #2a2a2a
+    font: verdana-11px-rounded
+    color: #ffffff
+    background-color: #0e0e0e
 
   ScrollablePanel
     id: grade
@@ -160,6 +162,7 @@ MainWindow
 
   Label
     id: dica
+    visible: false
     anchors.left: valorFundo.right
     anchors.right: botaoVender.left
     anchors.verticalCenter: valorFundo.verticalCenter

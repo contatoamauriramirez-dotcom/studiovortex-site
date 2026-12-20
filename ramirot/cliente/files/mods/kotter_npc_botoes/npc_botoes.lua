@@ -49,18 +49,47 @@ end
 
 -- { indice no icones.png (32x32) ou arquivo, dica, acao }
 local BOTOES = {
-    { 7, 'Sim (yes)', function() falar('yes') end },
-    { 8, 'Nao (no)', function() falar('no') end },
-    { 9, 'Tchau (bye)', function() falar('bye') end },
-    { 1, 'Trade', function() falar('trade') end },
-    { 6, 'Sacar do banco (withdraw)', function() falar('withdraw') end },
+    { 7, 'Sim (yes)', function() falar('yes') end, 'yes' },
+    { 8, 'Nao (no)', function() falar('no') end, 'no' },
+    { 9, 'Tchau (bye)', function() falar('bye') end, 'bye' },
+    { 1, 'Trade', function() falar('trade') end, 'trade' },
+    { 6, 'Sacar do banco (withdraw)', function() falar('withdraw') end, 'withdraw' },
     { 5, 'Depositar tudo no banco (deposit all)', function()
         falar('deposit all')
         scheduleEvent(function() falar('yes') end, 500)
-    end },
-    { 4, 'Ver saldo do banco (balance)', function() falar('balance') end },
+    end, 'deposit all', 'yes' },
+    { 4, 'Ver saldo do banco (balance)', function() falar('balance') end, 'balance' },
     { 'sellall', 'Sell All: vender tudo para este NPC', abrirSellAll },
 }
+
+-- usado pela janela do NPC (estilo RubinOT): poe os mesmos botoes dentro dela
+function KotterNpcBotoesCriar(painel, falarJanela)
+    g_ui.importStyle('npc_botoes')
+    painel:destroyChildren()
+    for _, b in ipairs(BOTOES) do
+        local botao = g_ui.createWidget('NpcBotao', painel)
+        botao:setMarginLeft(0)
+        local icone = botao:getChildById('icone')
+        if type(b[1]) == 'number' then
+            icone:setImageSource(IMG .. 'icones')
+            icone:setImageClip({ x = b[1] * 32, y = 0, width = 32, height = 32 })
+        else
+            icone:setImageSource(IMG .. b[1])
+        end
+        botao:setTooltip(b[2])
+        botao.onClick = function()
+            if falarJanela and b[4] then
+                falarJanela(b[4])
+                if b[5] then
+                    scheduleEvent(function() falarJanela(b[5]) end, 500)
+                end
+            else
+                b[3]()
+            end
+            return true
+        end
+    end
+end
 
 local function criarBarra()
     local c = modules.game_console

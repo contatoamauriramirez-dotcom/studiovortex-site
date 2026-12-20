@@ -437,6 +437,7 @@ local function criarLinhas()
     -- ataque: magias
     for i = 1, 5 do
         local l = g_ui.createWidget('RbLinhaAtaque', W('magias'))
+        l:setBackgroundColor(i % 2 == 1 and '#ffffff0c' or '#00000000')
         linhas.magias[i] = l
         local function d() return preset().magias[i] end
         registrarAjuste(ligarAjuste(l:getChildById('mana'), d, 'mana', 0, 100, pct))
@@ -465,6 +466,7 @@ local function criarLinhas()
     -- ataque: runas
     for i = 1, 2 do
         local l = g_ui.createWidget('RbLinhaRuna', W('runas'))
+        l:setBackgroundColor(i % 2 == 1 and '#ffffff0c' or '#00000000')
         linhas.runas[i] = l
         local function d() return preset().runas[i] end
         registrarAjuste(ligarAjuste(l:getChildById('criaturas'), d, 'criaturas', 1, 8, mais, 1))
@@ -839,12 +841,19 @@ function atualizarStatus()
     end
     local p = preset()
     local h = W('helper')
+    local ponto = h:getChildById('ponto')
     if cfg.ligado then
         h:setText('Helper: Ativado')
-        h:setColor('#5cff5c')
+        h:setColor('#7dff7d')
+        h:setBackgroundColor('#12351a')
+        h:setBorderColor('#3cae4a')
+        if ponto then ponto:setImageSource('/ramirot_caster/ponto_on') end
     else
         h:setText('Helper: Desativado')
-        h:setColor('#ff6a6a')
+        h:setColor('#ff7a7a')
+        h:setBackgroundColor('#3a1212')
+        h:setBorderColor('#b03434')
+        if ponto then ponto:setImageSource('/ramirot_caster/ponto_off') end
     end
     if painelStatus then
         local partes = {

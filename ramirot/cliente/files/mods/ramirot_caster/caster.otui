@@ -1,11 +1,11 @@
 RbCaixa < UIWidget
-  background-color: #1a1a1acc
+  background-color: #16181ce8
   border-width: 1
-  border-color: #0a0a0a
+  border-color: #3a3e46
 
 RbTitulo < Label
   font: Verdana Bold-11px
-  color: #e6e6e6
+  color: #e8c27a
   text-auto-resize: true
 
 RbInfo < Label
@@ -20,7 +20,7 @@ RbInfo < Label
 
 RbCab < Label
   font: Verdana Bold-11px
-  color: #c8c8c8
+  color: #e8c27a
   text-auto-resize: true
 
 RbSeta < Button
@@ -167,9 +167,50 @@ RbCheck < CheckBox
   color: #e6e6e6
   text-auto-resize: true
 
-RbBotaoP < Button
-  height: 20
+RbBotaoP < UIButton
+  height: 22
   font: verdana-11px-rounded
+  color: #f2dca4
+  text-align: center
+  background-color: #3a2c14
+  border-width: 1
+  border-color: #a8802e
+  $hover:
+    background-color: #4d3a1a
+    border-color: #e0b04a
+    color: #ffffff
+  $pressed:
+    background-color: #2a200e
+  $disabled:
+    color: #7a7060
+    border-color: #4a4030
+
+RbBotaoAzul < RbBotaoP
+  color: #cfe8ff
+  background-color: #1a3350
+  border-color: #4a8acc
+  $hover:
+    background-color: #24456a
+    border-color: #7ab4ff
+    color: #ffffff
+
+RbBotaoEscuro < RbBotaoP
+  color: #e6e6e6
+  background-color: #23262c
+  border-color: #50555e
+  $hover:
+    background-color: #2f333a
+    border-color: #8a9099
+    color: #ffffff
+
+RbBotaoVermelho < RbBotaoP
+  color: #ffd6d6
+  background-color: #4a1616
+  border-color: #b03434
+  $hover:
+    background-color: #5e1c1c
+    border-color: #e05050
+    color: #ffffff
 
 RbLinhaAtaque < UIWidget
   height: 40
@@ -525,12 +566,22 @@ CasterJanela < MainWindow
       anchors.left: parent.left
       anchors.right: parent.right
       margin: 8 8 0 8
-      height: 30
-      background-color: #121212
+      height: 34
+      background-color: #3a1212
       border-width: 1
-      border-color: #3a3a3a
+      border-color: #b03434
       font: Verdana Bold-13px
+      text-offset: 10 0
       @onClick: modules.ramirot_caster.alternarLigadoClique()
+
+      UIWidget
+        id: ponto
+        size: 14 14
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 12
+        image-source: /ramirot_caster/ponto_off
+        phantom: true
 
     HorizontalSeparator
       id: sep1
@@ -632,6 +683,16 @@ CasterJanela < MainWindow
       margin-top: 8
       margin-left: 10
       !text: tr('Comer automaticamente')
+
+    Item
+      id: comerIcone
+      size: 20 20
+      anchors.left: comer.right
+      anchors.verticalCenter: comer.verticalCenter
+      margin-left: 4
+      item-id: 30088
+      virtual: true
+      phantom: true
 
     RbCheck
       id: reconectar
@@ -1055,30 +1116,34 @@ CasterJanela < MainWindow
         id: cabMana
         anchors.top: cabMagia.top
         anchors.left: parent.left
-        margin-left: 58
+        margin-left: 70
         text: Mana %
 
       RbCab
         id: cabCriaturas
         anchors.top: cabMagia.top
         anchors.left: parent.left
-        margin-left: 150
+        margin-left: 164
         text: Criaturas
 
       RbCab
         id: cabPrioridade
         anchors.top: cabMagia.top
         anchors.left: parent.left
-        margin-left: 246
+        margin-left: 256
         text: Prioridade
 
       Panel
         id: magias
+        background-color: #0d0f12aa
+        border-width: 1
+        border-color: #2a2d33
+        padding: 2
         anchors.top: cabMagia.bottom
         anchors.left: parent.left
         margin-top: 4
         margin-left: 10
-        size: 318 216
+        size: 322 222
         layout:
           type: verticalBox
           spacing: 4
@@ -1114,11 +1179,15 @@ CasterJanela < MainWindow
 
       Panel
         id: runas
+        background-color: #0d0f12aa
+        border-width: 1
+        border-color: #2a2d33
+        padding: 2
         anchors.top: cabRuna.bottom
         anchors.left: vsepA.right
         margin-top: 4
         margin-left: 12
-        size: 230 84
+        size: 232 90
         layout:
           type: verticalBox
           spacing: 4
@@ -1308,14 +1377,13 @@ CasterJanela < MainWindow
         width: 70
         @onClick: modules.ramirot_caster.escolherTecla('shooter')
 
-      RbBotaoP
+      RbBotaoAzul
         id: definirAmbos
         anchors.top: shooter.bottom
         anchors.right: parent.right
         margin-top: 12
         margin-right: 10
         width: 60
-        color: #8fd0ff
         !text: tr('Os dois')
         !tooltip: tr('Tecla que liga/desliga Auto target e Shooter helper juntos')
         @onClick: modules.ramirot_caster.escolherTecla('ambos')
@@ -1670,9 +1738,9 @@ CasterJanela < MainWindow
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    height: 26
+    height: 28
 
-    Button
+    RbBotaoEscuro
       id: exportar
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
@@ -1681,7 +1749,7 @@ CasterJanela < MainWindow
       !tooltip: tr('Copia o preset atual (para mandar para um amigo)')
       @onClick: modules.ramirot_caster.exportarPreset()
 
-    Button
+    RbBotaoEscuro
       id: importar
       anchors.left: exportar.right
       anchors.verticalCenter: parent.verticalCenter
@@ -1701,7 +1769,7 @@ CasterJanela < MainWindow
       font: verdana-11px-rounded
       color: #ffd84a
 
-    Button
+    RbBotaoVermelho
       id: fechar
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
@@ -1709,7 +1777,7 @@ CasterJanela < MainWindow
       !text: tr('Fechar')
       @onClick: modules.ramirot_caster.alternar()
 
-    Button
+    RbBotaoEscuro
       id: painelStatus
       anchors.right: fechar.left
       anchors.verticalCenter: parent.verticalCenter
