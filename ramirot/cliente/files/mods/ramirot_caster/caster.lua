@@ -1386,13 +1386,80 @@ function atualizarModoAlvo()
     b:setText(letra)
     b:setTooltip('Modo do auto target: ' .. letra .. ' - ' .. nomeModoAlvo(letra) .. '\nClique para abrir a lista.')
     local info = W('infoAlvo')
-    if info then
-        local linhas = { 'Modos do auto target', 'O modo define quem vira alvo primeiro.', '' }
-        for _, m in ipairs(MODOS_ALVO) do
-            linhas[#linhas + 1] = m[1] .. '   ' .. m[2]
+    if info and not info.kasterAjuda then
+        info.kasterAjuda = true
+        info:removeTooltip()
+        info.onHoverChange = function(w, hovered)
+            if hovered then
+                mostrarAjudaAlvo(w)
+            else
+                esconderAjudaAlvo()
+            end
         end
-        info:setTooltip(table.concat(linhas, '\n'))
+        info.onClick = function(w)
+            if ajudaAlvo then
+                esconderAjudaAlvo()
+            else
+                mostrarAjudaAlvo(w)
+            end
+            return true
+        end
     end
+    if ajudaAlvo then
+        local ancora = ajudaAlvo.ancora
+        esconderAjudaAlvo()
+        mostrarAjudaAlvo(ancora)
+    end
+end
+
+-- janelinha do "i" do auto target (lista dos modos, o atual destacado)
+ajudaAlvo = nil
+
+function esconderAjudaAlvo()
+    if ajudaAlvo then
+        ajudaAlvo:destroy()
+        ajudaAlvo = nil
+    end
+end
+
+function mostrarAjudaAlvo(ancora)
+    esconderAjudaAlvo()
+    if not ancora then
+        return
+    end
+    local atual = preset().modoAlvo or 'A'
+    ajudaAlvo = g_ui.createWidget('KasterAjuda', rootWidget)
+    ajudaAlvo.ancora = ancora
+    ajudaAlvo:getChildById('titulo'):setText('Modos do auto target')
+    ajudaAlvo:getChildById('sub'):setText('O modo define quem vira alvo primeiro.')
+    local largura = 0
+    for i, m in ipairs(MODOS_ALVO) do
+        local linha = g_ui.createWidget('KasterAjudaLinha', ajudaAlvo)
+        linha:getChildById('letra'):setText(m[1])
+        local t = linha:getChildById('texto')
+        t:setText(m[2])
+        largura = math.max(largura, t:getTextSize().width)
+        if m[1] == atual then
+            linha:setBackgroundColor('#d9a3a3')
+        elseif i % 2 == 0 then
+            linha:setBackgroundColor('#b0b0b0')
+        end
+    end
+    largura = math.max(largura + 30, ajudaAlvo:getChildById('sub'):getTextSize().width + 12)
+    ajudaAlvo:setWidth(largura)
+    for _, filho in ipairs(ajudaAlvo:getChildren()) do
+        filho:setWidth(largura - 8)
+    end
+    local p = ancora:getPosition()
+    local x = p.x - math.floor(largura / 2)
+    local y = p.y - ajudaAlvo:getHeight() - 6
+    if y < 0 then
+        y = p.y + 18
+    end
+    local raiz = rootWidget:getWidth()
+    x = math.max(0, math.min(x, raiz - largura))
+    ajudaAlvo:setPosition({ x = x, y = y })
+    ajudaAlvo:raise()
 end
 
 function passarModoAlvo(delta)
@@ -2355,6 +2422,7 @@ function alternar()
         construir()
     end
     if janela:isVisible() then
+        esconderAjudaAlvo()
         janela:hide()
     else
         janela:show()
@@ -2453,6 +2521,7 @@ local function aoSair()
     desligarTeclas()
     fecharEscolha()
     if janela then
+        esconderAjudaAlvo()
         janela:hide()
     end
     if painelStatus then
@@ -2588,7 +2657,8 @@ function construir()
     end
     marca('construir: criando janela')
     janela = g_ui.createWidget('CasterJanela', rootWidget)
-    janela:hide()
+    esconderAjudaAlvo()
+        janela:hide()
     marca('construir: abas')
     criarAbas()
     marca('construir: linhas')
@@ -2636,6 +2706,7 @@ function terminate()
         botaoTopo = nil
     end
     if janela then
+        esconderAjudaAlvo()
         janela:destroy()
         janela = nil
     end

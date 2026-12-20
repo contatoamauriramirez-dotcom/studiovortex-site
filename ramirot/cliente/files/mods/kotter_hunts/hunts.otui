@@ -1,0 +1,515 @@
+HuntCab < Label
+  font: verdana-11px-rounded
+  color: #c0c0c0
+  background-color: #1e1e1e
+  text-align: center
+  height: 16
+
+HuntFiltro < UIWidget
+  background-color: #262626
+  border-width: 1
+  border-color: #3e3e3e
+  padding: 4
+  layout:
+    type: verticalBox
+    spacing: 3
+    fit-children: true
+
+HuntRadio < CheckBoxCircle
+  height: 14
+  color: #d0d0d0
+
+HuntStat < UIWidget
+  height: 16
+
+  Label
+    id: nome
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    color: #9a9a9a
+    text-auto-resize: true
+
+  Label
+    id: valor
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    color: #f0f0f0
+    font: verdana-11px-rounded
+    text-auto-resize: true
+
+HuntCard < UIWidget
+  size: 318 138
+  background-color: #2a2a2a
+  border-width: 1
+  border-color: #464646
+  $hover:
+    border-color: #9a9a9a
+
+  Label
+    id: titulo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 16
+    font: verdana-11px-rounded
+    color: #ffffff
+    text-align: center
+    phantom: true
+
+  UIWidget
+    id: foto
+    anchors.top: titulo.bottom
+    anchors.left: parent.left
+    margin-top: 5
+    margin-left: 6
+    size: 120 84
+    background-color: #161616
+    border-width: 1
+    border-color: #3a3a3a
+    phantom: true
+
+  UICreature
+    id: criatura
+    anchors.centerIn: foto
+    size: 72 72
+    phantom: true
+
+  UIItem
+    id: criaturaItem
+    anchors.centerIn: foto
+    size: 64 64
+    virtual: true
+    phantom: true
+    visible: false
+
+  HuntStat
+    id: stLv
+    anchors.top: foto.top
+    anchors.left: foto.right
+    anchors.right: parent.right
+    margin-left: 10
+    margin-right: 8
+    phantom: true
+
+  HuntStat
+    id: stXp
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    margin-top: 3
+    phantom: true
+
+  HuntStat
+    id: stLoot
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    margin-top: 3
+    phantom: true
+
+  HuntStat
+    id: stLocal
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    margin-top: 3
+    phantom: true
+
+  Button
+    id: rota
+    anchors.left: foto.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 10
+    margin-right: 8
+    margin-bottom: 6
+    height: 18
+    !text: tr('Rastrear rota')
+
+HuntCriaturaLinha < UIWidget
+  height: 20
+  background-color: alpha
+  $checked:
+    background-color: #3c3c3c
+
+  Label
+    id: nome
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    color: #d8d8d8
+    text-auto-resize: true
+    phantom: true
+
+HuntLootItem < UIWidget
+  size: 36 36
+  background-color: #1b1b1b
+  border-width: 1
+  border-color: #3c3c3c
+
+  UIItem
+    id: item
+    anchors.fill: parent
+    margin: 2
+    virtual: true
+    phantom: true
+
+HuntElem < UIWidget
+  size: 74 26
+  background-color: #1e1e1e
+  border-width: 1
+  border-color: #3a3a3a
+
+  Label
+    id: nome
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    color: #9a9a9a
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: valor
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    font: verdana-11px-rounded
+    text-auto-resize: true
+    phantom: true
+
+HuntAba < UIButton
+  height: 26
+  background-color: #2b2b2b
+  border-width: 1
+  border-color: #4a4a4a
+  color: #c8c8c8
+  font: verdana-11px-rounded
+  $on:
+    background-color: #404040
+    border-color: #8a8a8a
+    color: #ffffff
+  $hover !on:
+    background-color: #353535
+
+HuntsJanela < MainWindow
+  !text: tr('Hunt Finder - KotterOT')
+  size: 900 560
+  @onEscape: modules.kotter_hunts.fechar()
+
+  Button
+    id: fecharBotao
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 60
+    !text: tr('Fechar')
+    @onClick: modules.kotter_hunts.fechar()
+
+
+  UIWidget
+    id: paginaLista
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: fecharBotao.top
+    margin-bottom: 8
+
+    TextEdit
+      id: busca
+      anchors.top: parent.top
+      anchors.left: parent.left
+      width: 190
+      placeholder: Hunt ou criatura
+      placeholder-color: #707070
+
+    HuntFiltro
+      id: fLevel
+      anchors.top: busca.bottom
+      anchors.left: parent.left
+      width: 190
+      margin-top: 8
+
+      HuntCab
+        !text: tr('Seu level')
+
+      UIWidget
+        height: 20
+
+        Button
+          id: lvMenos
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          size: 20 18
+          text: <
+
+        TextEdit
+          id: lvValor
+          anchors.left: lvMenos.right
+          anchors.right: lvMais.left
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 3
+          margin-right: 3
+          height: 18
+          text-align: center
+          placeholder: Todos
+          placeholder-color: #909090
+
+        Button
+          id: lvMais
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          size: 20 18
+          text: >
+
+    HuntFiltro
+      id: fVoc
+      anchors.top: fLevel.bottom
+      anchors.left: parent.left
+      width: 190
+      margin-top: 8
+
+      HuntCab
+        !text: tr('Vocacao')
+
+    HuntFiltro
+      id: fTime
+      anchors.top: fVoc.bottom
+      anchors.left: parent.left
+      width: 190
+      margin-top: 8
+
+      HuntCab
+        !text: tr('Tamanho do time')
+
+    HuntFiltro
+      id: fOrdem
+      anchors.top: fTime.bottom
+      anchors.left: parent.left
+      width: 190
+      margin-top: 8
+
+      HuntCab
+        !text: tr('Ordenar por')
+
+    Label
+      id: aviso
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      width: 190
+      text-wrap: true
+      text-auto-resize: true
+      color: #7a7a7a
+      !text: tr('XP/hora e Loot/hora sao estimativas para as rates do KotterOT (solo, sem bonus).')
+
+    ScrollablePanel
+      id: lista
+      anchors.top: parent.top
+      anchors.left: busca.right
+      anchors.right: listaScroll.left
+      anchors.bottom: parent.bottom
+      margin-left: 10
+      padding: 6
+      background-color: #171717
+      border-width: 1
+      border-color: #3a3a3a
+      vertical-scrollbar: listaScroll
+      layout:
+        type: grid
+        cell-size: 318 138
+        cell-spacing: 8
+        flow: true
+
+    VerticalScrollBar
+      id: listaScroll
+      anchors.top: lista.top
+      anchors.bottom: lista.bottom
+      anchors.right: parent.right
+      step: 146
+      pixels-scroll: true
+
+    Label
+      id: nada
+      anchors.centerIn: lista
+      color: #9a9a9a
+      !text: tr('Nenhuma hunt com esses filtros.')
+      text-auto-resize: true
+      visible: false
+
+  UIWidget
+    id: paginaHunt
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: fecharBotao.top
+    margin-bottom: 8
+    visible: false
+
+    Button
+      id: voltar
+      anchors.top: parent.top
+      anchors.left: parent.left
+      size: 60 22
+      !text: tr('< Voltar')
+
+    Label
+      id: hNome
+      anchors.left: voltar.right
+      anchors.verticalCenter: voltar.verticalCenter
+      margin-left: 10
+      font: verdana-11px-rounded
+      color: #ffffff
+      text-auto-resize: true
+
+    Label
+      id: hVoc
+      anchors.left: hNome.right
+      anchors.verticalCenter: voltar.verticalCenter
+      margin-left: 10
+      color: #b0b0b0
+      text-auto-resize: true
+
+    UIWidget
+      id: hStats
+      anchors.top: voltar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 6
+      height: 24
+      background-color: #222222
+      border-width: 1
+      border-color: #3c3c3c
+
+      Label
+        id: sLv
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 30
+        color: #d0d0d0
+        text-auto-resize: true
+
+      Label
+        id: sXp
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 230
+        color: #d0d0d0
+        text-auto-resize: true
+
+      Label
+        id: sLoot
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 450
+        color: #d0d0d0
+        text-auto-resize: true
+
+      Label
+        id: sLocal
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 660
+        color: #d0d0d0
+        text-auto-resize: true
+
+    HuntCab
+      id: mapaCab
+      anchors.top: hStats.bottom
+      anchors.left: parent.left
+      width: 350
+      margin-top: 8
+      !text: tr('Mapa')
+
+    Minimap
+      id: mapa
+      anchors.top: mapaCab.bottom
+      anchors.left: parent.left
+      size: 350 230
+      margin-top: 2
+      border-width: 1
+      border-color: #3a3a3a
+
+    HuntCab
+      id: rotaCab
+      anchors.top: mapa.bottom
+      anchors.left: parent.left
+      width: 350
+      margin-top: 8
+      !text: tr('Rastreamento')
+
+    CheckBox
+      id: rastrear
+      anchors.top: rotaCab.bottom
+      anchors.left: parent.left
+      margin-top: 6
+      width: 340
+      !text: tr('Rastrear esta hunt (seta guia no topo da tela)')
+
+    CheckBox
+      id: marcar
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 6
+      width: 340
+      !text: tr('Marcar a hunt no minimapa')
+
+    Button
+      id: irHunt
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      width: 350
+      height: 22
+      !text: tr('Ir para a hunt (liga a seta e a marca)')
+
+    HuntAba
+      id: abaCri
+      anchors.top: hStats.bottom
+      anchors.left: mapa.right
+      margin-top: 8
+      margin-left: 10
+      width: 170
+      !text: tr('Criaturas')
+
+    HuntAba
+      id: abaLoot
+      anchors.top: abaCri.top
+      anchors.left: abaCri.right
+      width: 170
+      !text: tr('Supplies & Loot')
+
+    HuntAba
+      id: abaEquip
+      anchors.top: abaCri.top
+      anchors.left: abaLoot.right
+      anchors.right: parent.right
+      !text: tr('Equipamento')
+
+    UIWidget
+      id: conteudo
+      anchors.top: abaCri.bottom
+      anchors.left: abaCri.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 6
+      background-color: #1c1c1c
+      border-width: 1
+      border-color: #3a3a3a
+
+HuntSeta < UIWidget
+  height: 22
+  padding-left: 8
+  padding-right: 8
+  background-color: #000000aa
+  border-width: 1
+  border-color: #ffd27a
+  phantom: true
+  focusable: false
+
+  Label
+    id: texto
+    anchors.centerIn: parent
+    font: verdana-11px-rounded
+    color: #ffd27a
+    text-auto-resize: true
+    phantom: true

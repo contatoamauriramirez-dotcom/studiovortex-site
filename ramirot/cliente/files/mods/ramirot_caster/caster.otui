@@ -1717,3 +1717,51 @@ CasterJanela < MainWindow
       size: 110 22
       !text: tr('Painel de status')
       @onClick: modules.ramirot_caster.alternarPainelStatus()
+
+KasterAjudaLinha < UIWidget
+  height: 15
+  padding-left: 4
+  padding-right: 6
+
+  Label
+    id: letra
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    width: 14
+    font: Verdana Bold-11px
+    color: #b31515
+    phantom: true
+
+  Label
+    id: texto
+    anchors.left: letra.right
+    anchors.verticalCenter: parent.verticalCenter
+    font: Verdana Bold-11px
+    color: #141414
+    text-auto-resize: true
+    phantom: true
+
+KasterAjuda < UIWidget
+  background-color: #bdbdbdf2
+  border-width: 1
+  border-color: #3c3c3c
+  padding: 4
+  phantom: true
+  focusable: false
+  layout:
+    type: verticalBox
+    fit-children: true
+
+  Label
+    id: titulo
+    font: Verdana Bold-11px
+    color: #101010
+    text-auto-resize: true
+    margin-left: 2
+
+  Label
+    id: sub
+    color: #303030
+    text-auto-resize: true
+    margin-left: 2
+    margin-bottom: 3

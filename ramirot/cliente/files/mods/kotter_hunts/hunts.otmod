@@ -1,0 +1,11 @@
+Module
+  name: kotter_hunts
+  description: KotterOT - Hunt Finder (lista de hunts, detalhes e seta guia ate a hunt)
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1005
+  scripts: [ dados, hunts ]
+  @onLoad: init()
+  @onUnload: terminate()
