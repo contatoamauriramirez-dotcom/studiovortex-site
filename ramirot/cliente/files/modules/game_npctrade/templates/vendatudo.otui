@@ -111,9 +111,11 @@ MainWindow
 
   VerticalScrollBar
     id: gradeScroll
-    anchors.top: grade.top
+    anchors.top: progresso.bottom
     anchors.right: parent.right
-    anchors.bottom: grade.bottom
+    anchors.bottom: valorFundo.top
+    margin-top: 8
+    margin-bottom: 10
     step: 40
     pixels-scroll: true
 
@@ -127,7 +129,8 @@ MainWindow
   Label
     id: valorTitulo
     anchors.left: parent.left
-    anchors.verticalCenter: valorFundo.verticalCenter
+    anchors.bottom: parent.bottom
+    margin-bottom: 4
     !text: tr('Sale value:')
     color: #d0d0d0
     text-auto-resize: true

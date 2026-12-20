@@ -408,7 +408,7 @@ function clearSelectedItem()
 end
 
 function getCurrentTradeType()
-    if tradeButton:getText() == tr('Buy') then
+    if buyTab and buyTab:isOn() then
         return BUY
     else
         return SELL

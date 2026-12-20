@@ -50,7 +50,7 @@ NpcRotulo < Label
   text-auto-resize: true
 
 NpcAbaMoeda < UIButton
-  size: 36 16
+  size: 42 18
   font: verdana-11px-rounded
   color: #c8c8c8
   background-color: #2a2c30
@@ -151,7 +151,7 @@ MainWindow
 
   UIItem
     id: moedaIcone
-    size: 18 18
+    size: 22 22
     anchors.verticalCenter: moedaRotulo.verticalCenter
     anchors.left: moedaRotulo.right
     margin-left: 6
@@ -161,19 +161,19 @@ MainWindow
 
   NpcAbaMoeda
     id: buyTab
-    !text: tr('Buy')
+    text: Buy
     !tooltip: tr("List of items that you're able to buy")
-    anchors.right: parent.right
+    anchors.right: sellTab.left
     anchors.top: parent.top
+    margin-right: 3
     on: true
 
   NpcAbaMoeda
     id: sellTab
-    !text: tr('Sell')
+    text: Sell
     !tooltip: tr("List of items that you're able to sell")
     anchors.right: parent.right
-    anchors.top: buyTab.bottom
-    margin-top: 2
+    anchors.top: parent.top
 
   NpcRotulo
     id: moedaNome
@@ -206,8 +206,8 @@ MainWindow
 
   Button
     id: sellAllButton
-    !text: tr('Sell All')
-    size: 50 18
+    text: Sell All
+    size: 58 18
     font: verdana-11px-rounded
     anchors.verticalCenter: rapidaRotulo.verticalCenter
     anchors.right: parent.right
@@ -334,7 +334,7 @@ MainWindow
 
   Button
     id: tradeButton
-    !text: tr('Buy')
+    text: Buy
     size: 50 20
     anchors.right: parent.right
     anchors.bottom: parent.bottom
