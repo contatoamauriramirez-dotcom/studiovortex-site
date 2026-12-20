@@ -262,7 +262,7 @@ MainWindow
     anchors.bottom: parent.bottom
     margin-right: 10
     visible: false
-    @onClick: modules.game_npctrade.sellAll()
+    @onClick: modules.game_npctrade.abrirVendaTudo()
 
   Button
     id: tradeButton

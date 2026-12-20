@@ -1,0 +1,11 @@
+Module
+  name: kotter_npc_botoes
+  description: KotterOT - botoes rapidos para falar com NPC (sim, nao, tchau, trade, banco e Sell All)
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1004
+  scripts: [ npc_botoes ]
+  @onLoad: init()
+  @onUnload: terminate()

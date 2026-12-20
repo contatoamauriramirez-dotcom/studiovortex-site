@@ -1,0 +1,26 @@
+NpcBotao < UIButton
+  size: 28 28
+  background-color: #2a2a2acc
+  border-width: 1
+  border-color: #555555
+  margin-left: 2
+  $hover:
+    background-color: #454545ee
+    border-color: #b0b0b0
+  $pressed:
+    background-color: #1a1a1aee
+
+  UIWidget
+    id: icone
+    size: 24 24
+    anchors.centerIn: parent
+    phantom: true
+
+npcBotoesBarra < UIWidget
+  height: 32
+  padding: 2
+  background-color: #10101099
+  focusable: false
+  layout:
+    type: horizontalBox
+    fit-children: true

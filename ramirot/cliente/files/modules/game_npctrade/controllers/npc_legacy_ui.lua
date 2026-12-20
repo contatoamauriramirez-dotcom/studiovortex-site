@@ -148,6 +148,9 @@ function controllerNpcTrader:legacy_hide()
     if npcWindow then
         npcWindow:hide()
     end
+    if fecharVendaTudo then
+        fecharVendaTudo()
+    end
 end
 
 function onItemBoxChecked(widget)
@@ -346,6 +349,9 @@ local function kotterNaoVenderReceber(protocol, opcode, buffer)
     kotterNaoVenderAtualizarBotao()
     if desenharNaoVenderGlobal then
         desenharNaoVenderGlobal()
+    end
+    if desenharVendaTudoGlobal then
+        desenharVendaTudoGlobal()
     end
 end
 
@@ -767,4 +773,194 @@ function sellAllLegacy()
             end
         end, (i - 1) * 40) -- 25 vendas por segundo: rapido e longe do limite do servidor (80)
     end
+end
+
+-- =====================================================================
+-- KotterOT: janela "Sell All" (estilo RubinOT)
+--  Aba Sell All: tudo que o NPC compra e voce tem, com check verde.
+--    Clique num item: vai para a BlackList (nunca mais e vendido).
+--  Aba BlackList: itens bloqueados, com X vermelho.
+--    Clique num item: volta a ser vendido.
+--  A BlackList e a mesma lista "nao vender" salva no personagem.
+-- =====================================================================
+local vendaJanela = nil
+local vendaAbaAtual = 'vender'
+local vendendo = false
+
+local function formatarGold(n)
+    local s = tostring(math.floor(n or 0))
+    local r = s:reverse():gsub('(%d%d%d)', '%1,'):reverse()
+    return (r:gsub('^,', ''))
+end
+
+local function itensDaVenda()
+    local lista = {}
+    for itemid, _ in pairs(playerItems) do
+        local data = getTradeItemData(itemid, SELL)
+        if data and data.ptr and not kotterNaoVenderBloqueado(itemid) then
+            local qtd = getSellQuantityLegacy(data.ptr)
+            if qtd > 0 then
+                lista[#lista + 1] = { id = itemid, qtd = qtd, preco = data.price, nome = data.name, ptr = data.ptr }
+            end
+        end
+    end
+    table.sort(lista, function(a, b)
+        local va, vb = a.preco * a.qtd, b.preco * b.qtd
+        if va == vb then
+            return a.nome < b.nome
+        end
+        return va > vb
+    end)
+    return lista
+end
+
+local function itensDaLista()
+    local lista = {}
+    for id in pairs(KOTTER_NAO_VENDER) do
+        local data = getTradeItemData(id, SELL)
+        local nome = data and data.name or ('item ' .. id)
+        local qtd = playerItems[id] or 0
+        lista[#lista + 1] = { id = id, nome = nome, qtd = qtd, preco = data and data.price or 0 }
+    end
+    table.sort(lista, function(a, b) return a.nome < b.nome end)
+    return lista
+end
+
+local function desenharVendaTudo()
+    if not vendaJanela then
+        return
+    end
+    local abaVender = vendaJanela:getChildById('abaVender')
+    local abaLista = vendaJanela:getChildById('abaLista')
+    abaVender:setOn(vendaAbaAtual == 'vender')
+    abaLista:setOn(vendaAbaAtual == 'lista')
+
+    local grade = vendaJanela:getChildById('grade')
+    grade:destroyChildren()
+
+    local venda = itensDaVenda()
+    local total = 0
+    for _, v in ipairs(venda) do
+        total = total + v.preco * v.qtd
+    end
+    vendaJanela:getChildById('valor'):setText(formatarGold(total))
+
+    local itens = vendaAbaAtual == 'vender' and venda or itensDaLista()
+    for _, v in ipairs(itens) do
+        local cel = g_ui.createWidget('VendaCelula', grade)
+        local w = cel:getChildById('item')
+        w:setItemId(v.id)
+        if v.qtd and v.qtd > 1 then
+            w:setItemCount(v.qtd)
+        end
+        local marca = cel:getChildById('marca')
+        if vendaAbaAtual == 'vender' then
+            marca:setImageSource('/game_npctrade/assets/images/venda_check')
+            cel:setTooltip(string.format('%s\n%dx por %s gold = %s gold\nClique: colocar na BlackList (nao vender)', v.nome, v.qtd, formatarGold(v.preco), formatarGold(v.preco * v.qtd)))
+        else
+            marca:setImageSource('/game_npctrade/assets/images/venda_x')
+            cel:setTooltip(string.format('%s\nNa BlackList: nunca e vendido\nClique: tirar da BlackList', v.nome))
+        end
+        cel.onClick = function()
+            if vendendo then
+                return
+            end
+            kotterNaoVenderTrocar(v.id)
+            desenharVendaTudo()
+        end
+    end
+
+    local vazio = vendaJanela:getChildById('vazio')
+    if #itens == 0 then
+        vazio:setText(vendaAbaAtual == 'vender' and tr('Nada para vender a este NPC.') or tr('BlackList vazia. Clique num item da aba Sell All para bloquear.'))
+        vazio:setVisible(true)
+    else
+        vazio:setVisible(false)
+    end
+
+    local botao = vendaJanela:getChildById('botaoVender')
+    botao:setVisible(vendaAbaAtual == 'vender')
+    botao:setEnabled(not vendendo and #venda > 0)
+    vendaJanela:getChildById('dica'):setText(vendaAbaAtual == 'vender' and tr('Clique num item para nao vender') or tr('Clique num item para voltar a vender'))
+    if not vendendo then
+        local p = vendaJanela:getChildById('progresso')
+        p:setPercent(0)
+        p:setText(tr('Sale Progress'))
+    end
+end
+
+desenharVendaTudoGlobal = function() desenharVendaTudo() end
+
+function abrirVendaTudo()
+    if not isTradingLegacy() then
+        return
+    end
+    if not vendaJanela then
+        vendaJanela = g_ui.displayUI('/game_npctrade/templates/vendatudo')
+    end
+    vendaAbaAtual = 'vender'
+    vendaJanela:show()
+    vendaJanela:raise()
+    vendaJanela:focus()
+    desenharVendaTudo()
+end
+
+function vendaTudoAba(aba)
+    vendaAbaAtual = aba
+    desenharVendaTudo()
+end
+
+function fecharVendaTudo()
+    vendendo = false
+    if vendaJanela then
+        vendaJanela:destroy()
+        vendaJanela = nil
+    end
+end
+
+-- vende tudo da aba Sell All, uma venda por vez (sem derrubar o personagem)
+function vendaTudoVender()
+    if vendendo or not vendaJanela then
+        return
+    end
+    local venda = itensDaVenda()
+    if #venda == 0 then
+        return
+    end
+    local maximo = g_game.getFeature(GameDoubleShopSellAmount) and 10000 or 100
+    local fila = {}
+    for _, v in ipairs(venda) do
+        local resta = v.qtd
+        while resta > 0 do
+            local q = math.min(resta, maximo)
+            fila[#fila + 1] = { ptr = v.ptr, qtd = q }
+            resta = resta - q
+        end
+    end
+    vendendo = true
+    local ignorar = true
+    if ignoreEquipped then
+        ignorar = ignoreEquipped:isChecked()
+    end
+    local total = #fila
+    for i, item in ipairs(fila) do
+        scheduleEvent(function()
+            if not vendendo or not g_game.isOnline() or not isTradingLegacy() then
+                return
+            end
+            g_game.sellItem(item.ptr, item.qtd, ignorar)
+            if vendaJanela then
+                local p = vendaJanela:getChildById('progresso')
+                p:setPercent(math.floor(i * 100 / total))
+                p:setText(string.format('%s  %d / %d', tr('Sale Progress'), i, total))
+            end
+            if i == total then
+                scheduleEvent(function()
+                    vendendo = false
+                    desenharVendaTudo()
+                end, 600)
+            end
+        end, (i - 1) * 40)
+    end
+    desenharVendaTudo()
 end
