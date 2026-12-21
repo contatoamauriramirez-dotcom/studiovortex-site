@@ -337,7 +337,15 @@ local function getProductData(product)
 end
 
 local function createProductImage(imageParent, data)
-    if data.VALOR == "item" then
+    if data.VALOR == "item" and g_resources.fileExists('/game_store/images/hd/' .. tostring(data.ID) .. '.png') then
+        -- KotterOT: imagem em alta qualidade do item (96x96)
+        local hd = g_ui.createWidget('UIWidget', imageParent)
+        hd:setId(data.ID)
+        hd:setImageSource('/game_store/images/hd/' .. tostring(data.ID))
+        hd:setImageSmooth(true)
+        hd:setPhantom(true)
+        hd:fill('parent')
+    elseif data.VALOR == "item" then
         local itemWidget = g_ui.createWidget('Item', imageParent)
         itemWidget:setId(data.ID)
         itemWidget:setItemId(data.ID)
