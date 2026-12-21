@@ -345,6 +345,25 @@ local function createProductImage(imageParent, data)
         hd:setImageSmooth(true)
         hd:setPhantom(true)
         hd:fill('parent')
+        -- itens animados (ex.: Kotter's Sausage): troca os quadros em alta qualidade
+        local base = '/game_store/images/hd/anim/' .. tostring(data.ID) .. '_'
+        if g_resources.fileExists(base .. '1.png') then
+            local total = 1
+            while g_resources.fileExists(base .. (total + 1) .. '.png') do
+                total = total + 1
+            end
+            local quadro = 1
+            local function animar()
+                if hd:isDestroyed() then
+                    return
+                end
+                quadro = quadro % total + 1
+                hd:setImageSource(base .. quadro)
+                scheduleEvent(animar, 140)
+            end
+            hd:setImageSource(base .. '1')
+            scheduleEvent(animar, 140)
+        end
     elseif data.VALOR == "item" then
         local itemWidget = g_ui.createWidget('Item', imageParent)
         itemWidget:setId(data.ID)
