@@ -499,17 +499,32 @@ HuntsJanela < MainWindow
 HuntSeta < UIWidget
   height: 22
   padding-left: 8
-  padding-right: 8
+  padding-right: 4
   background-color: #000000aa
   border-width: 1
   border-color: #ffd27a
-  phantom: true
+  phantom: false
   focusable: false
 
   Label
     id: texto
-    anchors.centerIn: parent
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
     font: verdana-11px-rounded
     color: #ffd27a
     text-auto-resize: true
     phantom: true
+
+  UIButton
+    id: cancelar
+    size: 14 14
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    image-size: 14 14
+    image-source: /images/ui/miniwindow_buttons
+    image-clip: 28 0 14 14
+    !tooltip: tr('Cancelar a rota')
+    $hover:
+      image-clip: 28 14 14 14
+    $pressed:
+      image-clip: 28 28 14 14

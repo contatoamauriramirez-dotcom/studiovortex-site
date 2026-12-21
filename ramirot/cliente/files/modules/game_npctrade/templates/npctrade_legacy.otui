@@ -49,19 +49,8 @@ NpcRotulo < Label
   color: #dcdcdc
   text-auto-resize: true
 
-NpcAbaMoeda < UIButton
+NpcAbaMoeda < TabButton
   size: 42 18
-  font: verdana-11px-rounded
-  color: #c8c8c8
-  background-color: #2a2c30
-  border-width: 1
-  border-color: #50545a
-  $on:
-    background-color: #24456a
-    border-color: #7ab4ff
-    color: #ffffff
-  $hover !on:
-    background-color: #34373c
 
 MainWindow
   id: npcWindow
@@ -85,12 +74,13 @@ MainWindow
     anchors.right: parent.right
     margin-top: -24
     margin-right: -4
-    text: x
-    font: verdana-11px-rounded
-    color: #ffffff
-    background-color: #3a1616
-    border-width: 1
-    border-color: #a03030
+    image-size: 14 14
+    image-source: /images/ui/miniwindow_buttons
+    image-clip: 28 0 14 14
+    $hover:
+      image-clip: 28 14 14 14
+    $pressed:
+      image-clip: 28 28 14 14
     @onClick: modules.game_npctrade.closeNpcTrade()
 
   FlatPanel
@@ -248,7 +238,7 @@ MainWindow
     anchors.right: buscaLimpar.left
     anchors.bottom: setupPanel.top
     margin-bottom: 4
-    margin-right: 2
+    margin-right: 4
     height: 18
     placeholder: Type to search
     placeholder-color: #8a8a8a
@@ -256,15 +246,17 @@ MainWindow
 
   UIButton
     id: buscaLimpar
-    size: 18 18
+    size: 14 14
     anchors.right: parent.right
     anchors.bottom: setupPanel.top
-    margin-bottom: 4
-    text: x
-    color: #dcdcdc
-    background-color: #2a2c30
-    border-width: 1
-    border-color: #50545a
+    margin-bottom: 6
+    image-size: 14 14
+    image-source: /images/ui/miniwindow_buttons
+    image-clip: 28 0 14 14
+    $hover:
+      image-clip: 28 14 14 14
+    $pressed:
+      image-clip: 28 28 14 14
     @onClick: self:getParent():getChildById('searchText'):clearText()
 
   Panel

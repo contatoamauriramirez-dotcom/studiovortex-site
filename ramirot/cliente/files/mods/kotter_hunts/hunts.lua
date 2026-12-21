@@ -160,7 +160,7 @@ local function atualizarSeta()
         texto = string.format('%s  ->  %s %s  %d sqm%s', h.nome, d[2], d[1], dist, andar)
     end
     seta:getChildById('texto'):setText(texto)
-    seta:setWidth(seta:getChildById('texto'):getTextSize().width + 20)
+    seta:setWidth(seta:getChildById('texto'):getTextSize().width + 38)
 end
 
 local function pararRastreio()
@@ -189,6 +189,11 @@ local function rastrear(h)
     seta:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
     seta:setMarginTop(34)
     seta.onClick = nil
+    seta:getChildById('cancelar').onClick = function()
+        pararRastreio()
+        tirarMarca()
+        return true
+    end
     vigiaSeta = cycleEvent(atualizarSeta, 400)
     atualizarSeta()
     g_settings.set('kotter_hunt_rastreada', h.nome)
