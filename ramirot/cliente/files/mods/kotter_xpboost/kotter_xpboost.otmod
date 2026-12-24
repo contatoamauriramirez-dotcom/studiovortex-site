@@ -1,0 +1,11 @@
+Module
+  name: kotter_xpboost
+  description: KotterOT - mostra o tempo certo que falta do XP Boost
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1007
+  scripts: [ xpboost ]
+  @onLoad: init()
+  @onUnload: terminate()

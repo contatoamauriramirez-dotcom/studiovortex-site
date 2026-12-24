@@ -163,7 +163,126 @@ local function atualizarSeta()
     seta:setWidth(seta:getChildById('texto'):getTextSize().width + 38)
 end
 
+-- ---------------------------------------------------------------------
+-- caminho brilhando no chao (so o proprio jogador ve: os efeitos sao
+-- criados aqui no client e nunca vao para o servidor)
+local CAMINHO_EFEITO = 13     -- id do efeito (13 = brilho azul). Troque se quiser outro
+local CAMINHO_PASSOS = 16     -- quantos sqm do caminho aparecem a frente
+local CAMINHO_TEMPO = 700     -- ms entre um brilho e outro
+local vigiaCaminho = nil
+local caminhoCache = { de = nil, para = nil, posicoes = {} }
+local ondaPasso = 0
+
+local DESLOC = {
+    [0] = { 0, -1 }, [1] = { 1, 0 }, [2] = { 0, 1 }, [3] = { -1, 0 },
+    [4] = { 1, -1 }, [5] = { 1, 1 }, [6] = { -1, 1 }, [7] = { -1, -1 },
+}
+
+local function mesmaPos(a, b)
+    return a and b and a.x == b.x and a.y == b.y and a.z == b.z
+end
+
+local function acharCaminho(de, para)
+    if not g_map.findPath then
+        return nil
+    end
+    local flags = 0
+    if Otc and Otc.PathFindAllowNotSeenTiles then
+        flags = Otc.PathFindAllowNotSeenTiles
+    else
+        flags = 1
+    end
+    local ok, dirs, res = pcall(g_map.findPath, de, para, 60000, flags)
+    if ok and type(dirs) == 'table' and #dirs > 0 and (res == nil or res == 0) then
+        return dirs
+    end
+    return nil
+end
+
+local function calcularCaminho(pos, h)
+    local alvo = { x = h.x, y = h.y, z = h.z }
+    local dirs = acharCaminho(pos, alvo)
+    if not dirs then
+        -- longe demais: tenta pontos intermediarios na direcao da hunt
+        local dx, dy = h.x - pos.x, h.y - pos.y
+        local dist = math.max(math.abs(dx), math.abs(dy))
+        for _, passo in ipairs({ 90, 60, 40, 25, 15 }) do
+            if passo < dist then
+                local f = passo / dist
+                local meio = { x = pos.x + math.floor(dx * f + 0.5), y = pos.y + math.floor(dy * f + 0.5), z = pos.z }
+                dirs = acharCaminho(pos, meio)
+                if dirs then
+                    break
+                end
+            end
+        end
+    end
+    local lista = {}
+    if dirs then
+        local p = { x = pos.x, y = pos.y, z = pos.z }
+        for i = 1, math.min(#dirs, CAMINHO_PASSOS) do
+            local d = DESLOC[dirs[i]]
+            if not d then
+                break
+            end
+            p = { x = p.x + d[1], y = p.y + d[2], z = p.z }
+            lista[#lista + 1] = p
+        end
+    end
+    return lista
+end
+
+local function brilharCaminho()
+    local h = rastreada
+    local player = g_game.getLocalPlayer()
+    if not h or not player or not g_game.isOnline() then
+        return
+    end
+    local pos = player:getPosition()
+    if not pos or pos.z ~= h.z then
+        return -- andar diferente: a seta do topo diz se e para subir ou descer
+    end
+    if math.max(math.abs(h.x - pos.x), math.abs(h.y - pos.y)) <= 3 then
+        return -- chegou
+    end
+    if not mesmaPos(caminhoCache.de, pos) or caminhoCache.para ~= h.nome then
+        caminhoCache = { de = { x = pos.x, y = pos.y, z = pos.z }, para = h.nome, posicoes = calcularCaminho(pos, h) }
+        ondaPasso = 0
+    end
+    -- brilho em onda: cada ciclo acende os sqm de 2 em 2, andando para a hunt
+    ondaPasso = (ondaPasso + 1) % 2
+    for i, p in ipairs(caminhoCache.posicoes) do
+        if i % 2 == ondaPasso then
+            local tile = g_map.getTile(p)
+            if tile then
+                local e = Effect.create()
+                e:setId(CAMINHO_EFEITO)
+                tile:addThing(e)
+            end
+        end
+    end
+end
+
+local function pararCaminho()
+    if vigiaCaminho then
+        removeEvent(vigiaCaminho)
+        vigiaCaminho = nil
+    end
+    caminhoCache = { de = nil, para = nil, posicoes = {} }
+end
+
+local function iniciarCaminho()
+    pararCaminho()
+    vigiaCaminho = cycleEvent(function()
+        local ok, err = pcall(brilharCaminho)
+        if not ok then
+            g_logger.warning('[kotter_hunts] caminho: ' .. tostring(err))
+        end
+    end, CAMINHO_TEMPO)
+end
+
 local function pararRastreio()
+    pararCaminho()
     rastreada = nil
     if vigiaSeta then
         removeEvent(vigiaSeta)
@@ -196,6 +315,7 @@ local function rastrear(h)
     end
     vigiaSeta = cycleEvent(atualizarSeta, 400)
     atualizarSeta()
+    iniciarCaminho()
     g_settings.set('kotter_hunt_rastreada', h.nome)
 end
 
@@ -646,6 +766,7 @@ end
 
 local function aoSair()
     local nome = rastreada and rastreada.nome or nil
+    pararCaminho()
     if vigiaSeta then
         removeEvent(vigiaSeta)
         vigiaSeta = nil

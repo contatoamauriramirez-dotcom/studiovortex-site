@@ -1320,18 +1320,24 @@ local function nomeModoAlvo(letra)
 end
 
 -- nota do candidato: quanto MAIOR, melhor (cada modo monta a sua)
+-- nota de cada alvo: quanto MAIOR, melhor. d = distancia em sqm, vida = % de vida.
+-- Nos modos combinados (F a I), 1 sqm de distancia vale 15% de vida.
 local function notaAlvo(modo, d, vida, junto)
-    if modo == 'B' then return d * 1000 - vida
-    elseif modo == 'C' then return -vida * 100 - d
-    elseif modo == 'D' then return vida * 100 - d
-    elseif modo == 'E' then return junto * 10000 - d * 100 - vida
-    elseif modo == 'F' then return -d * 1000 - vida
-    elseif modo == 'G' then return -d * 1000 + vida
-    elseif modo == 'H' then return d * 1000 - vida
-    elseif modo == 'I' then return d * 1000 + vida
+    if modo == 'B' then return d * 1000 - vida              -- mais longe (empate: menos vida)
+    elseif modo == 'C' then return -vida * 100 - d          -- menos vida (empate: mais perto)
+    elseif modo == 'D' then return vida * 100 - d           -- mais vida (empate: mais perto)
+    elseif modo == 'E' then return junto * 10000 - d * 100 - vida -- mais monstros em volta
+    elseif modo == 'F' then return -d * 15 - vida           -- perto e com pouca vida
+    elseif modo == 'G' then return -d * 15 + vida           -- perto e com muita vida
+    elseif modo == 'H' then return d * 15 - vida            -- longe e com pouca vida
+    elseif modo == 'I' then return d * 15 + vida            -- longe e com muita vida
     end
-    return -d * 1000 - vida -- A: mais perto
+    return -d * 1000 - vida -- A: mais perto (empate: menos vida)
 end
+
+-- quanto o novo alvo precisa ser melhor para o knight/monk trocar no meio do ataque
+-- (equivale a ~2 sqm, 20% de vida ou 1 monstro a mais, conforme o modo)
+local FOLGA_MODO = { A = 2000, B = 2000, C = 2000, D = 2000, E = 10000, F = 30, G = 30, H = 30, I = 30 }
 
 local function trocaAlvoLivre()
     -- mage e paladin: o modo do target vale o tempo todo (troca de alvo
@@ -1345,13 +1351,13 @@ local function escolherAlvo(player)
         return
     end
     local atacando = g_game.isAttacking()
-    if atacando and not trocaAlvoLivre() then
-        return
-    end
+    -- knight/monk tambem trocam, mas so quando o novo alvo esta bem mais perto
+    -- (pelo menos 2 sqm), para nao ficar pulando de um monstro para o outro
     espera.alvo = agora() + (atacando and 700 or 400)
     local atual = atacando and g_game.getAttackingCreature() or nil
     local notaAtual = nil
     local modo = preset().modoAlvo or 'A'
+    local folga = trocaAlvoLivre() and 0 or (FOLGA_MODO[modo] or 2000)
     local pos = player:getPosition()
     -- diamond arrow acerta 3x3 (raio 1); runas de area pegam raio 2
     local raio = 2
@@ -1380,7 +1386,7 @@ local function escolherAlvo(player)
     end
     if melhor and melhor ~= atual then
         -- so troca se o novo for realmente melhor que o atual
-        if not atual or not notaAtual or melhorNota > notaAtual then
+        if not atual or not notaAtual or melhorNota > notaAtual + folga then
             g_game.attack(melhor)
         end
     end
