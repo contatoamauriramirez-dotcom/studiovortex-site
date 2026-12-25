@@ -10,6 +10,7 @@ local NOMES = { 'Madeira', 'Ferro', 'Bronze', 'Prata', 'Ouro', 'Platina', 'Esmer
 local janela = nil
 local qtds = {}
 local sel = 1
+local portais = {}
 local girando = false
 local eventoAnim = nil
 
@@ -144,7 +145,6 @@ end
 -- ---------------------------------------------------------------------
 -- Palavra "Reward" subindo e sumindo em cima dos portais do Salao
 -- ---------------------------------------------------------------------
-local portais = {}
 local eventoReward = nil
 
 local function rewardSobe(mapa, pos)
