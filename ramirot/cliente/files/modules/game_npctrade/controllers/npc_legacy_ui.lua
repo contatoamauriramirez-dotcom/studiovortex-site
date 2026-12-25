@@ -1094,7 +1094,7 @@ end
 
 -- Sell All de uma vez: o servidor vende tudo numa tacada so (opcode 86).
 -- Se o servidor nao conseguir (loja especial), cai na venda item por item.
-local OPCODE_VENDA = 86
+local OPCODE_VENDA = 95 -- era 86 (conflitava com o gold token)
 local vendaEspera = nil
 
 local function vendaTudoItemPorItem()
