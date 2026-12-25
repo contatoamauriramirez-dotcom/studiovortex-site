@@ -8,7 +8,8 @@ local monkMirrorItem = nil
 -- KotterOT: punhos que ficam com uma manopla em cada mao quando equipados.
 -- Na mochila/chao o item mostra o par; nos espacos da arma e do escudo
 -- aparece so a imagem de uma manopla (item 60000 existe so no cliente).
-local PUNHOS_PAR = { [51996] = 60000 }
+local PUNHOS_PAR = { [51996] = 60000 }      -- manopla da mao da arma
+local PUNHOS_ESCUDO = { [51996] = 60001 }   -- manopla da outra mao (imagem propria, sem espelhar)
 
 local function kotterPunho(itemWidget, idImagem, espelhar)
     if not itemWidget then return end
@@ -32,6 +33,37 @@ local function kotterPunho(itemWidget, idImagem, espelhar)
     ov:setFlipDirection(espelhar and FlipDirection.Horizontal or FlipDirection.None)
     ov:raise()
     itemWidget:setOpacity(0)
+end
+
+-- espaco do escudo: mostra a outra manopla quando a mao esquerda tem os punhos
+-- e nao ha escudo de verdade equipado
+local function kotterPunhoEscudo(armaItem)
+    local ok, ui = pcall(function()
+        if inventoryShrink then return inventoryController.ui.offPanel end
+        return inventoryController.ui.onPanel
+    end)
+    if not ok or not ui or not ui.shield or not ui.shield.item then return end
+    local player = g_game.getLocalPlayer()
+    local escudoReal = player and player:getInventoryItem(InventorySlotRight)
+    local par = armaItem and PUNHOS_ESCUDO[armaItem:getId()]
+    if par and not escudoReal then
+        if not ui.shield.item:getItem() then ui.shield.item:setItem(armaItem) end
+        kotterPunho(ui.shield.item, par, false)
+        ui.shield.item:setDraggable(false)
+        ui.shield.item:setEnabled(false)
+        ui.shield.shield:setEnabled(false)
+    else
+        local ov = ui.shield:getChildById('kotterPunho')
+        if ov then
+            kotterPunho(ui.shield.item, nil)
+            if not escudoReal then
+                ui.shield.item:setItem(nil)
+                ui.shield.item:setDraggable(true)
+                ui.shield.item:setEnabled(true)
+                ui.shield.shield:setEnabled(true)
+            end
+        end
+    end
 end
 
 local function getInventoryUi()
@@ -99,11 +131,11 @@ local function updateMonkMirrorItem(leftItem)
         monkMirrorItem = leftItem
         shieldItemWidget:setItem(leftItem)
         shieldItemWidget:setOpacity(0.5)
-        local par = PUNHOS_PAR[leftItem:getId()]
-        if par then kotterPunho(shieldItemWidget, par, true) else kotterPunho(shieldItemWidget, nil) end
+        local par = PUNHOS_ESCUDO[leftItem:getId()]
+        if par then kotterPunho(shieldItemWidget, par, false) else kotterPunho(shieldItemWidget, nil) end
         shieldItemWidget:setDraggable(false)
         shieldItemWidget:setEnabled(false)
-        shieldItemWidget:setFlipDirection(FlipDirection.Horizontal)
+        shieldItemWidget:setFlipDirection(PUNHOS_ESCUDO[leftItem:getId()] and FlipDirection.None or FlipDirection.Horizontal)
         shieldSlot.shield:setEnabled(false)
     else
         monkMirrorItem = nil
@@ -188,6 +220,11 @@ local function inventoryEvent(player, slot, item, oldItem)
             modules.game_proficiency.updateTopBarProficiency()
         end
         updateMonkMirrorItem(item)
+        kotterPunhoEscudo(item)
+    end
+    if slot == InventorySlotRight then
+        local pl = g_game.getLocalPlayer()
+        kotterPunhoEscudo(pl and pl:getInventoryItem(InventorySlotLeft))
     end
 end
 
