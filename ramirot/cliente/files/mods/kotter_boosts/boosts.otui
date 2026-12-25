@@ -1,0 +1,122 @@
+KotterBoostChip < UIWidget
+  height: 20
+  padding-left: 6
+  padding-right: 6
+  background-color: #000000b0
+  border-width: 1
+  border-color: #555555
+  font: verdana-11px-rounded
+  text-auto-resize: true
+  text-align: center
+  phantom: false
+
+KotterBoostBarra < UIWidget
+  id: kotterBoostBarra
+  height: 22
+  width: 600
+  phantom: true
+  layout:
+    type: horizontalBox
+    spacing: 4
+    fit-children: true
+
+KotterBoostLinha < UIWidget
+  height: 56
+  background-color: #1a1a1acc
+  border-width: 1
+  border-color: #3a3a3a
+  margin-bottom: 4
+
+  Label
+    id: nome
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 6
+    margin-left: 8
+    font: verdana-11px-rounded
+    color: #ffd84a
+    text-auto-resize: true
+
+  Label
+    id: estado
+    anchors.top: parent.top
+    anchors.left: nome.right
+    margin-top: 6
+    margin-left: 10
+    font: verdana-11px-rounded
+    color: #9fe39f
+    text-auto-resize: true
+
+  Label
+    id: desc
+    anchors.top: nome.bottom
+    anchors.left: nome.left
+    anchors.right: botao.left
+    margin-top: 4
+    margin-right: 8
+    height: 28
+    font: verdana-11px-rounded
+    color: #cfcfcf
+    text-wrap: true
+
+  Button
+    id: botao
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    size: 120 26
+
+KotterBoostJanela < MainWindow
+  id: kotterBoostJanela
+  !text: tr('Boosts do servidor')
+  size: 520 360
+  @onEscape: modules.kotter_boosts.fecharJanela()
+
+  Label
+    id: saldo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    font: verdana-11px-rounded
+    color: #ffd84a
+    text-auto-resize: true
+
+  Label
+    id: aviso
+    anchors.top: saldo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 16
+    font: verdana-11px-rounded
+    color: #bbbbbb
+    !text: tr('O boost vale para todo o servidor. Comprar de novo soma mais 1 hora (ate 6h).')
+
+  Panel
+    id: lista
+    anchors.top: aviso.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: resultado.top
+    margin-top: 8
+    margin-bottom: 6
+    layout:
+      type: verticalBox
+
+  Label
+    id: resultado
+    anchors.left: parent.left
+    anchors.right: fecharBotao.left
+    anchors.bottom: parent.bottom
+    margin-right: 10
+    height: 22
+    font: verdana-11px-rounded
+    color: #9fe39f
+    text-wrap: true
+
+  Button
+    id: fecharBotao
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    size: 80 24
+    !text: tr('Fechar')
+    @onClick: modules.kotter_boosts.fecharJanela()

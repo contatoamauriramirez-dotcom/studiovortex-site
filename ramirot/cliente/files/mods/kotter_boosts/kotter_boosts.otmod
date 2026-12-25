@@ -1,0 +1,11 @@
+Module
+  name: kotter_boosts
+  description: KotterOT - boosts do servidor comprados com Koins (barra em cima do chat e loja)
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1008
+  scripts: [ boosts ]
+  @onLoad: init()
+  @onUnload: terminate()
