@@ -381,7 +381,10 @@ local function aoReceber(protocol, opcode, buffer)
             table.insert(det.ranking[g], { pos = tonumber(p[3]), nomes = p[4] or '', ms = tonumber(p[5]) })
         elseif t == 'H' then
             -- entrou na dungeon: some com a janela (party inteira recebe o H)
-            if not estado.hud then
+            -- run nova (sem painel ainda, ou painel velho de outra corrida): fecha a janela
+            local fimNovo = g_clock.seconds() + (tonumber(p[6]) or 0)
+            local nova = not estado.hud or ((tonumber(p[4]) or 0) == 0 and math.abs(fimNovo - (estado.hud.fim or 0)) > 5)
+            if nova then
                 fechar()
                 entrou = true
             end
