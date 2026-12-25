@@ -138,12 +138,13 @@ local function colocarBotao()
     if barra:getChildById('abrirTasks') then
         return
     end
-    local b = g_ui.createWidget('KotterBoostChip', barra)
+    local b = g_ui.createWidget('KotterBoostIcone', barra)
     b:setId('abrirTasks')
-    b:setText('Tasks')
-    b:setColor('#a0d8ff')
-    b:setBorderColor('#3f8fd0')
-    b:setTooltip('Pegar e acompanhar tasks (ate 3)')
+    b:getChildById('icone'):setImageSource('/kotter_tasks/icone')
+    local t = b:getChildById('tempo')
+    t:setText('Tasks')
+    t:setColor('#a0d8ff')
+    b:setTooltip('Tasks: pegue e acompanhe ate 3 de qualquer lugar')
     b.onClick = function() modules.kotter_tasks.abrir() end
     local ref = barra:getChildById('abrirDungeons') or barra:getChildById('abrir')
     if ref then

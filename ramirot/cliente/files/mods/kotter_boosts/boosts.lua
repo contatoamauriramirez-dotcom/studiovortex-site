@@ -54,6 +54,15 @@ end
 -- ---------------------------------------------------------------------
 -- Barra
 -- ---------------------------------------------------------------------
+local ORDEM = { 'xp', 'raid', 'loot', 'respawn' }
+
+local function tempoCurto(seg)
+    if seg >= 3600 then
+        return string.format('%dh%02d', math.floor(seg / 3600), math.floor(seg % 3600 / 60))
+    end
+    return string.format('%02d:%02d', math.floor(seg / 60), seg % 60)
+end
+
 local function criarBarra()
     if barra then
         return barra
@@ -63,25 +72,28 @@ local function criarBarra()
         return nil
     end
     barra = g_ui.createWidget('KotterBoostBarra', raiz)
-    local fundo = raiz:getChildById('gameBottomPanel')
-    if fundo then
+    if raiz:getChildById('gameBottomPanel') then
         barra:addAnchor(AnchorBottom, 'gameBottomPanel', AnchorTop)
         barra:addAnchor(AnchorLeft, 'gameBottomPanel', AnchorLeft)
     else
         barra:addAnchor(AnchorBottom, 'parent', AnchorBottom)
         barra:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-        barra:setMarginBottom(180)
     end
     barra:setMarginBottom(4)
     barra:setMarginLeft(6)
-
-    local botao = g_ui.createWidget('KotterBoostChip', barra)
-    botao:setId('abrir')
-    botao:setText('+ Boosts')
-    botao:setColor('#ffd84a')
-    botao:setBorderColor('#ffd84a')
-    botao.onClick = function() modules.kotter_boosts.abrirJanela() end
-    botao:setTooltip('Comprar boosts para o servidor com Koins')
+    -- um quadrado por boost (clique abre a loja)
+    for _, chave in ipairs(ORDEM) do
+        local w = g_ui.createWidget('KotterBoostIcone', barra)
+        w:setId('ic_' .. chave)
+        w:getChildById('icone'):setImageSource('/kotter_boosts/icones/' .. chave)
+        w:setTooltip((ROTULO[chave] or chave) .. ' - clique para comprar')
+        w.onClick = function() modules.kotter_boosts.abrirJanela() end
+    end
+    -- botao "abrir" escondido: os outros mods (Tasks) se posicionam depois dele
+    local ancora = g_ui.createWidget('UIWidget', barra)
+    ancora:setId('abrir')
+    ancora:setSize({ width = 1, height = 1 })
+    ancora:setPhantom(true)
     barra:raise()
     return barra
 end
@@ -90,24 +102,30 @@ local function atualizarBarra()
     if not criarBarra() then
         return
     end
+    local porChave = {}
     for _, o in ipairs(estado.ofertas) do
-        local id = 'chip_' .. o.chave
-        local chip = barra:getChildById(id)
-        local r = restante(o)
-        if r > 0 then
-            if not chip then
-                chip = g_ui.createWidget('KotterBoostChip', barra)
-                chip:setId(id)
-                local c = CORES[o.chave] or CORES.xp
-                chip:setBackgroundColor(c.fundo)
-                chip:setBorderColor(c.borda)
-                chip:setColor(c.texto)
+        porChave[o.chave] = o
+    end
+    for _, chave in ipairs(ORDEM) do
+        local w = barra:getChildById('ic_' .. chave)
+        if w then
+            local o = porChave[chave]
+            local r = o and restante(o) or 0
+            local tempo = w:getChildById('tempo')
+            if r > 0 then
+                tempo:setText(tempoCurto(r))
+                tempo:setColor('#ffe27a')
+                w:getChildById('brilho'):setVisible(true)
+                w:getChildById('icone'):setOpacity(1.0)
+                local nome = chave == 'raid' and o.nome or (ROTULO[chave] or chave)
+                w:setTooltip(nome .. ' ativo - faltam ' .. relogio(r) .. '\n' .. (o.desc or '') .. '\n(clique para comprar mais)')
+            else
+                tempo:setText('00:00')
+                tempo:setColor('#e62828')
+                w:getChildById('brilho'):setVisible(false)
+                w:getChildById('icone'):setOpacity(0.85)
+                w:setTooltip((ROTULO[chave] or chave) .. (o and (' - ' .. o.preco .. ' Koins') or '') .. '\n' .. (o and o.desc or '') .. '\n(clique para comprar)')
             end
-            local nome = o.chave == 'raid' and o.nome or (ROTULO[o.chave] or o.nome)
-            chip:setText(nome .. '  ' .. relogio(r))
-            chip:setTooltip(o.desc)
-        elseif chip then
-            chip:destroy()
         end
     end
     barra:raise()
@@ -232,6 +250,8 @@ end
 
 function init()
     g_ui.importStyle('boosts')
+    -- icone da janela/barra de tarefas: o nosso logo (no lugar do icone do OTClient)
+    pcall(function() g_window.setIcon('/kotter_boosts/icones/janela') end)
     ProtocolGame.registerExtendedOpcode(OPCODE, aoReceber)
     connect(g_game, { onGameStart = aoEntrar, onGameEnd = aoSair })
     if g_game.isOnline() then

@@ -526,9 +526,8 @@ end
 function init()
     g_ui.importStyle('passe')
     ProtocolGame.registerExtendedOpcode(OPCODE, aoReceber)
-    if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
-        botaoTopo = modules.client_topmenu.addRightGameToggleButton('ramirotPasseBotao', tr('Passe de Batalha'), '/ramirot_passe/botao', alternar, false)
-    end
+    -- o botao da estrela saiu (o passe ja tem o botao dourado embaixo da Store);
+    -- o lugar dele agora e do botao das Dungeons
     connect(g_game, { onGameEnd = fechar, onGameStart = criarBotaoStore })
     if g_game.isOnline() then
         criarBotaoStore()

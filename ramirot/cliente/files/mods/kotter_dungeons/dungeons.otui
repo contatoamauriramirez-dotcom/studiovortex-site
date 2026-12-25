@@ -87,7 +87,7 @@ DgDif < UIWidget
   UIWidget
     id: cadeado
     anchors.fill: parent
-    image-source: /mods/kotter_dungeons/cadeado
+    image-source: /kotter_dungeons/cadeado
     phantom: true
     visible: false
 
@@ -129,7 +129,6 @@ DungeonsJanela < MainWindow
     horizontal-scrollbar: cardsBarra
     layout:
       type: horizontalBox
-      fit-children: true
 
   HorizontalScrollBar
     id: cardsBarra

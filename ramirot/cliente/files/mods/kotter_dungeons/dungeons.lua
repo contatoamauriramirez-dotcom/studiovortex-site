@@ -376,32 +376,17 @@ local function aoReceber(protocol, opcode, buffer)
     end
 end
 
--- botao na barra em cima do chat (a mesma dos boosts)
-local function colocarBotao()
-    local raiz = modules.game_interface and modules.game_interface.getRootPanel()
-    local barra = raiz and raiz:recursiveGetChildById('kotterBoostBarra')
-    if not barra then
-        scheduleEvent(colocarBotao, 1000)
-        return
-    end
-    if barra:getChildById('abrirDungeons') then
-        return
-    end
-    local b = g_ui.createWidget('KotterBoostChip', barra)
-    b:setId('abrirDungeons')
-    b:setText('Dungeons')
-    b:setColor('#ff9a9a')
-    b:setBorderColor('#c04040')
-    b:setTooltip('Abrir as dungeons')
-    b.onClick = function() modules.kotter_dungeons.abrir() end
-    local primeiro = barra:getChildById('abrir')
-    if primeiro then
-        barra:moveChildToIndex(b, barra:getChildIndex(primeiro) + 1)
+-- botao junto dos botoes padrao do cliente (no lugar da estrela do passe)
+local botaoTopo = nil
+local function alternar()
+    if janela then
+        fechar()
+    elseif g_game.isOnline() then
+        abrir()
     end
 end
 
 local function aoEntrar()
-    scheduleEvent(colocarBotao, 600)
 end
 
 local function aoSair()
@@ -415,8 +400,8 @@ function init()
     g_ui.importStyle('dungeons')
     ProtocolGame.registerExtendedOpcode(OPCODE, aoReceber)
     connect(g_game, { onGameStart = aoEntrar, onGameEnd = aoSair })
-    if g_game.isOnline() then
-        aoEntrar()
+    if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
+        botaoTopo = modules.client_topmenu.addRightGameToggleButton('kotterDungeonsBotao', tr('Dungeons'), '/kotter_dungeons/botao', alternar, false)
     end
     eventoHud = scheduleEvent(tique, 1000)
 end
@@ -427,6 +412,10 @@ function terminate()
     if eventoHud then
         removeEvent(eventoHud)
         eventoHud = nil
+    end
+    if botaoTopo then
+        botaoTopo:destroy()
+        botaoTopo = nil
     end
     aoSair()
 end

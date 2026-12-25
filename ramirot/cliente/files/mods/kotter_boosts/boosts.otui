@@ -10,9 +10,41 @@ KotterBoostChip < UIWidget
   text-align: center
   phantom: false
 
+KotterBoostIcone < UIWidget
+  size: 38 54
+  margin-right: 3
+
+  UIWidget
+    id: icone
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    size: 36 36
+    phantom: true
+
+  UIWidget
+    id: brilho
+    anchors.fill: icone
+    border-width: 1
+    border-color: #ffe27a
+    phantom: true
+    visible: false
+
+  Label
+    id: tempo
+    anchors.top: icone.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 2
+    size: 36 15
+    background-color: #000000e0
+    text-align: center
+    font: verdana-11px-rounded
+    color: #e62828
+    text: 00:00
+    phantom: true
+
 KotterBoostBarra < UIWidget
   id: kotterBoostBarra
-  height: 22
+  height: 56
   width: 600
   phantom: true
   layout:
