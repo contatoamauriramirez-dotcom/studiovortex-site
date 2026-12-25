@@ -1,0 +1,395 @@
+DgTitulo < Label
+  font: verdana-11px-rounded
+  color: #e8e8e8
+  text-align: center
+  height: 18
+  background-color: #00000088
+
+DgCard < UIWidget
+  size: 112 112
+  background-color: #161616
+  border-width: 1
+  border-color: #3a3a3a
+  margin-right: 4
+
+  Label
+    id: nome
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    text-align: center
+    font: verdana-11px-rounded
+    color: #ffffff
+    phantom: true
+
+  UICreature
+    id: boss
+    anchors.top: nome.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 2
+    size: 52 52
+    phantom: true
+
+  Label
+    id: level
+    anchors.top: boss.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    text-align: center
+    font: verdana-11px-rounded
+    color: #ffffff
+    phantom: true
+
+  Label
+    id: fila
+    anchors.top: level.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    font: verdana-11px-rounded
+    color: #6fe36f
+    phantom: true
+
+DgDif < UIWidget
+  size: 158 148
+  background-color: #141414
+  border-width: 1
+  border-color: #333333
+  margin-right: 3
+
+  Label
+    id: nome
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 14
+    text-align: center
+    font: verdana-11px-rounded
+    color: #ff4040
+    phantom: true
+
+  Label
+    id: linhas
+    anchors.top: nome.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 6
+    margin-left: 18
+    text-wrap: true
+    text-align: topLeft
+    font: verdana-11px-rounded
+    color: #dddddd
+    phantom: true
+
+  UIWidget
+    id: cadeado
+    anchors.fill: parent
+    image-source: /mods/kotter_dungeons/cadeado
+    phantom: true
+    visible: false
+
+DgCaixa < UIWidget
+  background-color: #121212
+  border-width: 1
+  border-color: #333333
+
+DgRank < Label
+  height: 30
+  font: verdana-11px-rounded
+  color: #dddddd
+  text-wrap: true
+  background-color: #1a1a1a
+  margin-bottom: 1
+
+DgItem < UIItem
+  size: 34 34
+  virtual: true
+  margin-right: 2
+  margin-bottom: 2
+
+DgMonstro < UICreature
+  size: 40 40
+  phantom: false
+
+DungeonsJanela < MainWindow
+  id: dungeonsJanela
+  !text: tr('Dungeons')
+  size: 1000 610
+  @onEscape: modules.kotter_dungeons.fechar()
+
+  ScrollablePanel
+    id: cards
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 116
+    horizontal-scrollbar: cardsBarra
+    layout:
+      type: horizontalBox
+      fit-children: true
+
+  HorizontalScrollBar
+    id: cardsBarra
+    anchors.top: cards.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    step: 116
+    pixels-scroll: true
+
+  DgTitulo
+    id: tDif
+    anchors.top: cardsBarra.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    !text: tr('Dificuldades')
+
+  Panel
+    id: difs
+    anchors.top: tDif.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 150
+    layout:
+      type: horizontalBox
+
+  DgCaixa
+    id: req
+    anchors.top: difs.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    size: 180 230
+
+    DgTitulo
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Requisitos')
+
+    Label
+      id: reqTexto
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 6
+      height: 70
+      text-wrap: true
+      font: verdana-11px-rounded
+      color: #dddddd
+
+    DgTitulo
+      id: tFila
+      anchors.top: reqTexto.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+      !text: tr('Fila')
+
+    Label
+      id: filaTexto
+      anchors.top: tFila.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 6
+      height: 72
+      text-wrap: true
+      text-align: center
+      font: verdana-11px-rounded
+      color: #6fe36f
+
+    Button
+      id: botaoJoin
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 8
+      size: 110 26
+      !text: tr('Entrar')
+      @onClick: modules.kotter_dungeons.entrar()
+
+  DgCaixa
+    id: meio
+    anchors.top: req.top
+    anchors.left: req.right
+    margin-left: 4
+    size: 300 230
+
+    DgTitulo
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Monstros da dungeon')
+
+    Panel
+      id: monstros
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 4
+      height: 42
+      layout:
+        type: horizontalBox
+
+    DgTitulo
+      id: tRaro
+      anchors.top: monstros.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 2
+      !text: tr('Loot unico possivel')
+
+    Panel
+      id: raros
+      anchors.top: tRaro.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 4
+      height: 76
+      layout:
+        type: grid
+        cell-size: 34 34
+        cell-spacing: 2
+        flow: true
+
+    DgTitulo
+      id: tComum
+      anchors.top: raros.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Loot comum (100% a 200%)')
+
+    Panel
+      id: comum
+      anchors.top: tComum.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 4
+      height: 36
+      layout:
+        type: horizontalBox
+        spacing: 2
+
+  DgCaixa
+    id: rankSolo
+    anchors.top: req.top
+    anchors.left: meio.right
+    margin-left: 4
+    size: 245 230
+
+    DgTitulo
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Top Solo')
+
+    ScrollablePanel
+      id: lista
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 4
+      layout:
+        type: verticalBox
+
+  DgCaixa
+    id: rankGrupo
+    anchors.top: req.top
+    anchors.left: rankSolo.right
+    anchors.right: parent.right
+    margin-left: 4
+    height: 230
+
+    DgTitulo
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Top Grupo')
+
+    ScrollablePanel
+      id: lista
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 4
+      layout:
+        type: verticalBox
+
+  Label
+    id: entradas
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-bottom: 4
+    font: verdana-11px-rounded
+    color: #ffd84a
+    text-auto-resize: true
+
+  Button
+    id: comprarEntrada
+    anchors.left: entradas.right
+    anchors.verticalCenter: entradas.verticalCenter
+    margin-left: 10
+    size: 190 22
+    @onClick: modules.kotter_dungeons.comprarEntrada()
+
+  Label
+    id: resultado
+    anchors.left: comprarEntrada.right
+    anchors.right: fecharBotao.left
+    anchors.verticalCenter: entradas.verticalCenter
+    margin-left: 10
+    margin-right: 10
+    height: 22
+    font: verdana-11px-rounded
+    color: #9fe39f
+    text-wrap: true
+
+  Button
+    id: fecharBotao
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    size: 80 24
+    !text: tr('Fechar')
+    @onClick: modules.kotter_dungeons.fechar()
+
+DungeonHud < UIWidget
+  id: kotterDungeonHud
+  size: 430 46
+  background-color: #000000c8
+  border-width: 1
+  border-color: #b8860b
+
+  Label
+    id: titulo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: sair.left
+    margin-top: 4
+    margin-left: 8
+    font: verdana-11px-rounded
+    color: #ffd84a
+    phantom: true
+
+  Label
+    id: info
+    anchors.top: titulo.bottom
+    anchors.left: parent.left
+    anchors.right: sair.left
+    margin-top: 4
+    margin-left: 8
+    font: verdana-11px-rounded
+    color: #ffffff
+    phantom: true
+
+  Button
+    id: sair
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    size: 60 22
+    !text: tr('Sair')
+    @onClick: modules.kotter_dungeons.abandonar()

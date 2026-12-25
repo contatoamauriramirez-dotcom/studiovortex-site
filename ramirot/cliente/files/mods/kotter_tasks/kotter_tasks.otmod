@@ -1,0 +1,11 @@
+Module
+  name: kotter_tasks
+  description: KotterOT - janela de tasks (ate 3 ao mesmo tempo, de qualquer lugar)
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1010
+  scripts: [ tasks ]
+  @onLoad: init()
+  @onUnload: terminate()

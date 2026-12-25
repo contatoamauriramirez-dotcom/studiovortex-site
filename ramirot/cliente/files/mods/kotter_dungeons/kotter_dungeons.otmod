@@ -1,0 +1,11 @@
+Module
+  name: kotter_dungeons
+  description: KotterOT - janela de dungeons e painel de progresso
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1009
+  scripts: [ dungeons ]
+  @onLoad: init()
+  @onUnload: terminate()

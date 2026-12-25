@@ -1,0 +1,118 @@
+TaskLinha < UIWidget
+  height: 62
+  background-color: #1a1a1acc
+  border-width: 1
+  border-color: #3a3a3a
+  margin-bottom: 3
+
+  UICreature
+    id: look
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    size: 52 52
+    phantom: true
+
+  Label
+    id: nome
+    anchors.top: parent.top
+    anchors.left: look.right
+    margin-top: 5
+    margin-left: 6
+    font: verdana-11px-rounded
+    color: #ffd84a
+    text-auto-resize: true
+
+  Label
+    id: info
+    anchors.top: nome.bottom
+    anchors.left: nome.left
+    anchors.right: botao.left
+    margin-top: 2
+    margin-right: 6
+    font: verdana-11px-rounded
+    color: #cfcfcf
+    height: 14
+
+  ProgressBar
+    id: barra
+    anchors.top: info.bottom
+    anchors.left: nome.left
+    anchors.right: botao.left
+    margin-top: 4
+    margin-right: 6
+    height: 14
+
+  Button
+    id: botao
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-top: 6
+    margin-right: 6
+    size: 96 22
+
+  Button
+    id: cancelar
+    anchors.right: parent.right
+    anchors.top: botao.bottom
+    margin-top: 4
+    margin-right: 6
+    size: 96 20
+    !text: tr('Cancelar')
+    visible: false
+
+TasksJanela < MainWindow
+  id: tasksJanela
+  !text: tr('Tasks')
+  size: 560 520
+  @onEscape: modules.kotter_tasks.fechar()
+
+  Label
+    id: topo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 18
+    font: verdana-11px-rounded
+    color: #ffd84a
+
+  ScrollablePanel
+    id: lista
+    anchors.top: topo.bottom
+    anchors.left: parent.left
+    anchors.right: rolagem.left
+    anchors.bottom: resultado.top
+    margin-top: 6
+    margin-bottom: 6
+    vertical-scrollbar: rolagem
+    layout:
+      type: verticalBox
+
+  VerticalScrollBar
+    id: rolagem
+    anchors.top: topo.bottom
+    anchors.bottom: resultado.top
+    anchors.right: parent.right
+    margin-top: 6
+    margin-bottom: 6
+    step: 65
+    pixels-scroll: true
+
+  Label
+    id: resultado
+    anchors.left: parent.left
+    anchors.right: fecharBotao.left
+    anchors.bottom: parent.bottom
+    margin-right: 10
+    height: 22
+    font: verdana-11px-rounded
+    color: #9fe39f
+    text-wrap: true
+
+  Button
+    id: fecharBotao
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    size: 80 24
+    !text: tr('Fechar')
+    @onClick: modules.kotter_tasks.fechar()
