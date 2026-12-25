@@ -393,3 +393,62 @@ function unbindTurnKey(key)
     g_keyboard.unbindKeyPress(key, gameRootPanel)
     g_keyboard.unbindKeyUp(key, gameRootPanel)
 end
+
+-- ---------------------------------------------------------------------
+-- KotterOT: magia com paralyze andando.
+-- Com paralyze o servidor (Canary) ignora a magia falada enquanto o passo
+-- lento ainda nao terminou (walkExhausted). Entao, se o jogador esta
+-- paralisado e andando, seguramos o proximo passo, esperamos o passo atual
+-- acabar no servidor e so entao mandamos a magia (ex.: utani hur).
+-- Vale para hotkeys, chat e para o Kaster (todos usam g_game.talk).
+-- ---------------------------------------------------------------------
+local kotterFala = { texto = nil, evento = nil, limite = 0 }
+
+local function kotterTempoPasso(p)
+    return (p:getStepDuration() or 0) + (g_game.getPing() or 0) + 150
+end
+
+local function kotterAndandoParalisado(p)
+    if not p or not p:hasState(PlayerStates.Paralyze) then
+        return false
+    end
+    local ultimo = modules.game_interface.lastManualWalk or 0
+    return p:isWalking() or (g_clock.millis() - ultimo) < kotterTempoPasso(p)
+end
+
+local function kotterTentarFala()
+    kotterFala.evento = nil
+    local texto = kotterFala.texto
+    if not texto then
+        return
+    end
+    local p = g_game.getLocalPlayer()
+    if not p or not g_game.isOnline() then
+        kotterFala.texto = nil
+        return
+    end
+    if kotterAndandoParalisado(p) and g_clock.millis() < kotterFala.limite then
+        p:lockWalk(200)
+        kotterFala.evento = scheduleEvent(kotterTentarFala, 40)
+        return
+    end
+    kotterFala.texto = nil
+    kotterTalkOriginal(texto)
+end
+
+if not kotterTalkOriginal then
+    kotterTalkOriginal = g_game.talk
+end
+g_game.talk = function(texto, ...)
+    local p = g_game.getLocalPlayer()
+    if type(texto) == 'string' and kotterAndandoParalisado(p) then
+        kotterFala.texto = texto
+        kotterFala.limite = g_clock.millis() + 4000
+        p:lockWalk(kotterTempoPasso(p) + 200)
+        if not kotterFala.evento then
+            kotterFala.evento = scheduleEvent(kotterTentarFala, 40)
+        end
+        return
+    end
+    return kotterTalkOriginal(texto, ...)
+end

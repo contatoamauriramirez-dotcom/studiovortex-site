@@ -129,8 +129,72 @@ local function aoReceber(protocol, opcode, buffer)
             end
         elseif p[1] == 'A' then
             abrir()
+        elseif p[1] == 'P' then
+            portais = {}
+            for _, t in ipairs(dividir(p[2] or '', ';')) do
+                local c = dividir(t, ',')
+                if #c == 3 then
+                    portais[#portais + 1] = { x = tonumber(c[1]), y = tonumber(c[2]), z = tonumber(c[3]) }
+                end
+            end
         end
     end
+end
+
+-- ---------------------------------------------------------------------
+-- Palavra "Reward" subindo e sumindo em cima dos portais do Salao
+-- ---------------------------------------------------------------------
+local portais = {}
+local eventoReward = nil
+
+local function rewardSobe(mapa, pos)
+    local cam = mapa:getCameraPosition()
+    if not cam or cam.z ~= pos.z then return end
+    local vis = mapa:getVisibleDimension()
+    local dx, dy = pos.x - cam.x, pos.y - cam.y
+    local cx, cy = math.floor(vis.width / 2), math.floor(vis.height / 2)
+    if math.abs(dx) > cx or math.abs(dy) > cy then return end
+    local r = mapa:getRect()
+    local tile = math.min(r.width / vis.width, r.height / vis.height)
+    local ox = r.x + (r.width - tile * vis.width) / 2
+    local oy = r.y + (r.height - tile * vis.height) / 2
+    local px = ox + (cx + dx) * tile + tile / 2
+    local py = oy + (cy + dy) * tile
+    local w = g_ui.createWidget('Label', mapa)
+    w:setFont('Verdana Bold-11px-outline')
+    w:setColor('#ff9a1a')
+    w:setText('Reward')
+    w:resizeToText()
+    w:setPhantom(true)
+    local x0 = math.floor(px - w:getWidth() / 2)
+    local y0 = math.floor(py)
+    w:setPosition({ x = x0, y = y0 })
+    local inicio, dur, sobe = g_clock.millis(), 1300, math.floor(tile * 0.9)
+    local function passo()
+        if w:isDestroyed() then return end
+        local t = (g_clock.millis() - inicio) / dur
+        if t >= 1 then
+            w:destroy()
+            return
+        end
+        w:setPosition({ x = x0, y = y0 - math.floor(sobe * t) })
+        w:setOpacity(t < 0.4 and 1 or (1 - (t - 0.4) / 0.6))
+        scheduleEvent(passo, 30)
+    end
+    passo()
+end
+
+local function cicloReward()
+    eventoReward = nil
+    if g_game.isOnline() and #portais > 0 then
+        local ok, mapa = pcall(function() return modules.game_interface.getMapPanel() end)
+        if ok and mapa then
+            for _, pos in ipairs(portais) do
+                pcall(rewardSobe, mapa, pos)
+            end
+        end
+    end
+    eventoReward = scheduleEvent(cicloReward, 1500)
 end
 
 local function aoSair()
@@ -142,10 +206,15 @@ function init()
     g_ui.importStyle('caixas')
     ProtocolGame.registerExtendedOpcode(OPCODE, aoReceber)
     connect(g_game, { onGameEnd = aoSair })
+    if not eventoReward then
+        eventoReward = scheduleEvent(cicloReward, 1500)
+    end
+    if g_game.isOnline() then enviar('P') end
 end
 
 function terminate()
     ProtocolGame.unregisterExtendedOpcode(OPCODE)
     disconnect(g_game, { onGameEnd = aoSair })
+    if eventoReward then removeEvent(eventoReward) eventoReward = nil end
     fechar()
 end
