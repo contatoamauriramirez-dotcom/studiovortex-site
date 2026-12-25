@@ -143,7 +143,7 @@ local function colocarBotao()
     b:getChildById('icone'):setImageSource('/kotter_tasks/icone')
     local t = b:getChildById('tempo')
     t:setText('Tasks')
-    t:setColor('#a0d8ff')
+    t:setColor('#6ec8ff')
     b:setTooltip('Tasks: pegue e acompanhe ate 3 de qualquer lugar')
     b.onClick = function() modules.kotter_tasks.abrir() end
     local ref = barra:getChildById('abrirDungeons') or barra:getChildById('abrir')

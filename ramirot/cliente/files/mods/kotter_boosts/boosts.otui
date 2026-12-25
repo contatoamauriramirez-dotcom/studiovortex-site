@@ -11,14 +11,14 @@ KotterBoostChip < UIWidget
   phantom: false
 
 KotterBoostIcone < UIWidget
-  size: 38 54
+  size: 42 62
   margin-right: 3
 
   UIWidget
     id: icone
     anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
-    size: 36 36
+    size: 42 42
     phantom: true
 
   UIWidget
@@ -34,17 +34,17 @@ KotterBoostIcone < UIWidget
     anchors.top: icone.bottom
     anchors.horizontalCenter: parent.horizontalCenter
     margin-top: 2
-    size: 36 15
-    background-color: #000000e0
+    size: 42 18
+    background-color: #000000f0
     text-align: center
-    font: verdana-11px-rounded
+    font: Verdana Bold-11px-outline
     color: #e62828
     text: 00:00
     phantom: true
 
 KotterBoostBarra < UIWidget
   id: kotterBoostBarra
-  height: 56
+  height: 64
   width: 600
   phantom: true
   layout:

@@ -13,7 +13,6 @@
 local OPCODE = 97
 local janela, hudW, eventoHud = nil, nil, nil
 local estado = { geral = {}, difs = {}, dungeons = {}, sel = 1, dif = 1, hud = nil }
-local CORES_DIF = { '#ff4040', '#ff6a3a', '#ff8c3a', '#5aa8ff', '#4a7dff', '#c060ff' }
 
 local function enviar(t)
     local p = g_game.getProtocolGame()
@@ -47,14 +46,25 @@ local function moeda(v)
 end
 
 -- ---------------------------------------------------------------------
--- Janela
+-- Janela (estilo Exordion: imagens em /kotter_dungeons/img)
 -- ---------------------------------------------------------------------
+local IMG = '/kotter_dungeons/img/'
+-- aparencia dos bosses (o servidor manda look 0 para os bosses proprios)
+local LOOK_BOSS = { 29, 39, 99, 121, 248, 130, 300, 243, 244, 35 }
+local CORES_DIF = { '#7dff7d', '#ffd84a', '#ff9a3a', '#ff5a4a', '#ff3a3a', '#ff2a5a' }
+
 local function dungeonSel()
     return estado.dungeons[estado.sel]
 end
 
 local function pedirDetalhe()
     enviar(string.format('D;%d;%d', estado.sel, estado.dif))
+end
+
+local function addStat(painel, icone, texto)
+    local w = g_ui.createWidget('DgStat', painel)
+    w:getChildById('icone'):setImageSource(IMG .. icone)
+    w:getChildById('texto'):setText(texto)
 end
 
 local function montarDifs()
@@ -67,6 +77,8 @@ local function montarDifs()
         if not w then
             w = g_ui.createWidget('DgDif', painel)
             w:setId('dif' .. i)
+            w:getChildById('fundo'):setImageSource(IMG .. 'difcard' .. i)
+            w:getChildById('emblema'):setImageSource(IMG .. 'dif' .. i)
             w.onClick = function()
                 local dd = dungeonSel()
                 if dd and (i == 1 or dd.lib >= i - 1) then
@@ -78,25 +90,37 @@ local function montarDifs()
         end
         w:getChildById('nome'):setText(d.nome)
         w:getChildById('nome'):setColor(CORES_DIF[i] or '#ffffff')
-        local linhas = string.format('Vida: %d%%\nVelocidade: %d%%\nDano: %d%%', d.vida, d.vel, d.dano)
+        local st = w:getChildById('stats')
+        st:destroyChildren()
+        addStat(st, 'st_vida', string.format('Vida: %d%%', d.vida))
+        addStat(st, 'st_vel', string.format('Velocidade: %d%%', d.vel))
+        addStat(st, 'st_dano', string.format('Dano: %d%%', d.dano))
         if i > 1 then
-            linhas = linhas .. string.format('\nLoot extra: +%d%%\nXP extra: +%d%%\nGold extra: +%d%%', d.loot, d.exp, d.gold)
+            addStat(st, 'st_loot', string.format('Loot: +%d%%', d.loot))
+            addStat(st, 'st_xp', string.format('XP: +%d%%', d.exp))
+            addStat(st, 'st_gold', string.format('Gold: +%d%%', d.gold))
         end
-        w:getChildById('linhas'):setText(linhas)
         local trancada = i > 1 and lib < i - 1
         w:getChildById('cadeado'):setVisible(trancada)
+        st:setOpacity(trancada and 0.35 or 1.0)
+        w:getChildById('selecao'):setVisible(not trancada and estado.dif == i)
         if trancada then
-            w:setBackgroundColor('#0a0a0a')
             w:setTooltip('Complete a dificuldade ' .. (estado.difs[i - 1] and estado.difs[i - 1].nome or '') .. ' para liberar.')
-        elseif estado.dif == i then
-            w:setBackgroundColor('#4a0c0c')
-            w:setBorderColor(CORES_DIF[i])
-            w:setTooltip(nil)
         else
-            w:setBackgroundColor('#141414')
-            w:setBorderColor('#333333')
             w:setTooltip(nil)
         end
+    end
+end
+
+local function linhaReq(painel, rotulo, valor, ok)
+    local w = g_ui.createWidget('DgLinhaReq', painel)
+    w:getChildById('rotulo'):setText(rotulo)
+    local v = w:getChildById('valor')
+    v:setText(valor)
+    if ok == false then
+        v:setColor('#ff6060')
+    elseif ok == true then
+        v:setColor('#7dff7d')
     end
 end
 
@@ -104,34 +128,45 @@ local function montarRequisitos()
     if not janela then return end
     local dg = dungeonSel()
     if not dg then return end
-    janela:recursiveGetChildById('reqTexto'):setText(string.format('Level: %d\nParty: 1 a 4\nGold: %s\nTempo limite: %d:00\nMatar: %d monstros + boss',
-        dg.level, moeda(dg.gold), dg.tempo, dg.kills))
     local g = estado.geral
-    local filaTxt, cor
-    local botao = janela:recursiveGetChildById('botaoJoin')
+    local req = janela:getChildById('req')
+    local linhas = req:getChildById('linhas')
+    linhas:destroyChildren()
+    linhaReq(linhas, 'Level', tostring(dg.level) .. '+', (g.level or 0) >= dg.level)
+    linhaReq(linhas, 'Party', '1 a 4')
+    linhaReq(linhas, 'Gold', moeda(dg.gold))
+    linhaReq(linhas, 'Tempo', dg.tempo .. ' min')
+    linhaReq(linhas, 'Monstros', dg.kills .. ' + boss')
+
+    local status = req:getChildById('status')
+    local valor = status:getChildById('valor')
+    status:getChildById('rotulo'):setText('Status')
+    local botao = req:getChildById('botaoJoin')
+    local espera = 0
     if g.filaId and g.filaId > 0 then
         local naFila = estado.dungeons[g.filaId]
-        filaTxt = string.format('Voce esta na fila de\n%s\n(posicao %d)', naFila and naFila.nome or '?', g.filaPos or 0)
-        cor = '#ffd84a'
-        botao:setText('Sair da fila')
+        valor:setText('Na fila (' .. (g.filaPos or 0) .. 'o)')
+        valor:setColor('#ffd84a')
+        botao:setText('SAIR DA FILA')
+        espera = naFila and naFila.espera or 0
+        status:setTooltip(naFila and ('Fila de ' .. naFila.nome) or nil)
     elseif dg.ocupada then
-        filaTxt = 'Status: Ocupada\nEspera: ' .. relogio(dg.espera) .. '\n(entre na fila)'
-        cor = '#ff9040'
-        botao:setText('Entrar na fila')
+        valor:setText('Ocupada')
+        valor:setColor('#ff9040')
+        botao:setText('ENTRAR NA FILA')
+        espera = dg.espera
+        status:setTooltip(nil)
     else
-        filaTxt = 'Status: Aberta\nEspera: 00:00'
-        cor = '#6fe36f'
-        botao:setText('Entrar')
+        valor:setText('Aberta')
+        valor:setColor('#7dff7d')
+        botao:setText('ENTRAR')
+        status:setTooltip(nil)
     end
-    if (g.level or 0) < dg.level then
-        filaTxt = filaTxt .. '\nPrecisa de level ' .. dg.level
-        cor = '#ff6060'
-    end
-    local fila = janela:recursiveGetChildById('filaTexto')
-    fila:setText(filaTxt)
-    fila:setColor(cor)
-    janela:recursiveGetChildById('entradas'):setText('Entradas hoje: ' .. (g.entradas or 0))
-    janela:recursiveGetChildById('comprarEntrada'):setText('Comprar entrada (' .. (g.preco or 100) .. ' Koins)')
+    local h = math.floor(espera / 3600)
+    req:getChildById('espera'):setText(string.format('%02d:%02d:%02d', h, math.floor(espera % 3600 / 60), espera % 60))
+    botao:setEnabled((g.level or 0) >= dg.level or (g.filaId and g.filaId > 0))
+    janela:getChildById('entradas'):setText('Entradas hoje: ' .. (g.entradas or 0))
+    janela:getChildById('comprarEntrada'):setTooltip('Comprar entrada extra (' .. (g.preco or 100) .. ' Koins)')
 end
 
 local function montarCards()
@@ -142,6 +177,7 @@ local function montarCards()
         if not c then
             c = g_ui.createWidget('DgCard', painel)
             c:setId('card' .. id)
+            c:getChildById('fundo'):setImageSource(IMG .. 'card' .. math.min(id, 10))
             c.onClick = function()
                 estado.sel = id
                 local dd = estado.dungeons[id]
@@ -154,68 +190,83 @@ local function montarCards()
                 pedirDetalhe()
             end
         end
-        c:getChildById('nome'):setText(dg.nome)
-        c:setTooltip(dg.nome .. ' - boss: ' .. dg.boss)
-        if dg.look > 0 then
-            c:getChildById('boss'):setOutfit({ type = dg.look })
+        local nomeBoss = (dg.boss ~= '' and dg.boss) or dg.nome
+        c:getChildById('nome'):setText(nomeBoss)
+        c:setTooltip(dg.nome .. '\nBoss: ' .. nomeBoss)
+        local look = (dg.look and dg.look > 0) and dg.look or LOOK_BOSS[id]
+        if look then
+            c:getChildById('boss'):setOutfit({ type = look })
         end
         c:getChildById('level'):setText('Level ' .. dg.level .. '+')
         local fila = c:getChildById('fila')
         if dg.ocupada then
-            fila:setText('Fila: Ocupada')
+            fila:setText('Ocupada')
             fila:setColor('#ff9040')
         else
-            fila:setText('Fila: Aberta')
-            fila:setColor('#6fe36f')
+            fila:setText('Aberta')
+            fila:setColor('#7dff7d')
         end
         local semLevel = (estado.geral.level or 0) < dg.level
-        if id == estado.sel then
-            c:setBackgroundColor('#123d12')
-            c:setBorderColor('#3fbf3f')
-        else
-            c:setBackgroundColor(semLevel and '#0c0c0c' or '#161616')
-            c:setBorderColor('#3a3a3a')
-        end
-        c:setOpacity(semLevel and 0.55 or 1.0)
+        c:getChildById('selecao'):setVisible(id == estado.sel)
+        c:setOpacity(semLevel and id ~= estado.sel and 0.5 or 1.0)
     end
 end
 
 local function montarDetalhe(det)
     if not janela then return end
-    local mons = janela:recursiveGetChildById('monstros')
+    local meio = janela:getChildById('meio')
+    local mons = meio:getChildById('monstros')
     mons:destroyChildren()
+    local n = 0
     for _, look in ipairs(det.looks or {}) do
-        if look > 0 then
+        if look > 0 and n < 7 then
             local w = g_ui.createWidget('DgMonstro', mons)
-            w:setOutfit({ type = look })
+            w:getChildById('criatura'):setOutfit({ type = look })
+            n = n + 1
         end
     end
-    local raros = janela:recursiveGetChildById('raros')
+    local raros = meio:getChildById('raros')
     raros:destroyChildren()
-    for _, id in ipairs(det.raros or {}) do
-        local w = g_ui.createWidget('DgItem', raros)
-        w:setItemId(id)
+    for i, id in ipairs(det.raros or {}) do
+        if i > 16 then break end
+        local w = g_ui.createWidget('DgSlot', raros)
+        w:setImageSource(IMG .. 'slot_raro')
+        w:getChildById('item'):setItemId(id)
     end
-    local comum = janela:recursiveGetChildById('comum')
+    local comum = meio:getChildById('comum')
     comum:destroyChildren()
-    for _, c in ipairs(det.comum or {}) do
-        local w = g_ui.createWidget('DgItem', comum)
-        w:setItemId(c.id)
-        w:setItemCount(c.qtd)
+    for i, c in ipairs(det.comum or {}) do
+        if i > 8 then break end
+        local w = g_ui.createWidget('DgSlot', comum)
+        local it = w:getChildById('item')
+        it:setItemId(c.id)
+        it:setItemCount(c.qtd)
     end
     for g, caixa in pairs({ [0] = 'rankSolo', [1] = 'rankGrupo' }) do
-        local lista = janela:getChildById(caixa):getChildById('lista')
+        local painel = janela:getChildById(caixa)
+        painel:getChildById('titulo'):setText(g == 0 and 'Top Solo' or 'Top Grupo')
+        local lista = painel:getChildById('lista')
         lista:destroyChildren()
         local ranks = det.ranking and det.ranking[g] or {}
         if #ranks == 0 then
             local w = g_ui.createWidget('DgRank', lista)
-            w:setText('  Ninguem completou ainda.')
+            w:getChildById('nome'):setText('Ninguem completou ainda')
+            w:getChildById('nome'):setColor('#9a9488')
         end
         for _, r in ipairs(ranks) do
             local w = g_ui.createWidget('DgRank', lista)
             local nomes = r.nomes:gsub(';', ', ')
-            w:setText(string.format(' %d. %s  -  %s', r.pos, nomes, tempoMs(r.ms)))
-            w:setHeight(g == 1 and 30 or 18)
+            w:getChildById('nome'):setText(nomes)
+            w:getChildById('tempo'):setText(tempoMs(r.ms))
+            if r.pos <= 3 then
+                w:getChildById('medalha'):setImageSource(IMG .. 'medalha' .. r.pos)
+                w:getChildById('pos'):setText('')
+            else
+                w:getChildById('pos'):setText(tostring(r.pos))
+            end
+            if g == 1 and #nomes > 22 then
+                w:setHeight(30)
+            end
         end
     end
 end
