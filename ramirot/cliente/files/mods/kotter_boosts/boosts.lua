@@ -67,18 +67,14 @@ local function criarBarra()
     if barra then
         return barra
     end
-    local raiz = modules.game_interface and modules.game_interface.getRootPanel()
-    if not raiz then
+    -- fica dentro do mapa, no canto de baixo a esquerda (logo acima das barras de magias)
+    local mapa = modules.game_interface and modules.game_interface.getMapPanel()
+    if not mapa then
         return nil
     end
-    barra = g_ui.createWidget('KotterBoostBarra', raiz)
-    if raiz:getChildById('gameBottomPanel') then
-        barra:addAnchor(AnchorBottom, 'gameBottomPanel', AnchorTop)
-        barra:addAnchor(AnchorLeft, 'gameBottomPanel', AnchorLeft)
-    else
-        barra:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-        barra:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-    end
+    barra = g_ui.createWidget('KotterBoostBarra', mapa)
+    barra:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+    barra:addAnchor(AnchorLeft, 'parent', AnchorLeft)
     barra:setMarginBottom(4)
     barra:setMarginLeft(6)
     -- um quadrado por boost (clique abre a loja)
