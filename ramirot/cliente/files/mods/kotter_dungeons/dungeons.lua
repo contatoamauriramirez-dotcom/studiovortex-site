@@ -298,7 +298,7 @@ end
 -- Rede
 -- ---------------------------------------------------------------------
 local function aoReceber(protocol, opcode, buffer)
-    local det, msg, abrirJanela, listaNova = nil, nil, false, nil
+    local det, msg, abrirJanela, listaNova, entrou = nil, nil, false, nil, false
     for linha in (buffer .. '\n'):gmatch('(.-)\n') do
         local p = dividir(linha, '|')
         local t = p[1]
@@ -329,6 +329,11 @@ local function aoReceber(protocol, opcode, buffer)
             local g = tonumber(p[2]) or 0
             table.insert(det.ranking[g], { pos = tonumber(p[3]), nomes = p[4] or '', ms = tonumber(p[5]) })
         elseif t == 'H' then
+            -- entrou na dungeon: some com a janela (party inteira recebe o H)
+            if not estado.hud then
+                fechar()
+                entrou = true
+            end
             estado.hud = { nome = p[2], dif = p[3], kills = tonumber(p[4]) or 0, alvo = tonumber(p[5]) or 0, fim = g_clock.seconds() + (tonumber(p[6]) or 0), fase = p[7] }
             montarHud()
         elseif t == 'X' then
@@ -352,7 +357,7 @@ local function aoReceber(protocol, opcode, buffer)
             end
         end
     end
-    if abrirJanela and not janela then
+    if abrirJanela and not janela and not entrou then
         abrir()
         return
     end
