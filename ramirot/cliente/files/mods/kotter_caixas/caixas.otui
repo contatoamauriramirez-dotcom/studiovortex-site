@@ -1,0 +1,143 @@
+CxCard < UIWidget
+  size: 136 96
+  image-source: /kotter_caixas/img/caixa_fundo
+  margin-right: 10
+  margin-bottom: 10
+
+  UIWidget
+    id: icone
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 4
+    size: 56 56
+    phantom: true
+
+  Label
+    id: nome
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 60
+    height: 14
+    text-align: center
+    font: Verdana Bold-11px
+    color: #e8c37a
+    phantom: true
+
+  Label
+    id: qtd
+    anchors.top: nome.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 14
+    text-align: center
+    font: verdana-11px-antialised
+    color: #ffffff
+    phantom: true
+
+  UIWidget
+    id: selecao
+    anchors.fill: parent
+    image-source: /kotter_caixas/img/caixa_sel
+    phantom: true
+    visible: false
+
+CxBotao < UIButton
+  font: Verdana Bold-11px
+  color: #fff4d8
+  text-align: center
+  $pressed:
+    opacity: 0.8
+  $disabled:
+    opacity: 0.45
+
+CaixasJanela < UIWindow
+  id: caixasJanela
+  size: 760 340
+  image-source: /kotter_caixas/img/janela
+  anchors.centerIn: parent
+  @onEscape: modules.kotter_caixas.fechar()
+
+  Label
+    id: titulo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 13
+    height: 16
+    text-align: center
+    font: Verdana Bold-13px
+    color: #e8c37a
+    text: CAIXAS DE RECOMPENSA
+
+  UIButton
+    id: xFechar
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 10
+    margin-right: 12
+    size: 20 20
+    font: Verdana Bold-11px
+    color: #ff6060
+    text: X
+    @onClick: modules.kotter_caixas.fechar()
+
+  Panel
+    id: grade
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 44
+    margin-left: 20
+    size: 730 202
+    layout:
+      type: grid
+      cell-size: 136 96
+      cell-spacing: 10
+      num-columns: 5
+      flow: true
+
+  Label
+    id: resultado
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 252
+    margin-left: 20
+    margin-right: 20
+    height: 30
+    text-align: center
+    text-wrap: true
+    font: Verdana Bold-13px
+    color: #ffffff
+
+  Label
+    id: chances
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 309
+    margin-left: 22
+    font: verdana-11px-antialised
+    color: #c9c2b2
+    text-auto-resize: true
+
+  CxBotao
+    id: girar
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 282
+    size: 154 40
+    image-source: /kotter_caixas/img/botao_join
+    font: Verdana Bold-13px
+    text: GIRAR
+    @onClick: modules.kotter_caixas.girar()
+
+  CxBotao
+    id: fecharBotao
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 298
+    margin-right: 20
+    size: 99 31
+    image-source: /kotter_caixas/img/botao_fechar
+    text: Fechar
+    @onClick: modules.kotter_caixas.fechar()

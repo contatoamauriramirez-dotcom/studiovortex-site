@@ -1,0 +1,11 @@
+Module
+  name: kotter_caixas
+  description: KotterOT - caixas de recompensa (roleta)
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1010
+  scripts: [ caixas ]
+  @onLoad: init()
+  @onUnload: terminate()

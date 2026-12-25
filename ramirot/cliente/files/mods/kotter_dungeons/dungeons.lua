@@ -133,10 +133,10 @@ local function montarRequisitos()
     local linhas = req:getChildById('linhas')
     linhas:destroyChildren()
     linhaReq(linhas, 'Level', tostring(dg.level) .. '+', (g.level or 0) >= dg.level)
-    linhaReq(linhas, 'Party', '1 a 4')
+    linhaReq(linhas, 'Party', '1-4')
     linhaReq(linhas, 'Gold', moeda(dg.gold))
-    linhaReq(linhas, 'Tempo', dg.tempo .. ' min')
-    linhaReq(linhas, 'Monstros', dg.kills .. ' + boss')
+    linhaReq(linhas, 'Tempo', dg.tempo .. ':00')
+    janela:getChildById('meio'):getChildById('tMons'):setText('Monstros da dungeon (' .. dg.kills .. ' + boss)')
 
     local status = req:getChildById('status')
     local valor = status:getChildById('valor')
@@ -219,7 +219,7 @@ local function montarDetalhe(det)
     mons:destroyChildren()
     local n = 0
     for _, look in ipairs(det.looks or {}) do
-        if look > 0 and n < 7 then
+        if look > 0 and n < 6 then
             local w = g_ui.createWidget('DgMonstro', mons)
             w:getChildById('criatura'):setOutfit({ type = look })
             n = n + 1
@@ -230,7 +230,6 @@ local function montarDetalhe(det)
     for i, id in ipairs(det.raros or {}) do
         if i > 16 then break end
         local w = g_ui.createWidget('DgSlot', raros)
-        w:setImageSource(IMG .. 'slot_raro')
         w:getChildById('item'):setItemId(id)
     end
     local comum = meio:getChildById('comum')
@@ -264,8 +263,10 @@ local function montarDetalhe(det)
             else
                 w:getChildById('pos'):setText(tostring(r.pos))
             end
-            if g == 1 and #nomes > 22 then
-                w:setHeight(30)
+            if g == 1 then
+                local n = select(2, r.nomes:gsub(';', '')) + 1
+                w:getChildById('nome'):setText((r.nomes:gsub(';', '\n')))
+                w:setHeight(math.max(24, 14 * n + 6))
             end
         end
     end
@@ -294,6 +295,12 @@ function entrar()
         enviar('S')
     else
         enviar(string.format('J;%d;%d', estado.sel, estado.dif))
+    end
+end
+
+function abrirCaixas()
+    if modules.kotter_caixas and modules.kotter_caixas.abrir then
+        modules.kotter_caixas.abrir()
     end
 end
 
