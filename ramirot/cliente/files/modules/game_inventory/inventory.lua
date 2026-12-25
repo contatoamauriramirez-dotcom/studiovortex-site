@@ -5,6 +5,35 @@ local inventoryShrink = false
 local pvpModeRadioGroup = nil 
 local monkMirrorItem = nil
 
+-- KotterOT: punhos que ficam com uma manopla em cada mao quando equipados.
+-- Na mochila/chao o item mostra o par; nos espacos da arma e do escudo
+-- aparece so a imagem de uma manopla (item 60000 existe so no cliente).
+local PUNHOS_PAR = { [51996] = 60000 }
+
+local function kotterPunho(itemWidget, idImagem, espelhar)
+    if not itemWidget then return end
+    local painel = itemWidget:getParent()
+    if not painel then return end
+    local ov = painel:getChildById('kotterPunho')
+    if not idImagem then
+        if ov then ov:destroy() end
+        itemWidget:setOpacity(1.0)
+        return
+    end
+    if not ov then
+        ov = UIItem.create()
+        ov:setId('kotterPunho')
+        painel:addChild(ov)
+        ov:setPhantom(true)
+        ov:setVirtual(true)
+        ov:fill(itemWidget:getId())
+    end
+    ov:setItemId(idImagem)
+    ov:setFlipDirection(espelhar and FlipDirection.Horizontal or FlipDirection.None)
+    ov:raise()
+    itemWidget:setOpacity(0)
+end
+
 local function getInventoryUi()
     if inventoryShrink then
         return inventoryController.ui.offPanel
@@ -62,6 +91,7 @@ local function updateMonkMirrorItem(leftItem)
 
     if realShieldItem then
         monkMirrorItem = nil
+        kotterPunho(shieldItemWidget, nil)
         return
     end
 
@@ -69,12 +99,15 @@ local function updateMonkMirrorItem(leftItem)
         monkMirrorItem = leftItem
         shieldItemWidget:setItem(leftItem)
         shieldItemWidget:setOpacity(0.5)
+        local par = PUNHOS_PAR[leftItem:getId()]
+        if par then kotterPunho(shieldItemWidget, par, true) else kotterPunho(shieldItemWidget, nil) end
         shieldItemWidget:setDraggable(false)
         shieldItemWidget:setEnabled(false)
         shieldItemWidget:setFlipDirection(FlipDirection.Horizontal)
         shieldSlot.shield:setEnabled(false)
     else
         monkMirrorItem = nil
+        kotterPunho(shieldItemWidget, nil)
         shieldItemWidget:setItem(nil)
         shieldItemWidget:setOpacity(1.0)
         shieldItemWidget:setDraggable(true)
@@ -129,6 +162,7 @@ local function inventoryEvent(player, slot, item, oldItem)
 
     if slot == InventorySlotRight and item then
         local slotPanel, toggler = getSlotInfo(ui)
+        kotterPunho(slotPanel.item, nil)
         slotPanel.item:setOpacity(1.0)
         slotPanel.item:setDraggable(true)
         slotPanel.item:setEnabled(true)
@@ -148,6 +182,7 @@ local function inventoryEvent(player, slot, item, oldItem)
     ItemsDatabase.setTier(slotPanel.item, item)
 
     if slot == InventorySlotLeft then
+        kotterPunho(slotPanel.item, item and PUNHOS_PAR[item:getId()] or nil, false)
         if item and modules.game_proficiency then
             g_game.sendWeaponProficiencyAction(WeaponProficiency.WEAPON_PROFICIENCY_ITEM_INFO, item:getId())
             modules.game_proficiency.updateTopBarProficiency()
