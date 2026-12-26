@@ -50,7 +50,21 @@ end
 -- ---------------------------------------------------------------------
 local IMG = '/kotter_dungeons/img/'
 -- aparencia dos bosses (o servidor manda look 0 para os bosses proprios)
-local LOOK_BOSS = { 29, 39, 99, 121, 248, 130, 300, 243, 244, 35 }
+local LOOK_BOSS = { 76, 119, 308, 275, -5811, 1542, 328, 1881, 359, 1880 }
+-- cores dos bosses que usam roupa colorida
+local CORES_BOSS = { [328] = { head = 17, body = 93, legs = 93, feet = 93 }, [1611] = { head = 57, feet = 95 } }
+-- look negativo = aparencia de item (ex.: a Iara usa o item 5811)
+local function outfitBoss(look)
+    if look < 0 then
+        return { type = 0, auxType = -look }
+    end
+    local o = { type = look }
+    local c = CORES_BOSS[look]
+    if c then
+        o.head = c.head or 0; o.body = c.body or 0; o.legs = c.legs or 0; o.feet = c.feet or 0
+    end
+    return o
+end
 local CORES_DIF = { '#7dff7d', '#ffd84a', '#ff9a3a', '#ff5a4a', '#ff3a3a', '#ff2a5a' }
 
 local function dungeonSel()
@@ -193,9 +207,9 @@ local function montarCards()
         local nomeBoss = (dg.boss ~= '' and dg.boss) or dg.nome
         c:getChildById('nome'):setText(nomeBoss)
         c:setTooltip(dg.nome .. '\nBoss: ' .. nomeBoss)
-        local look = (dg.look and dg.look > 0) and dg.look or LOOK_BOSS[id]
+        local look = (dg.look and dg.look ~= 0) and dg.look or LOOK_BOSS[id]
         if look then
-            c:getChildById('boss'):setOutfit({ type = look })
+            c:getChildById('boss'):setOutfit(outfitBoss(look))
         end
         c:getChildById('level'):setText('Level ' .. dg.level .. '+')
         local fila = c:getChildById('fila')
