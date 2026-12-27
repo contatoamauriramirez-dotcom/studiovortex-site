@@ -168,39 +168,60 @@ end
 -- ---------------------------------------------------------------------
 local eventoReward = nil
 
-local function rewardSobe(mapa, pos)
+-- direcao do passo: quanto falta para o player chegar no sqm novo (para a
+-- palavra acompanhar o chao enquanto a camera desliza)
+local DIRS = { [0] = { 0, -1 }, [1] = { 1, 0 }, [2] = { 0, 1 }, [3] = { -1, 0 },
+    [4] = { 1, -1 }, [5] = { 1, 1 }, [6] = { -1, 1 }, [7] = { -1, -1 } }
+
+local function deslize()
+    local pl = g_game.getLocalPlayer()
+    if not pl or not pl:isWalking() then return 0, 0 end
+    local ok, prog = pcall(function() return pl:getStepProgress() end)
+    if not ok or type(prog) ~= 'number' then return 0, 0 end
+    if prog > 1 then prog = 1 elseif prog < 0 then prog = 0 end
+    local d = DIRS[pl:getDirection()]
+    if not d then return 0, 0 end
+    return d[1] * (1 - prog), d[2] * (1 - prog)
+end
+
+-- ponto da tela (centro do topo do sqm) de uma posicao do mapa, ou nil
+local function telaDe(mapa, pos)
     local cam = mapa:getCameraPosition()
-    if not cam or cam.z ~= pos.z then return end
+    if not cam or cam.z ~= pos.z then return nil end
     local vis = mapa:getVisibleDimension()
     local dx, dy = pos.x - cam.x, pos.y - cam.y
     local cx, cy = math.floor(vis.width / 2), math.floor(vis.height / 2)
-    if math.abs(dx) > cx or math.abs(dy) > cy then return end
+    if math.abs(dx) > cx + 1 or math.abs(dy) > cy + 1 then return nil end
     local r = mapa:getRect()
     local tile = math.min(r.width / vis.width, r.height / vis.height)
     local ox = r.x + (r.width - tile * vis.width) / 2
     local oy = r.y + (r.height - tile * vis.height) / 2
-    local px = ox + (cx + dx) * tile + tile / 2
-    local py = oy + (cy + dy) * tile
+    local sx, sy = deslize()
+    return ox + (cx + dx + sx) * tile + tile / 2, oy + (cy + dy + sy) * tile, tile
+end
+
+local function rewardSobe(mapa, pos)
+    local px, py, tile = telaDe(mapa, pos)
+    if not px then return end
     local w = g_ui.createWidget('Label', mapa)
     w:setFont('Verdana Bold-11px-outline')
     w:setColor('#ff9a1a')
     w:setText('Reward')
     w:resizeToText()
     w:setPhantom(true)
-    local x0 = math.floor(px - w:getWidth() / 2)
-    local y0 = math.floor(py)
-    w:setPosition({ x = x0, y = y0 })
     local inicio, dur, sobe = g_clock.millis(), 1300, math.floor(tile * 0.9)
     local function passo()
         if w:isDestroyed() then return end
         local t = (g_clock.millis() - inicio) / dur
-        if t >= 1 then
+        local x, y = telaDe(mapa, pos)
+        if t >= 1 or not x then
             w:destroy()
             return
         end
-        w:setPosition({ x = x0, y = y0 - math.floor(sobe * t) })
+        -- recalcula a cada quadro: a palavra fica presa ao portal mesmo andando
+        w:setPosition({ x = math.floor(x - w:getWidth() / 2), y = math.floor(y) - math.floor(sobe * t) })
         w:setOpacity(t < 0.4 and 1 or (1 - (t - 0.4) / 0.6))
-        scheduleEvent(passo, 30)
+        scheduleEvent(passo, 16)
     end
     passo()
 end
