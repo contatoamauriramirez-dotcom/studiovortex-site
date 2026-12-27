@@ -172,15 +172,12 @@ DgSlot < UIWidget
     size: 32 32
     virtual: true
 
-DgSlotLoot < UIWidget
+DgSlotLoot < UIItem
   size: 34 34
+  padding: 1
   image-source: /kotter_dungeons/img/slot
-
-  UIItem
-    id: item
-    anchors.centerIn: parent
-    size: 32 32
-    virtual: true
+  virtual: true
+  phantom: false
 
 DgMonstro < UIWidget
   size: 50 50

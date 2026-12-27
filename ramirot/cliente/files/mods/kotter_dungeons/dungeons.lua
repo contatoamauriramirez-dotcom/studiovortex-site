@@ -251,7 +251,7 @@ local function montarDetalhe(det)
     for i, c in ipairs(det.comum or {}) do
         if i > 10 then break end
         local w = g_ui.createWidget('DgSlotLoot', comum)
-        local it = w:getChildById('item')
+        local it = w
         it:setItemId(c.id)
         it:setItemCount(c.qtd)
     end
