@@ -172,6 +172,16 @@ DgSlot < UIWidget
     size: 32 32
     virtual: true
 
+DgSlotLoot < UIWidget
+  size: 34 34
+  image-source: /kotter_dungeons/img/slot
+
+  UIItem
+    id: item
+    anchors.centerIn: parent
+    size: 32 32
+    virtual: true
+
 DgMonstro < UIWidget
   size: 50 50
   margin-right: 7
@@ -524,12 +534,12 @@ DungeonsJanela < UIWindow
       id: comum
       anchors.top: parent.top
       anchors.left: parent.left
-      margin-top: 242
+      margin-top: 244
       margin-left: 3
-      size: 350 38
+      size: 350 36
       layout:
         type: grid
-        cell-size: 34 37
+        cell-size: 34 34
         cell-spacing: 1
         num-columns: 10
         flow: true
