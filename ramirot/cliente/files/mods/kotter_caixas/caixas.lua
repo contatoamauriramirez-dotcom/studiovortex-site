@@ -35,12 +35,15 @@ local function nomeCaixa(t)
 end
 
 -- mesmas regras do servidor, so para mostrar as chances
+-- devolve: % item com raridade, % bau seguinte, % sanguineo
 local function chances(t)
-    local pesos = { 30, 18, 18, 12, 12, 10, 4 + math.floor(t / 2), 2 + t }
+    local pesos = { 16, 12, 18, 11, 13, 5 + math.floor(t / 2) }
+    local equip = 14 + t
     local up = t < 10 and (12 - t) or 0
-    local total = up
+    local sangue = t == 10 and 1 or 0
+    local total = equip + up + sangue
     for _, p in ipairs(pesos) do total = total + p end
-    return (2 + t) * 100 / total, up * 100 / total
+    return equip * 100 / total, up * 100 / total, sangue * 100 / total
 end
 
 local function montarGrade()
@@ -67,10 +70,12 @@ local function montarGrade()
         c:getChildById('icone'):setOpacity(q > 0 and 1.0 or 0.4)
         c:getChildById('selecao'):setVisible(t == sel)
     end
-    local raro, up = chances(sel)
-    local txt = string.format('%s:  item raro %.0f%%', nomeCaixa(sel), raro)
+    local raro, up, sangue = chances(sel)
+    local txt = string.format('%s:  item com raridade %.0f%%', nomeCaixa(sel), raro)
     if sel < 10 then
         txt = txt .. string.format('   |   bau seguinte %.0f%%', up)
+    else
+        txt = txt .. string.format('   |   sanguineo %.1f%%', sangue)
     end
     janela:getChildById('chances'):setText(txt)
     local r = janela:getChildById('resultado')

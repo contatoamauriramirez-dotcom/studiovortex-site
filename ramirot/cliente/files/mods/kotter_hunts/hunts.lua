@@ -9,6 +9,7 @@
 local janela = nil
 local botao = nil
 local seta = nil
+local pararRastreio
 local vigiaSeta = nil
 local rastreada = nil
 local marcada = nil
@@ -127,6 +128,33 @@ local DIRS = {
     { 'S', 'v' }, { 'SO', '/' }, { 'O', '<' }, { 'NO', '\\' },
 }
 
+-- templos das cidades (destino da 1a etapa da rota)
+local TEMPLOS = {
+    ["Ab'Dendriel"] = { 32732, 31634, 7 }, Ankrahmun = { 33194, 32853, 8 }, Carlin = { 32360, 31782, 7 },
+    Darashia = { 33213, 32454, 1 }, Edron = { 33217, 31814, 8 }, Farmine = { 33023, 31521, 11 },
+    Feyrist = { 33490, 32221, 7 }, ['Gray Beach'] = { 33447, 31323, 9 }, Issavi = { 33921, 31477, 5 },
+    Kazordoon = { 32649, 31925, 11 }, Krailos = { 33657, 31665, 8 }, ['Liberty Bay'] = { 32317, 32826, 7 },
+    Marapur = { 33842, 32853, 7 }, ['Port Hope'] = { 32594, 32745, 7 }, Rathleton = { 33594, 31899, 6 },
+    Roshamuul = { 33513, 32363, 6 }, Svargrond = { 32212, 31132, 7 }, Thais = { 32369, 32241, 7 },
+    Venore = { 32957, 32076, 7 }, Yalahar = { 32787, 31276, 7 },
+}
+local CHEGOU_CIDADE = 45 -- sqm do templo para considerar que chegou na cidade
+local fase = nil          -- 'cidade' (va para a cidade) ou 'caminho' (siga a luz)
+local avisoAndar = nil
+
+local function aviso(texto)
+    local tm = modules.game_textmessage
+    if tm and tm.displayGameMessage then
+        pcall(tm.displayGameMessage, texto)
+    elseif tm and tm.displayStatusMessage then
+        pcall(tm.displayStatusMessage, texto)
+    end
+end
+
+local function dist2(p, x, y)
+    return math.max(math.abs(p.x - x), math.abs(p.y - y))
+end
+
 local function atualizarSeta()
     if not seta or not rastreada then
         return
@@ -142,24 +170,31 @@ local function atualizarSeta()
     end
     seta:setVisible(true)
     local h = rastreada
-    local dx, dy = h.x - pos.x, h.y - pos.y
-    local dist = math.max(math.abs(dx), math.abs(dy))
-    local texto
-    if dist <= 8 and pos.z == h.z then
-        texto = h.nome .. ': voce chegou!'
-    else
-        local ang = math.deg(math.atan2(-dy, dx)) -- 0 = leste, 90 = norte
-        local idx = math.floor(((90 - ang) % 360 + 22.5) / 45) % 8 + 1
-        local d = DIRS[idx]
-        local andar = ''
-        if pos.z > h.z then
-            andar = '  (suba ' .. (pos.z - h.z) .. ' andar' .. (pos.z - h.z > 1 and 'es' or '') .. ')'
-        elseif pos.z < h.z then
-            andar = '  (desca ' .. (h.z - pos.z) .. ' andar' .. (h.z - pos.z > 1 and 'es' or '') .. ')'
+    -- 1a etapa: chegar na cidade da hunt
+    if fase == 'cidade' then
+        local t = TEMPLOS[h.cidade or '']
+        if not t or (dist2(pos, t[1], t[2]) <= CHEGOU_CIDADE) or dist2(pos, h.x, h.y) <= 120 then
+            fase = 'caminho'
+            aviso('Voce chegou! Siga o caminho de luz no chao ate ' .. h.nome .. '.')
         end
-        texto = string.format('%s  ->  %s %s  %d sqm%s', h.nome, d[2], d[1], dist, andar)
     end
-    seta:getChildById('texto'):setText(texto)
+    -- chegou na hunt: encerra a rota
+    if fase == 'caminho' and pos.z == h.z and dist2(pos, h.x, h.y) <= 4 then
+        aviso('Voce chegou em ' .. h.nome .. '! Boa hunt.')
+        pararRastreio()
+        tirarMarca()
+        return
+    end
+    -- andar diferente: avisa uma vez (a luz so aparece no mesmo andar)
+    if fase == 'caminho' and pos.z ~= h.z and dist2(pos, h.x, h.y) <= 60 then
+        local k = pos.z .. '>' .. h.z
+        if avisoAndar ~= k then
+            avisoAndar = k
+            local n = math.abs(pos.z - h.z)
+            aviso(string.format('A hunt fica %d andar%s %s. Procure %s.', n, n > 1 and 'es' or '', pos.z > h.z and 'acima' or 'abaixo', pos.z > h.z and 'uma escada para subir' or 'uma escada ou buraco para descer'))
+        end
+    end
+    seta:getChildById('texto'):setText('Rota: ' .. h.nome)
     seta:setWidth(seta:getChildById('texto'):getTextSize().width + 38)
 end
 
@@ -167,8 +202,8 @@ end
 -- caminho brilhando no chao (so o proprio jogador ve: os efeitos sao
 -- criados aqui no client e nunca vao para o servidor)
 local CAMINHO_EFEITO = 13     -- id do efeito (13 = brilho azul). Troque se quiser outro
-local CAMINHO_PASSOS = 16     -- quantos sqm do caminho aparecem a frente
-local CAMINHO_TEMPO = 700     -- ms entre um brilho e outro
+local CAMINHO_PASSOS = 24     -- quantos sqm do caminho aparecem a frente
+local CAMINHO_TEMPO = 500     -- ms entre um brilho e outro
 local vigiaCaminho = nil
 local caminhoCache = { de = nil, para = nil, posicoes = {} }
 local ondaPasso = 0
@@ -235,7 +270,7 @@ end
 local function brilharCaminho()
     local h = rastreada
     local player = g_game.getLocalPlayer()
-    if not h or not player or not g_game.isOnline() then
+    if not h or not player or not g_game.isOnline() or fase ~= 'caminho' then
         return
     end
     local pos = player:getPosition()
@@ -281,7 +316,7 @@ local function iniciarCaminho()
     end, CAMINHO_TEMPO)
 end
 
-local function pararRastreio()
+function pararRastreio()
     pararCaminho()
     rastreada = nil
     if vigiaSeta then
@@ -301,6 +336,17 @@ local function rastrear(h)
         return
     end
     rastreada = h
+    avisoAndar = nil
+    fase = 'cidade'
+    local lp = g_game.getLocalPlayer()
+    local lpos = lp and lp:getPosition()
+    local t = TEMPLOS[h.cidade or '']
+    if not t or (lpos and (dist2(lpos, t[1], t[2]) <= CHEGOU_CIDADE or dist2(lpos, h.x, h.y) <= 120)) then
+        fase = 'caminho'
+        aviso('Rota para ' .. h.nome .. ': siga o caminho de luz no chao.')
+    else
+        aviso('Rota para ' .. h.nome .. ': primeiro va para ' .. h.cidade .. '. La, um caminho de luz no chao vai te levar ate a hunt.')
+    end
     local gi = modules.game_interface
     local painel = gi and gi.getMapPanel and gi.getMapPanel() or rootWidget
     seta = g_ui.createWidget('HuntSeta', painel)

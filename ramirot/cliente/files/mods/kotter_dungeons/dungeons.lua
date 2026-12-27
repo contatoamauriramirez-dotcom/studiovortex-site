@@ -249,7 +249,7 @@ local function montarDetalhe(det)
     local comum = meio:getChildById('comum')
     comum:destroyChildren()
     for i, c in ipairs(det.comum or {}) do
-        if i > 8 then break end
+        if i > 10 then break end
         local w = g_ui.createWidget('DgSlot', comum)
         local it = w:getChildById('item')
         it:setItemId(c.id)

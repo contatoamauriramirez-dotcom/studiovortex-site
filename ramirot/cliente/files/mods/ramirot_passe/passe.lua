@@ -259,7 +259,7 @@ local ICONE_MISSAO = {
 -- escudo de cada tipo de desafio da temporada
 local ESCUDO = {
     matar = 'esc_prata', pk = 'esc_vermelho', elite = 'esc_roxo', boss = 'esc_bronze',
-    bosstibia = 'esc_bronze', xp = 'esc_azul', online = 'esc_verde',
+    bosstibia = 'esc_bronze', xp = 'esc_azul', online = 'esc_verde', dungeon = 'esc_roxo',
 }
 
 local function koins(n)

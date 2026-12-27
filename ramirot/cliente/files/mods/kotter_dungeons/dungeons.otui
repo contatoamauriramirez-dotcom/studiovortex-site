@@ -518,20 +518,20 @@ DungeonsJanela < UIWindow
       anchors.right: parent.right
       margin-top: 212
       height: 24
-      text: Loot comum (100% a 200%)
+      text: Loot garantido (sobe com a dificuldade)
 
     Panel
       id: comum
       anchors.top: parent.top
       anchors.left: parent.left
       margin-top: 242
-      margin-left: 7
-      size: 344 38
+      margin-left: 3
+      size: 350 38
       layout:
         type: grid
-        cell-size: 37 37
-        cell-spacing: 6
-        num-columns: 8
+        cell-size: 34 37
+        cell-spacing: 1
+        num-columns: 10
         flow: true
 
   DgPainelRank
