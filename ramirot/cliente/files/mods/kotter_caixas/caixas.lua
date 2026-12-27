@@ -6,7 +6,8 @@
 -- =====================================================================
 local OPCODE = 99
 local IMG = '/kotter_caixas/img/'
-local NOMES = { 'Madeira', 'Ferro', 'Bronze', 'Prata', 'Ouro', 'Platina', 'Esmeralda', 'Rubi', 'Diamante', 'Kotter' }
+local NOMES = { 'Curupira', 'Cuca', 'Lobisomem', 'Boiuna', 'Iara', 'Boitata', 'Boto', 'Mula', 'Caipora', 'Saci' }
+local COMPLETO = { 'Bau do Curupira', 'Bau da Cuca', 'Bau do Lobisomem', 'Bau da Boiuna', 'Bau da Iara', 'Bau do Boitata', 'Bau do Boto', 'Bau da Mula sem Cabeca', 'Bau da Caipora', 'Bau do Saci-Perere' }
 local janela = nil
 local qtds = {}
 local sel = 1
@@ -30,7 +31,7 @@ local function dividir(texto, sep)
 end
 
 local function nomeCaixa(t)
-    return t == 10 and 'Caixa Kotter' or ('Caixa de ' .. NOMES[t])
+    return COMPLETO[t]
 end
 
 -- mesmas regras do servidor, so para mostrar as chances
@@ -52,7 +53,7 @@ local function montarGrade()
             c:setId('cx' .. t)
             c:getChildById('icone'):setImageSource(IMG .. 'caixa' .. t)
             c:getChildById('nome'):setText(NOMES[t])
-            c:setTooltip(nomeCaixa(t) .. ' - vem da dungeon ' .. t .. ' (level ' .. (50 * t) .. '+)')
+            c:setTooltip(nomeCaixa(t) .. ' - vem do boss da dungeon ' .. t .. ' (level ' .. (50 * t) .. '+)')
             c.onClick = function()
                 if girando then return end
                 sel = t
@@ -69,7 +70,7 @@ local function montarGrade()
     local raro, up = chances(sel)
     local txt = string.format('%s:  item raro %.0f%%', nomeCaixa(sel), raro)
     if sel < 10 then
-        txt = txt .. string.format('   |   caixa maior %.0f%%', up)
+        txt = txt .. string.format('   |   bau seguinte %.0f%%', up)
     end
     janela:getChildById('chances'):setText(txt)
     local r = janela:getChildById('resultado')
@@ -78,6 +79,20 @@ local function montarGrade()
         r:setColor('#c9c2b2')
     end
     janela:getChildById('girar'):setEnabled(not girando and (qtds[sel] or 0) > 0)
+end
+
+-- animacao dos baus na janela (8 quadros, 150 ms)
+local quadro = 0
+local function animarBaus()
+    eventoAnim = nil
+    if not janela then return end
+    quadro = (quadro + 1) % 8
+    local grade = janela:getChildById('grade')
+    for t = 1, 10 do
+        local c = grade and grade:getChildById('cx' .. t)
+        if c then c:getChildById('icone'):setImageSource(IMG .. 'caixa' .. t .. '_' .. quadro) end
+    end
+    eventoAnim = scheduleEvent(animarBaus, 150)
 end
 
 function abrir()
@@ -93,6 +108,7 @@ function abrir()
     end
     montarGrade()
     enviar('L')
+    if not eventoAnim then eventoAnim = scheduleEvent(animarBaus, 150) end
 end
 
 function fechar()
