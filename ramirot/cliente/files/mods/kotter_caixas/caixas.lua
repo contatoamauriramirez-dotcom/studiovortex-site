@@ -37,10 +37,10 @@ end
 -- mesmas regras do servidor, so para mostrar as chances
 -- devolve: % item com raridade, % bau seguinte, % sanguineo
 local function chances(t)
-    local pesos = { 16, 12, 18, 11, 13, 5 + math.floor(t / 2) }
-    local equip = 14 + t
+    local pesos = { 16, 14, 8 } -- bilhete, pedra, koins
+    local equip = 50
     local up = t < 10 and (12 - t) or 0
-    local sangue = t == 10 and 1 or 0
+    local sangue = t == 10 and 3 or 0
     local total = equip + up + sangue
     for _, p in ipairs(pesos) do total = total + p end
     return equip * 100 / total, up * 100 / total, sangue * 100 / total
