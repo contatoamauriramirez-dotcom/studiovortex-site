@@ -1,7 +1,7 @@
 [
  {
   "type": "appearances",
-  "file": "appearances-kotter-20.dat"
+  "file": "appearances-kotter-21.dat"
  },
  {
   "type": "staticdata",
@@ -38329,6 +38329,22 @@
   "spritetype": 0,
   "firstspriteid": 282069,
   "lastspriteid": 282212,
+  "area": 0
+ },
+ {
+  "type": "sprite",
+  "file": "sprites-kottermula-1.bmp.lzma",
+  "spritetype": 3,
+  "firstspriteid": 282213,
+  "lastspriteid": 282248,
+  "area": 0
+ },
+ {
+  "type": "sprite",
+  "file": "sprites-kottermula-2.bmp.lzma",
+  "spritetype": 3,
+  "firstspriteid": 282249,
+  "lastspriteid": 282284,
   "area": 0
  }
 ]

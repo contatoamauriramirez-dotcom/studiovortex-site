@@ -1,0 +1,11 @@
+Module
+  name: kotter_bosses_grandes
+  description: KotterOT - bosses do folclore desenhados em tamanho grande (4x4)
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1020
+  scripts: [ bosses_grandes ]
+  @onLoad: init()
+  @onUnload: terminate()
