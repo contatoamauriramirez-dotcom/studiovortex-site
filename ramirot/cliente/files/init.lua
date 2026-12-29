@@ -1,3 +1,31 @@
+-- KotterOT: o jogo sempre abre pelo launcher (KotterLauncher.exe).
+-- O launcher abre o jogo com KOTTER_LAUNCHER=1; sem isso, abre o launcher e fecha.
+do
+    local ok, viaLauncher = pcall(function() return os.getenv('KOTTER_LAUNCHER') end)
+    if ok and viaLauncher ~= '1' and g_platform and g_platform.spawnProcess then
+        local okDir, dir = pcall(function() return g_resources.getWorkDir() end)
+        if okDir and dir then
+            if dir:sub(-1) ~= '/' and dir:sub(-1) ~= '\\' then dir = dir .. '/' end
+            local exe = dir .. 'KotterLauncher.exe'
+            local existe = false
+            pcall(function() existe = g_platform.fileExists(exe) end)
+            if not existe then
+                pcall(function()
+                    local f = io.open(exe, 'rb')
+                    if f then existe = true f:close() end
+                end)
+            end
+            if existe then
+                local abriu = pcall(function() g_platform.spawnProcess(exe, {}) end)
+                if abriu then
+                    g_app.exit()
+                    return
+                end
+            end
+        end
+    end
+end
+
 -- this is the first file executed when the application starts
 -- we have to load the first modules form here
 
