@@ -41,9 +41,10 @@ local function chances(t)
     local equip = 50
     local up = t < 10 and (12 - t) or 0
     local sangue = t == 10 and 3 or 0
-    local total = equip + up + sangue
+    local trinket = 3
+    local total = equip + up + sangue + trinket
     for _, p in ipairs(pesos) do total = total + p end
-    return equip * 100 / total, up * 100 / total, sangue * 100 / total
+    return equip * 100 / total, up * 100 / total, sangue * 100 / total, trinket * 100 / total
 end
 
 local function montarGrade()
@@ -70,8 +71,8 @@ local function montarGrade()
         c:getChildById('icone'):setOpacity(q > 0 and 1.0 or 0.4)
         c:getChildById('selecao'):setVisible(t == sel)
     end
-    local raro, up, sangue = chances(sel)
-    local txt = string.format('%s:  item com raridade %.0f%%', nomeCaixa(sel), raro)
+    local raro, up, sangue, trk = chances(sel)
+    local txt = string.format('%s:  item com raridade %.0f%%   |   trinket %.1f%%', nomeCaixa(sel), raro, trk)
     if sel < 10 then
         txt = txt .. string.format('   |   bau seguinte %.0f%%', up)
     else

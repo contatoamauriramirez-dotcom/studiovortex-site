@@ -14,7 +14,7 @@ local function ajustar(creature)
 	if not ok or not nome then
 		return
 	end
-	local escala = ESCALA[nome:lower()]
+	local escala = ESCALA[nome:lower():gsub("^elite ", "")]
 	if escala and creature.setScaleFactor then
 		pcall(creature.setScaleFactor, creature, escala)
 	end
