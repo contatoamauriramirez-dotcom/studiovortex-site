@@ -6,6 +6,6 @@ Module
   sandboxed: true
   autoload: true
   autoload-priority: 1005
-  scripts: [ dados, hunts ]
+  scripts: [ dados, rotas, hunts ]
   @onLoad: init()
   @onUnload: terminate()

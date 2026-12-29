@@ -155,6 +155,69 @@ local function dist2(p, x, y)
     return math.max(math.abs(p.x - x), math.abs(p.y - y))
 end
 
+local rotaK = 1
+local alvoRota = nil  -- ponto da rota que a luz esta guiando agora (mesmo andar do player)
+local passoTexto = nil
+
+
+-- escolhe o proximo ponto da rota (KOTTER_ROTAS, gerado do mapa do servidor)
+local function atualizarRota(pos, h)
+    alvoRota = nil
+    local r = KOTTER_ROTAS and KOTTER_ROTAS[h.nome]
+    if not r then
+        return nil
+    end
+    local melhor, md = nil, 9999
+    local function procurar(de)
+        for i = de, #r do
+            local w = r[i]
+            if w[3] == pos.z then
+                local d = dist2(pos, w[1], w[2])
+                if d <= md then melhor, md = i, d end
+            end
+        end
+    end
+    procurar(math.max(1, rotaK - 3))
+    if not melhor or md > 30 then
+        melhor, md = nil, 9999
+        procurar(1)
+    end
+    if not melhor or md > 40 then
+        return 'volte para o caminho de luz'
+    end
+    rotaK = melhor
+    local j = melhor
+    -- avanca pelos pontos do mesmo andar para a luz ir mais longe
+    while j < #r and r[j][4] == 0 and r[j + 1][3] == pos.z and dist2(pos, r[j + 1][1], r[j + 1][2]) <= 18 do
+        j = j + 1
+    end
+    if j == melhor and r[j][4] == 0 and j < #r and r[j + 1][3] == pos.z and dist2(pos, r[j][1], r[j][2]) <= 1 then
+        j = j + 1
+    end
+    local w = r[j]
+    alvoRota = { x = w[1], y = w[2], z = w[3], t = w[4], sx = w[5], sy = w[6] }
+    if w[4] > 0 and dist2(pos, w[1], w[2]) <= 7 then
+        local prox = r[j + 1]
+        if w[4] == 1 then
+            if prox and prox[3] < pos.z then return 'suba a escada' end
+            return 'desca a escada ou o buraco'
+        elseif w[4] == 2 then return 'use a escada'
+        elseif w[4] == 3 then return 'use a corda no buraco'
+        elseif w[4] == 4 then return 'desca pelo bueiro'
+        elseif w[4] == 5 then return 'entre no teleporte'
+        elseif w[4] == 6 then return 'use a pa no buraco e desca'
+        elseif w[4] == 7 then return w[7] or 'fale com o barqueiro'
+        elseif w[4] == 8 then
+            if prox and prox[3] < pos.z then return 'suba por aqui' end
+            return 'desca por aqui'
+        end
+    end
+    if w[4] == 9 and dist2(pos, w[1], w[2]) <= 10 then
+        return 'a entrada daqui precisa de quest ou NPC'
+    end
+    return 'siga a luz no chao'
+end
+
 local function atualizarSeta()
     if not seta or not rastreada then
         return
@@ -186,7 +249,7 @@ local function atualizarSeta()
         return
     end
     -- andar diferente: avisa uma vez (a luz so aparece no mesmo andar)
-    if fase == 'caminho' and pos.z ~= h.z and dist2(pos, h.x, h.y) <= 60 then
+    if fase == 'caminho' and not (KOTTER_ROTAS and KOTTER_ROTAS[h.nome]) and pos.z ~= h.z and dist2(pos, h.x, h.y) <= 60 then
         local k = pos.z .. '>' .. h.z
         if avisoAndar ~= k then
             avisoAndar = k
@@ -194,7 +257,20 @@ local function atualizarSeta()
             aviso(string.format('A hunt fica %d andar%s %s. Procure %s.', n, n > 1 and 'es' or '', pos.z > h.z and 'acima' or 'abaixo', pos.z > h.z and 'uma escada para subir' or 'uma escada ou buraco para descer'))
         end
     end
-    seta:getChildById('texto'):setText('Rota: ' .. h.nome)
+    local passo
+    if fase == 'cidade' then
+        passo = 'va para ' .. (h.cidade or '?')
+    else
+        passo = atualizarRota(pos, h)
+        if not passo then
+            if pos.z ~= h.z then
+                passo = pos.z > h.z and 'suba ' .. (pos.z - h.z) .. ' andar(es)' or 'desca ' .. (h.z - pos.z) .. ' andar(es)'
+            else
+                passo = 'siga a luz no chao'
+            end
+        end
+    end
+    seta:getChildById('texto'):setText('Rota: ' .. h.nome .. '  -  ' .. passo)
     seta:setWidth(seta:getChildById('texto'):getTextSize().width + 38)
 end
 
@@ -267,6 +343,15 @@ local function calcularCaminho(pos, h)
     return lista
 end
 
+local function efeitoEm(p)
+    local tile = g_map.getTile(p)
+    if tile then
+        local e = Effect.create()
+        e:setId(CAMINHO_EFEITO)
+        tile:addThing(e)
+    end
+end
+
 local function brilharCaminho()
     local h = rastreada
     local player = g_game.getLocalPlayer()
@@ -274,26 +359,38 @@ local function brilharCaminho()
         return
     end
     local pos = player:getPosition()
-    if not pos or pos.z ~= h.z then
-        return -- andar diferente: a seta do topo diz se e para subir ou descer
+    if not pos then
+        return
     end
-    if math.max(math.abs(h.x - pos.x), math.abs(h.y - pos.y)) <= 3 then
-        return -- chegou
+    local alvo
+    if KOTTER_ROTAS and KOTTER_ROTAS[h.nome] then
+        alvo = alvoRota
+        if not alvo or alvo.z ~= pos.z then
+            return
+        end
+        -- sqm da escada/corda/teleporte tambem brilha
+        if alvo.t and alvo.t > 0 and alvo.sx then
+            efeitoEm({ x = alvo.sx, y = alvo.sy, z = alvo.z })
+        end
+    else
+        if pos.z ~= h.z then
+            return -- sem rota gravada: a barra diz se e para subir ou descer
+        end
+        alvo = { x = h.x, y = h.y, z = h.z }
     end
-    if not mesmaPos(caminhoCache.de, pos) or caminhoCache.para ~= h.nome then
-        caminhoCache = { de = { x = pos.x, y = pos.y, z = pos.z }, para = h.nome, posicoes = calcularCaminho(pos, h) }
+    if math.max(math.abs(alvo.x - pos.x), math.abs(alvo.y - pos.y)) <= 0 then
+        return
+    end
+    local chave = h.nome .. ':' .. alvo.x .. ',' .. alvo.y .. ',' .. alvo.z
+    if not mesmaPos(caminhoCache.de, pos) or caminhoCache.para ~= chave then
+        caminhoCache = { de = { x = pos.x, y = pos.y, z = pos.z }, para = chave, posicoes = calcularCaminho(pos, alvo) }
         ondaPasso = 0
     end
     -- brilho em onda: cada ciclo acende os sqm de 2 em 2, andando para a hunt
     ondaPasso = (ondaPasso + 1) % 2
     for i, p in ipairs(caminhoCache.posicoes) do
         if i % 2 == ondaPasso then
-            local tile = g_map.getTile(p)
-            if tile then
-                local e = Effect.create()
-                e:setId(CAMINHO_EFEITO)
-                tile:addThing(e)
-            end
+            efeitoEm(p)
         end
     end
 end
@@ -337,6 +434,8 @@ local function rastrear(h)
     end
     rastreada = h
     avisoAndar = nil
+    rotaK = 1
+    alvoRota = nil
     fase = 'cidade'
     local lp = g_game.getLocalPlayer()
     local lpos = lp and lp:getPosition()
