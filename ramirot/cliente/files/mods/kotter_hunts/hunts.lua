@@ -535,15 +535,16 @@ local function desenharLista()
         local card = g_ui.createWidget('HuntCard', lista)
         card:getChildById('titulo'):setText(h.nome)
         porCriatura(card:getChildById('criatura'), card:getChildById('criaturaItem'), h.cr[1])
-        local function st(id, nome, valor)
+        local function st(id, nome, valor, icone)
             local w = card:getChildById(id)
             w:getChildById('nome'):setText(nome)
             w:getChildById('valor'):setText(valor)
+            w:getChildById('icone'):setImageSource('/mods/kotter_hunts/img/' .. icone)
         end
-        st('stLv', 'Level', h.lv .. '+')
-        st('stXp', 'XP/hora', fmt(h.xph))
-        st('stLoot', 'Loot/hora', fmt(h.loot))
-        st('stLocal', 'Local', h.cidade)
+        st('stLv', 'Nivel', h.lv .. '+', 'i_lv')
+        st('stXp', 'XP/Hora', fmt(h.xph), 'i_xp')
+        st('stLoot', 'Loot/Hora', fmt(h.loot), 'i_loot')
+        st('stLocal', 'Local', h.cidade, 'i_local')
         local nomes = {}
         for _, c in ipairs(h.cr) do
             nomes[#nomes + 1] = c.n
@@ -749,16 +750,36 @@ abrirHunt = function(h)
     pag:getChildById('hNome'):setText(h.nome)
     pag:getChildById('hVoc'):setText(vocsTexto(h) .. '  -  ' .. (h.time == 'party' and 'Party' or 'Solo'))
     local s = pag:getChildById('hStats')
-    s:getChildById('sLv'):setText('Level: ' .. h.lv .. '+')
-    s:getChildById('sXp'):setText('XP/hora: ' .. milhar(h.xph))
-    s:getChildById('sLoot'):setText('Loot/hora: ' .. milhar(h.loot))
-    s:getChildById('sLocal'):setText('Local: ' .. h.cidade)
+    local function par(id, k, v)
+        local l = s:getChildById(id)
+        local ok = pcall(function() l:setColoredText({ k .. ': ', '#9a9a9a', v, '#ffffff' }) end)
+        if not ok then l:setText(k .. ': ' .. v) end
+    end
+    par('sLv', 'Nivel', h.lv .. '+')
+    par('sXp', 'XP/hr', milhar(h.xph))
+    par('sLoot', 'Loot/hr', milhar(h.loot))
+    par('sLocal', 'Local', h.cidade)
+    local function centrar(id, centro)
+        local l = s:getChildById(id)
+        l:setMarginLeft(math.max(4, centro - math.floor(l:getWidth() / 2)))
+    end
+    centrar('sLv', 107) centrar('sXp', 325) centrar('sLoot', 540) centrar('sLocal', 760)
     local mapa = pag:getChildById('mapa')
     local pos = { x = h.x, y = h.y, z = h.z }
     pcall(function()
         mapa:setCameraPosition(pos)
         mapa:setCrossPosition(pos)
     end)
+    local tp = TEMPLOS[h.cidade]
+    pag:getChildById('verHunt').onClick = function()
+        pcall(function() mapa:setCameraPosition(pos) mapa:setCrossPosition(pos) end)
+    end
+    pag:getChildById('verTemplo'):setEnabled(tp ~= nil)
+    pag:getChildById('verTemplo').onClick = function()
+        if not tp then return end
+        local t = { x = tp[1], y = tp[2], z = tp[3] }
+        pcall(function() mapa:setCameraPosition(t) mapa:setCrossPosition(t) end)
+    end
     pag:getChildById('rastrear'):setChecked(rastreada ~= nil and rastreada.nome == h.nome)
     pag:getChildById('marcar'):setChecked(marcada ~= nil and marcada.nome == h.nome)
     mostrarAba(abaAtual)

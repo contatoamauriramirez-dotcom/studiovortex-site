@@ -1,14 +1,14 @@
 HuntCab < Label
   font: verdana-11px-rounded
-  color: #c0c0c0
-  background-color: #1e1e1e
+  color: #c8c8c8
+  image-source: img/cab
+  image-border: 2
   text-align: center
-  height: 16
+  height: 17
 
 HuntFiltro < UIWidget
-  background-color: #262626
-  border-width: 1
-  border-color: #3e3e3e
+  image-source: img/painel
+  image-border: 3
   padding: 4
   layout:
     type: verticalBox
@@ -22,9 +22,17 @@ HuntRadio < CheckBoxCircle
 HuntStat < UIWidget
   height: 16
 
+  UIWidget
+    id: icone
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    size: 12 12
+    phantom: true
+
   Label
     id: nome
-    anchors.left: parent.left
+    anchors.left: icone.right
+    margin-left: 6
     anchors.verticalCenter: parent.verticalCenter
     color: #9a9a9a
     text-auto-resize: true
@@ -39,19 +47,20 @@ HuntStat < UIWidget
 
 HuntCard < UIWidget
   size: 318 138
-  background-color: #2a2a2a
-  border-width: 1
-  border-color: #464646
+  image-source: img/painel
+  image-border: 3
   $hover:
-    border-color: #9a9a9a
+    image-source: img/painel_hover
 
   Label
     id: titulo
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    margin-top: 4
-    height: 16
+    margin: 2 2 0 2
+    height: 17
+    image-source: img/cab
+    image-border: 2
     font: verdana-11px-rounded
     color: #ffffff
     text-align: center
@@ -61,12 +70,12 @@ HuntCard < UIWidget
     id: foto
     anchors.top: titulo.bottom
     anchors.left: parent.left
-    margin-top: 5
-    margin-left: 6
+    margin-top: 6
+    margin-left: 8
     size: 120 84
-    background-color: #161616
-    border-width: 1
-    border-color: #3a3a3a
+    image-source: img/pedra
+    border-width: 2
+    border-color: #141414
     phantom: true
 
   UICreature
@@ -130,8 +139,10 @@ HuntCard < UIWidget
 HuntCriaturaLinha < UIWidget
   height: 20
   background-color: alpha
+  $hover:
+    background-color: #ffffff10
   $checked:
-    background-color: #3c3c3c
+    background-color: #4a4232
 
   Label
     id: nome
@@ -144,9 +155,8 @@ HuntCriaturaLinha < UIWidget
 
 HuntLootItem < UIWidget
   size: 36 36
-  background-color: #1b1b1b
-  border-width: 1
-  border-color: #3c3c3c
+  image-source: /images/ui/item
+  image-border: 2
 
   UIItem
     id: item
@@ -157,9 +167,8 @@ HuntLootItem < UIWidget
 
 HuntElem < UIWidget
   size: 74 26
-  background-color: #1e1e1e
-  border-width: 1
-  border-color: #3a3a3a
+  image-source: img/afundado
+  image-border: 2
 
   Label
     id: nome
@@ -181,17 +190,15 @@ HuntElem < UIWidget
 
 HuntAba < UIButton
   height: 26
-  background-color: #2b2b2b
-  border-width: 1
-  border-color: #4a4a4a
+  image-source: img/aba
+  image-border: 3
   color: #c8c8c8
   font: verdana-11px-rounded
   $on:
-    background-color: #404040
-    border-color: #8a8a8a
+    image-source: img/aba_on
     color: #ffffff
   $hover !on:
-    background-color: #353535
+    color: #ffffff
 
 HuntsJanela < MainWindow
   !text: tr('Hunt Finder - KotterOT')
@@ -310,9 +317,8 @@ HuntsJanela < MainWindow
       anchors.bottom: parent.bottom
       margin-left: 10
       padding: 6
-      background-color: #171717
-      border-width: 1
-      border-color: #3a3a3a
+      image-source: img/afundado
+      image-border: 2
       vertical-scrollbar: listaScroll
       layout:
         type: grid
@@ -375,10 +381,27 @@ HuntsJanela < MainWindow
       anchors.left: parent.left
       anchors.right: parent.right
       margin-top: 6
-      height: 24
-      background-color: #222222
-      border-width: 1
-      border-color: #3c3c3c
+      height: 26
+      image-source: img/afundado
+      image-border: 2
+
+      VerticalSeparator
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        margin: 4 0 4 215
+
+      VerticalSeparator
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        margin: 4 0 4 435
+
+      VerticalSeparator
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        margin: 4 0 4 645
 
       Label
         id: sLv
@@ -426,12 +449,31 @@ HuntsJanela < MainWindow
       anchors.left: parent.left
       size: 350 230
       margin-top: 2
-      border-width: 1
-      border-color: #3a3a3a
+      border-width: 2
+      border-color: #141414
+
+    Button
+      id: verHunt
+      anchors.top: mapa.bottom
+      anchors.left: parent.left
+      margin-top: 4
+      width: 173
+      height: 22
+      !text: tr('Local da hunt')
+
+    Button
+      id: verTemplo
+      anchors.top: mapa.bottom
+      anchors.left: verHunt.right
+      margin-top: 4
+      margin-left: 4
+      width: 173
+      height: 22
+      !text: tr('Templo da cidade')
 
     HuntCab
       id: rotaCab
-      anchors.top: mapa.bottom
+      anchors.top: verHunt.bottom
       anchors.left: parent.left
       width: 350
       margin-top: 8
@@ -492,9 +534,8 @@ HuntsJanela < MainWindow
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       margin-top: 6
-      background-color: #1c1c1c
-      border-width: 1
-      border-color: #3a3a3a
+      image-source: img/painel
+      image-border: 3
 
 HuntSeta < UIWidget
   height: 22
