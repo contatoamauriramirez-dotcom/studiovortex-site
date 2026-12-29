@@ -1,41 +1,377 @@
-AtualizadorJanela < MainWindow
-  id: atualizadorJanela
-  !text: tr('Atualizando o KotterOT')
-  size: 380 150
+LauncherMenu < UIButton
+  size: 70 58
+  font: verdana-10px-rounded
+  color: #9aa6c8
+  text-align: bottom
+  text-offset: 0 -8
+  background-color: #00000000
+  $hover:
+    color: #ffffff
+    background-color: #ffffff12
+  $on:
+    color: #ffd27a
+    background-color: #ffffff1a
+
+LauncherIcone < UIWidget
+  size: 10 10
+  image-source: img/losango
+  anchors.top: parent.top
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-top: 14
+  phantom: true
+
+LauncherCartao < UIButton
+  size: 230 92
+  image-source: img/cartao
+  image-border: 6
+  $hover:
+    image-source: img/cartao_hover
 
   Label
-    id: status
+    id: tipo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 12
+    margin-left: 16
+    font: Verdana Bold-11px
+    color: #4aa3ff
+    phantom: true
+    text-auto-resize: true
+
+  Label
+    id: titulo
+    anchors.top: tipo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 12
+    margin-left: 16
+    margin-right: 12
+    font: Verdana Bold-13px
+    color: #ffffff
+    phantom: true
+
+  Label
+    id: data
+    anchors.top: titulo.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    margin-left: 16
+    font: verdana-10px-rounded
+    color: #9aa6c8
+    phantom: true
+    text-auto-resize: true
+
+LauncherItem < UIWidget
+  height: 64
+  margin-bottom: 8
+  image-source: img/cartao
+  image-border: 6
+
+  Label
+    id: titulo
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    text-align: center
+    margin: 10 14 0 14
     font: Verdana Bold-11px
-    color: #ffd84a
-    text: Procurando atualizacoes...
+    color: #ffffff
 
   Label
-    id: arquivo
-    anchors.top: status.bottom
+    id: texto
+    anchors.top: titulo.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    margin-top: 8
-    text-align: center
+    margin: 6 14 0 14
     font: verdana-11px-rounded
-    color: #c0c0c0
+    color: #c8d0e6
+    text-wrap: true
+    text-auto-resize: true
 
-  ProgressBar
-    id: barra
-    anchors.top: arquivo.bottom
+KotterLauncher < UIWidget
+  id: kotterLauncher
+  anchors.fill: parent
+  background-color: #05070f
+  focusable: true
+
+  UIWidget
+    id: fundo
+    anchors.fill: parent
+    image-source: /images/background
+    image-smooth: true
+    phantom: true
+
+  UIWidget
+    id: sombra
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
     anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 10
-    height: 18
-    background-color: #3a7bd5
+    width: 760
+    image-source: img/sombra
+    phantom: true
 
-  Button
-    id: pular
+  UIWidget
+    id: escuroBaixo
+    anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    width: 90
-    !text: tr('Pular')
-    @onClick: modules.ramirot_atualizador.pular()
+    height: 190
+    background-color: #05070fb0
+    phantom: true
+
+  UIWidget
+    id: lateral
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    width: 70
+    image-source: img/lateral
+    image-border: 2
+
+    UIWidget
+      id: logo
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 14
+      size: 44 44
+      image-source: /images/clienticon
+      image-smooth: true
+
+    LauncherMenu
+      id: menuInicio
+      anchors.top: logo.bottom
+      anchors.left: parent.left
+      margin-top: 18
+      text: Inicio
+      @onClick: modules.ramirot_atualizador.aba('inicio')
+      LauncherIcone
+
+    LauncherMenu
+      id: menuNoticias
+      anchors.top: menuInicio.bottom
+      anchors.left: parent.left
+      text: Noticias
+      @onClick: modules.ramirot_atualizador.aba('noticias')
+      LauncherIcone
+
+    LauncherMenu
+      id: menuAtualiz
+      anchors.top: menuNoticias.bottom
+      anchors.left: parent.left
+      text: Atualizacoes
+      @onClick: modules.ramirot_atualizador.aba('atualizacoes')
+      LauncherIcone
+
+    LauncherMenu
+      id: menuSite
+      anchors.top: menuAtualiz.bottom
+      anchors.left: parent.left
+      text: Site
+      color: #ffd27a
+      @onClick: modules.ramirot_atualizador.abrirSite()
+      LauncherIcone
+
+  Label
+    id: versao
+    anchors.top: parent.top
+    anchors.right: fechar.left
+    margin-top: 22
+    margin-right: 18
+    font: Verdana Bold-11px
+    color: #9aa6c8
+    text-auto-resize: true
+    text: VERSAO ...
+
+  UIButton
+    id: fechar
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 16
+    margin-right: 18
+    size: 26 26
+    text: X
+    font: Verdana Bold-13px
+    color: #c8d0e6
+    background-color: #00000000
+    $hover:
+      color: #ffffff
+      background-color: #ff404040
+    @onClick: g_app.exit()
+
+  UIWidget
+    id: inicio
+    anchors.top: parent.top
+    anchors.left: lateral.right
+    margin-top: 150
+    margin-left: 60
+    size: 520 260
+
+    UIWidget
+      id: marcador
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 2
+      size: 10 10
+      image-source: img/losango
+
+    Label
+      id: tipo
+      anchors.top: parent.top
+      anchors.left: marcador.right
+      margin-left: 8
+      font: Verdana Bold-11px
+      color: #ffaa28
+      text-auto-resize: true
+      text: NOTICIAS
+
+    Label
+      id: titulo
+      anchors.top: tipo.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 16
+      font: sans-bold-16px
+      color: #ffffff
+      text-wrap: true
+      text-auto-resize: true
+      text: Bem-vindo ao KotterOT!
+
+    Label
+      id: texto
+      anchors.top: titulo.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 14
+      font: verdana-11px-rounded
+      color: #d6dcf0
+      text-wrap: true
+      text-auto-resize: true
+      text: Carregando as novidades...
+
+    UIWidget
+      id: traco1
+      anchors.top: texto.bottom
+      anchors.left: parent.left
+      margin-top: 22
+      size: 50 3
+      background-color: #d6a030
+
+    UIWidget
+      id: traco2
+      anchors.top: texto.bottom
+      anchors.left: traco1.right
+      margin-top: 22
+      margin-left: 10
+      size: 50 3
+      background-color: #ffaa28
+
+  UIWidget
+    id: lista
+    anchors.top: parent.top
+    anchors.left: lateral.right
+    anchors.bottom: progresso.top
+    margin-top: 70
+    margin-left: 60
+    margin-bottom: 30
+    width: 560
+    visible: false
+
+    Label
+      id: listaTitulo
+      anchors.top: parent.top
+      anchors.left: parent.left
+      font: sans-bold-16px
+      color: #ffffff
+      text-auto-resize: true
+
+    ScrollablePanel
+      id: itens
+      anchors.top: listaTitulo.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 14
+      margin-right: 14
+      vertical-scrollbar: listaBarra
+      layout:
+        type: verticalBox
+
+    VerticalScrollBar
+      id: listaBarra
+      anchors.top: itens.top
+      anchors.bottom: itens.bottom
+      anchors.right: parent.right
+      step: 30
+      pixels-scroll: true
+
+  UIWidget
+    id: progresso
+    anchors.left: lateral.right
+    anchors.bottom: parent.bottom
+    margin-left: 60
+    margin-bottom: 104
+    size: 320 40
+
+    Label
+      id: status
+      anchors.top: parent.top
+      anchors.left: parent.left
+      font: Verdana Bold-11px
+      color: #ffffff
+      text-auto-resize: true
+      text: Procurando atualizacoes...
+
+    Label
+      id: detalhe
+      anchors.top: parent.top
+      anchors.right: parent.right
+      font: Verdana Bold-11px
+      color: #c8d0e6
+      text-auto-resize: true
+
+    UIWidget
+      id: barraFundo
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-bottom: 8
+      height: 8
+      image-source: img/barra_fundo
+      image-border: 2
+
+    UIWidget
+      id: barra
+      anchors.left: barraFundo.left
+      anchors.top: barraFundo.top
+      height: 8
+      width: 0
+      image-source: img/barra
+      image-border: 2
+
+  UIButton
+    id: jogar
+    anchors.left: progresso.left
+    anchors.top: progresso.bottom
+    margin-top: 10
+    size: 300 56
+    image-source: img/jogar_off
+    font: sans-bold-16px
+    color: #8a8a9a
+    text: AGUARDE
+    enabled: false
+    @onClick: modules.ramirot_atualizador.jogar()
+    $!disabled:
+      image-source: img/jogar
+      color: #ffffff
+    $hover !disabled:
+      image-source: img/jogar_hover
+
+  UIWidget
+    id: cartoes
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 40
+    margin-bottom: 40
+    size: 476 92
+    layout:
+      type: horizontalBox
+      spacing: 16

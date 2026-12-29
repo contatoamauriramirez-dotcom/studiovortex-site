@@ -1,6 +1,6 @@
 Module
   name: ramirot_atualizador
-  description: KotterOT - atualiza o cliente sozinho ao abrir
+  description: KotterOT - launcher (noticias + atualizacao do cliente ao abrir)
   author: KotterOT
   website: https://studiovortex.com.br/ramirot/
   sandboxed: true
