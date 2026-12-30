@@ -2,7 +2,7 @@
 --  KOTTEROT - JANELA DE PEDRAS DE RARIDADE
 --  Botao direito em uma arma, escudo ou armadura (equipado ou na mochila)
 --  > "Pedras de raridade". Mostra os slots de bonus do item e as pedras
---  que voce tem guardadas na bolsa. As pedras de 1 bonus (lilas, rosa e
+--  que voce carrega na mochila (so aparecem as que voce tem). As pedras de 1 bonus (lilas, rosa e
 --  cinza) pedem que voce clique primeiro no bonus que quer mudar.
 -- =====================================================================
 
@@ -203,6 +203,8 @@ local function atualizar(dados)
         end
         b.info = p
         local tem = p.qtd > 0
+        -- so aparecem as pedras que o jogador tem na mochila
+        b:setVisible(tem)
         b:getChildById('faixa'):setBackgroundColor(p.hex)
         b:getChildById('icone'):setItemId(p.id)
         b:getChildById('icone'):setOpacity(tem and 1 or 0.4)
@@ -222,15 +224,7 @@ local function atualizar(dados)
             usarPedra(w.info)
         end
         local tirar = b:getChildById('tirar')
-        tirar:setEnabled(tem)
-        tirar:setTooltip('Tira 1 ' .. p.nome .. ' da bolsa e coloca como item na mochila (para vender ou trocar).\nShift + clique: tira ate 10.\nDe Use na pedra para guardar de volta.')
-        tirar.onClick = function()
-            if not alvo then
-                return
-            end
-            local qtdTirar = g_keyboard.isShiftPressed() and 10 or 1
-            enviar(string.format('X;%d;%d;%d;%d;%s;%d', alvo.x, alvo.y, alvo.z, alvo.id, p.chave, qtdTirar))
-        end
+        if tirar then tirar:setVisible(false) end
         b.onHoverChange = function(w, hover)
             if hover and janela then
                 local extra = w.info.alvo == 'slot' and ' (escolha o bonus antes)' or ''
@@ -238,7 +232,11 @@ local function atualizar(dados)
             end
         end
     end
-    if descricao:getText() == '' then
+    local algum = false
+    for _, p in ipairs(pedras) do if p.qtd > 0 then algum = true end end
+    if not algum then
+        descricao:setText('Voce nao tem pedras de raridade na mochila.')
+    elseif descricao:getText() == '' then
         descricao:setText('Passe o mouse em cima de uma pedra para ver o que ela faz.')
     end
 
