@@ -1,7 +1,7 @@
 [
  {
   "type": "appearances",
-  "file": "appearances-kotter-22.dat"
+  "file": "appearances-kotter-23.dat"
  },
  {
   "type": "staticdata",
@@ -38345,6 +38345,14 @@
   "spritetype": 3,
   "firstspriteid": 282249,
   "lastspriteid": 282284,
+  "area": 0
+ },
+ {
+  "type": "sprite",
+  "file": "sprites-kotterfrag-1.bmp.lzma",
+  "spritetype": 0,
+  "firstspriteid": 282285,
+  "lastspriteid": 282428,
   "area": 0
  }
 ]
