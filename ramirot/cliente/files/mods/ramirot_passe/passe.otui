@@ -855,8 +855,9 @@ PasseJanela < MainWindow
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
       margin-right: 10
-      size: 12 12
-      image-source: /images/ui/tibiaCoin
+      size: 14 14
+      image-source: /ramirot_passe/hd/koin
+      image-smooth: true
 
     Label
       id: saldo

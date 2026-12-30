@@ -103,7 +103,8 @@ local function pintarIcone(item, imagem, xp, icone)
         imagem:setImageSmooth(true)
     elseif icone == 'c' then
         imagem:setVisible(true)
-        imagem:setImageSource('/ramirot_passe/moeda')
+        imagem:setImageSource('/ramirot_passe/hd/koin')
+        imagem:setImageSmooth(true)
     else
         imagem:setVisible(true)
         imagem:setImageSource('/ramirot_passe/xp_icone')
