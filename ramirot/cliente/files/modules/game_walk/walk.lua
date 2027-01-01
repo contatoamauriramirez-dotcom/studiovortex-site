@@ -115,6 +115,10 @@ local function walk(dir)
             if not atravessar and not canChangeFloor(toPos, 1) and not canChangeFloor(toPos, -1) then
                 return false
             end
+        elseif toTile:hasFloorChange() then
+            -- KotterOT: escada, rampa ou buraco: nao adianta o passo no cliente.
+            -- O servidor muda o andar e a posicao; com o pre-walk o boneco ficava
+            -- desenhado no sqm errado ate o proximo passo.
         else
             player:preWalk(dir)
         end

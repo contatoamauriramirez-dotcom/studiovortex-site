@@ -765,6 +765,16 @@ function onVipListLabelMousePress(widget, mousePos, mouseButton)
             menu:addOption(tr('Message to %s', widget:getText()), function()
                 g_game.openPrivateChannel(widget:getText())
             end)
+            -- KotterOT: party pela lista de amigos, de qualquer lugar do mapa
+            local nomeVip = widget:getText()
+            if modules.kotter_party_vip then
+                menu:addOption(tr('Convidar %s para a party', nomeVip), function()
+                    modules.kotter_party_vip.convidar(nomeVip)
+                end)
+                menu:addOption(tr('Entrar na party de %s', nomeVip), function()
+                    modules.kotter_party_vip.entrar(nomeVip)
+                end)
+            end
         end
     end
 

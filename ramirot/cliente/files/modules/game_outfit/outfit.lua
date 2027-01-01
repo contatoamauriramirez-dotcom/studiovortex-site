@@ -803,7 +803,37 @@ function onAppearanceChange(widget, selectedWidget)
     end
 end
 
+-- KotterOT: mostra os bonus da montaria escolhida no painel Configure
+local function textoBonusMontaria(look)
+    local b = KOTTER_BONUS_MONTARIAS and KOTTER_BONUS_MONTARIAS[look]
+    if not b then return nil end
+    return table.concat(b, "\n")
+end
+
+local function mostrarBonusMontaria(look)
+    if not window or not window.configure then return end
+    local lbl = window.configure:getChildById("kotterBonusMontaria")
+    local txt = look and look > 0 and textoBonusMontaria(look)
+    if not txt then
+        if lbl then lbl:setVisible(false) end
+        return
+    end
+    if not lbl then
+        lbl = g_ui.createWidget("Label", window.configure)
+        lbl:setId("kotterBonusMontaria")
+        lbl:setTextWrap(true)
+        lbl:setTextAlign(AlignTopLeft)
+        lbl:setColor("#9fe39f")
+        lbl:setMarginLeft(3)
+    end
+    lbl:setText("Bonus da montaria:\n" .. txt)
+    lbl:setHeight(14 * (select(2, txt:gsub("\n", "")) + 2) + 4)
+    lbl:setVisible(true)
+end
+
+
 function showPresets()
+    mostrarBonusMontaria(nil)
     window.listSearch:hide()
     window.selectionList:hide()
     window.selectionScroll:hide()
@@ -863,6 +893,7 @@ function showPresets()
 end
 
 function showOutfits()
+    mostrarBonusMontaria(nil)
     window.presetsList:hide()
     window.presetsScroll:hide()
     window.presetButtons:hide()
@@ -919,6 +950,7 @@ function showOutfits()
     window.listSearch:show()
 end
 
+
 function showMounts()
     window.presetsList:hide()
     window.presetsScroll:hide()
@@ -946,6 +978,10 @@ function showMounts()
         button.outfit:setCenter(true)
 
         button.name:setText(mountData[2])
+        local bonusTxt = textoBonusMontaria(mountData[1])
+        if bonusTxt then
+            button:setTooltip(mountData[2] .. "\n" .. bonusTxt)
+        end
         if tempOutfit.mount == mountData[1] then
             focused = mountData[1]
         end
@@ -975,6 +1011,7 @@ function showMounts()
         })
     end
 
+    mostrarBonusMontaria(tempOutfit.mount)
     window.selectionList.onChildFocusChange = onMountSelect
     window.selectionList:show()
     window.selectionScroll:show()
@@ -982,6 +1019,7 @@ function showMounts()
 end
 
 function showFamiliars()
+    mostrarBonusMontaria(nil)
     window.presetsList:hide()
     window.presetsScroll:hide()
     window.presetButtons:hide()
@@ -1032,6 +1070,7 @@ function showFamiliars()
 end
 
 function showShaders()
+    mostrarBonusMontaria(nil)
     window.presetsList:hide()
     window.presetsScroll:hide()
     window.presetButtons:hide()
@@ -1096,6 +1135,7 @@ function showShaders()
 end
 
 function showHealthBars()
+    mostrarBonusMontaria(nil)
     window.presetsList:hide()
     window.presetsScroll:hide()
     window.presetButtons:hide()
@@ -1153,6 +1193,7 @@ function showHealthBars()
 end
 
 function showTitle()
+    mostrarBonusMontaria(nil)
     window.presetsList:hide()
     window.presetsScroll:hide()
     window.presetButtons:hide()
@@ -1305,6 +1346,7 @@ function onMountSelect(list, focusedChild, unfocusedChild, reason)
         window.configure.mount.check:setChecked(g_game.getLocalPlayer():isMounted() and tempOutfit.mount > 0)
 
         updateAppearanceText("mount", focusedChild.name:getText())
+        mostrarBonusMontaria(mountType)
     end
 end
 

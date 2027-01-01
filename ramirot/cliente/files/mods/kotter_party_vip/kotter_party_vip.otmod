@@ -1,0 +1,11 @@
+Module
+  name: kotter_party_vip
+  description: KotterOT - convidar para a party pela lista de amigos (VIP)
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1010
+  scripts: [ party_vip ]
+  @onLoad: init()
+  @onUnload: terminate()
