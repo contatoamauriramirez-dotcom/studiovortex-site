@@ -64,7 +64,7 @@ TaskLinha < UIWidget
 TasksJanela < MainWindow
   id: tasksJanela
   !text: tr('Tasks')
-  size: 560 520
+  size: 560 560
   @onEscape: modules.kotter_tasks.fechar()
 
   Label
@@ -76,9 +76,49 @@ TasksJanela < MainWindow
     font: verdana-11px-rounded
     color: #ffd84a
 
+  Label
+    id: buscaRotulo
+    anchors.top: topo.bottom
+    anchors.left: parent.left
+    margin-top: 8
+    font: verdana-11px-rounded
+    color: #cfcfcf
+    !text: tr('Buscar:')
+    text-auto-resize: true
+
+  TextEdit
+    id: busca
+    anchors.top: topo.bottom
+    anchors.left: buscaRotulo.right
+    anchors.right: limpar.left
+    margin-top: 5
+    margin-left: 6
+    margin-right: 4
+    height: 20
+    max-length: 30
+
+  Button
+    id: limpar
+    anchors.top: topo.bottom
+    anchors.right: parent.right
+    margin-top: 5
+    size: 60 20
+    !text: tr('Limpar')
+    @onClick: modules.kotter_tasks.limparBusca()
+
+  Label
+    id: buscaInfo
+    anchors.top: busca.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+    height: 14
+    font: verdana-11px-rounded
+    color: #9a9a9a
+
   ScrollablePanel
     id: lista
-    anchors.top: topo.bottom
+    anchors.top: buscaInfo.bottom
     anchors.left: parent.left
     anchors.right: rolagem.left
     anchors.bottom: resultado.top
@@ -90,7 +130,7 @@ TasksJanela < MainWindow
 
   VerticalScrollBar
     id: rolagem
-    anchors.top: topo.bottom
+    anchors.top: buscaInfo.bottom
     anchors.bottom: resultado.top
     anchors.right: parent.right
     margin-top: 6

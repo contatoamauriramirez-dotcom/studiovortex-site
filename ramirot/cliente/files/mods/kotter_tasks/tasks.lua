@@ -5,11 +5,13 @@
 --    servidor -> A|ativas|max|level
 --                T|id|nome|level|qtd|exp|crystal|pedras|look|ativa|progresso|monstros
 --                U|id|progresso|qtd   M|mensagem
---    client   -> L | P;id (pegar) | C;id (cancelar) | R;id (receber)
+--    client   -> L | B;texto (buscar) | P;id (pegar) | C;id (cancelar) | R;id (receber)
+--    servidor -> A|ativas|max|level|busca   N|encontradas
 -- =====================================================================
 local OPCODE = 98
 local janela = nil
-local estado = { ativas = 0, max = 3, tasks = {} }
+local estado = { ativas = 0, max = 3, level = 0, busca = '', achados = nil, tasks = {} }
+local buscaEvento = nil
 
 local function enviar(t)
     local p = g_game.getProtocolGame()
@@ -34,6 +36,19 @@ end
 local function montar(msg)
     if not janela then return end
     janela:getChildById('topo'):setText(string.format('Tasks ativas: %d de %d   (pegue, acompanhe e receba de qualquer lugar)', estado.ativas, estado.max))
+    local info = janela:getChildById('buscaInfo')
+    if estado.busca ~= '' then
+        local n = estado.achados or 0
+        if n == 0 then
+            info:setText('Nenhuma task encontrada para "' .. estado.busca .. '".')
+        elseif n > #estado.tasks then
+            info:setText(string.format('%d tasks encontradas, mostrando as %d primeiras. Digite mais letras para filtrar.', n, #estado.tasks))
+        else
+            info:setText(string.format('%d task(s) encontrada(s).', n))
+        end
+    else
+        info:setText('Digite o nome de um monstro para achar a task dele. Sem busca: tasks do seu level.')
+    end
     local lista = janela:getChildById('lista')
     lista:destroyChildren()
     -- ativas primeiro
@@ -41,7 +56,10 @@ local function montar(msg)
     for _, t in ipairs(estado.tasks) do ordem[#ordem + 1] = t end
     table.sort(ordem, function(a, b)
         if a.ativa ~= b.ativa then return a.ativa end
-        return a.level > b.level
+        local pa, pb = a.level <= estado.level, b.level <= estado.level
+        if pa ~= pb then return pa end
+        if pa then return a.level > b.level end
+        return a.level < b.level
     end)
     for _, t in ipairs(ordem) do
         local w = g_ui.createWidget('TaskLinha', lista)
@@ -72,8 +90,13 @@ local function montar(msg)
         else
             barra:setPercent(0)
             barra:setText('Matar ' .. t.qtd)
-            botao:setText('Pegar task')
-            botao:setEnabled(estado.ativas < estado.max)
+            if t.level > estado.level then
+                botao:setText('Level ' .. t.level)
+                botao:setEnabled(false)
+            else
+                botao:setText('Pegar task')
+                botao:setEnabled(estado.ativas < estado.max)
+            end
             botao.onClick = function() enviar('P;' .. id) end
         end
     end
@@ -89,10 +112,37 @@ function abrir()
     end
     janela:raise()
     janela:focus()
+    local campo = janela:getChildById('busca')
+    campo:setText('')
+    campo.onTextChange = function(widget, texto)
+        if buscaEvento then removeEvent(buscaEvento) end
+        buscaEvento = scheduleEvent(function()
+            buscaEvento = nil
+            modules.kotter_tasks.buscar(texto)
+        end, 400)
+    end
+    campo:focus()
+    enviar('L')
+end
+
+function buscar(texto)
+    texto = tostring(texto or ''):gsub('^%s+', ''):gsub('%s+$', '')
+    if texto == '' then
+        enviar('L')
+    else
+        enviar('B;' .. texto)
+    end
+end
+
+function limparBusca()
+    if janela then
+        janela:getChildById('busca'):setText('')
+    end
     enviar('L')
 end
 
 function fechar()
+    if buscaEvento then removeEvent(buscaEvento) buscaEvento = nil end
     if janela then
         janela:destroy()
         janela = nil
@@ -106,6 +156,9 @@ local function aoReceber(protocol, opcode, buffer)
         if p[1] == 'A' then
             estado.ativas = tonumber(p[2]) or 0
             estado.max = tonumber(p[3]) or 3
+            estado.level = tonumber(p[4]) or 0
+            estado.busca = p[5] or ''
+            estado.achados = nil
             nova = {}
         elseif p[1] == 'T' and nova then
             nova[#nova + 1] = { id = tonumber(p[2]), nome = p[3], level = tonumber(p[4]) or 0, qtd = tonumber(p[5]) or 0, exp = tonumber(p[6]) or 0,
@@ -118,6 +171,8 @@ local function aoReceber(protocol, opcode, buffer)
             if janela and not nova then
                 montar()
             end
+        elseif p[1] == 'N' then
+            estado.achados = tonumber(p[2]) or 0
         elseif p[1] == 'M' then
             msg = p[2]
         end
@@ -158,7 +213,7 @@ end
 
 local function aoSair()
     fechar()
-    estado = { ativas = 0, max = 3, tasks = {} }
+    estado = { ativas = 0, max = 3, level = 0, busca = '', achados = nil, tasks = {} }
 end
 
 function init()
