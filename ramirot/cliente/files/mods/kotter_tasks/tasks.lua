@@ -6,12 +6,74 @@
 --                T|id|nome|level|qtd|exp|crystal|pedras|look|ativa|progresso|monstros
 --                U|id|progresso|qtd   M|mensagem
 --    client   -> L | B;texto (buscar) | P;id (pegar) | C;id (cancelar) | R;id (receber)
---    servidor -> A|ativas|max|level|busca   N|encontradas
+--    servidor -> A|ativas|max|level|busca   N|encontradas   (T tem mais: feitasHoje|porDia)
 -- =====================================================================
 local OPCODE = 98
 local janela = nil
 local estado = { ativas = 0, max = 3, level = 0, busca = '', achados = nil, tasks = {} }
 local buscaEvento = nil
+local painel = nil
+-- tasks acompanhadas na tela (pelo nome, porque o numero da task muda quando o servidor reinicia)
+local acompanhadas = {}
+
+local function carregarAcompanhadas()
+    acompanhadas = {}
+    local txt = g_settings.getString('kotter_tasks_acompanhar') or ''
+    for nome in (txt .. ';'):gmatch('(.-);') do
+        if nome ~= '' then acompanhadas[nome] = true end
+    end
+end
+
+local function salvarAcompanhadas()
+    local l = {}
+    for nome in pairs(acompanhadas) do l[#l + 1] = nome end
+    g_settings.set('kotter_tasks_acompanhar', table.concat(l, ';'))
+end
+
+-- painel na tela com as tasks acompanhadas
+local function atualizarPainel()
+    local lista = {}
+    for _, t in ipairs(estado.tasks) do
+        if t.ativa and acompanhadas[t.nome] then lista[#lista + 1] = t end
+    end
+    if #lista == 0 then
+        if painel then painel:destroy() painel = nil end
+        return
+    end
+    if not painel then
+        local gi = modules.game_interface
+        local mapa = gi and gi.getMapPanel and gi.getMapPanel() or rootWidget
+        painel = g_ui.createWidget('TaskPainel', mapa)
+        painel:addAnchor(AnchorTop, 'parent', AnchorTop)
+        painel:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+        painel:setMarginTop(40)
+        painel:setMarginLeft(8)
+        painel.onMousePress = function() return true end
+        painel.onMouseRelease = function() return true end
+    end
+    local corpo = painel:getChildById('linhas')
+    corpo:destroyChildren()
+    for _, t in ipairs(lista) do
+        local w = g_ui.createWidget('TaskPainelLinha', corpo)
+        w:getChildById('nome'):setText(t.nome)
+        local barra = w:getChildById('barra')
+        barra:setPercent(math.floor(t.prog * 100 / math.max(1, t.qtd)))
+        if t.prog >= t.qtd then
+            barra:setText('Completa! Abra Tasks para receber')
+            barra:setBackgroundColor('#2e8b2e')
+        else
+            barra:setText(string.format('%d / %d', t.prog, t.qtd))
+        end
+        local nome = t.nome
+        w:getChildById('tirar').onClick = function()
+            acompanhadas[nome] = nil
+            salvarAcompanhadas()
+            atualizarPainel()
+            if janela then modules.kotter_tasks.remontar() end
+        end
+    end
+    painel:setHeight(24 + #lista * 36)
+end
 
 local function enviar(t)
     local p = g_game.getProtocolGame()
@@ -31,6 +93,20 @@ end
 local function milhar(v)
     local s = tostring(math.floor(tonumber(v) or 0)):reverse():gsub('(%d%d%d)', '%1.'):reverse()
     return (s:gsub('^%.', ''))
+end
+
+-- quantidade escolhida por task (antes de pegar), pelo nome
+local escolhas = {}
+
+-- recompensa para q monstros, calculada igual ao servidor
+local function recompensaPara(t, q)
+    local padrao = t.padrao > 0 and t.padrao or t.qtd
+    local media = t.exp / math.max(1, padrao * 0.6)
+    local exp = math.floor(q * media * 0.6)
+    local crystal = math.max(1, math.floor(q * media / 40000))
+    local base = t.pedras
+    local pedras = math.floor(base * q / math.max(1, padrao) + 0.5)
+    return exp, crystal, pedras
 end
 
 local function montar(msg)
@@ -67,7 +143,9 @@ local function montar(msg)
             w:getChildById('look'):setOutfit({ type = t.look })
         end
         w:getChildById('nome'):setText(string.format('%s  (level %d+)', t.nome, t.level))
-        w:getChildById('info'):setText(string.format('Recompensa: %s exp, %d crystal coin(s), %d pedra(s)', milhar(t.exp), t.crystal, t.pedras))
+        local feitasTxt = ''
+        if t.porDia > 0 then feitasTxt = string.format('   |   Hoje: %d/%d', t.hoje, t.porDia) end
+        w:getChildById('info'):setText(string.format('Recompensa: %s exp, %d crystal coin(s), %d pedra(s)', milhar(t.exp), t.crystal, t.pedras) .. feitasTxt)
         w:setTooltip('Conta: ' .. t.monstros)
         local barra = w:getChildById('barra')
         local botao = w:getChildById('botao')
@@ -79,6 +157,18 @@ local function montar(msg)
             w:setBorderColor('#b8860b')
             cancelar:setVisible(true)
             cancelar.onClick = function() enviar('C;' .. id) end
+            local seguir = w:getChildById('acompanhar')
+            seguir:setVisible(true)
+            local nome = t.nome
+            seguir:setChecked(acompanhadas[nome] == true)
+            seguir:setText(acompanhadas[nome] and 'Na tela' or 'Acompanhar')
+            seguir:setTooltip('Mostra o progresso desta task na tela enquanto voce caca')
+            seguir.onClick = function()
+                acompanhadas[nome] = (not acompanhadas[nome]) or nil
+                salvarAcompanhadas()
+                atualizarPainel()
+                montar()
+            end
             if t.prog >= t.qtd then
                 botao:setText('Receber')
                 botao:setColor('#6fe36f')
@@ -90,19 +180,52 @@ local function montar(msg)
         else
             barra:setPercent(0)
             barra:setText('Matar ' .. t.qtd)
+            local escolha = w:getChildById('escolha')
+            local q = escolhas[t.nome] or t.qtd
+            if t.qmin > 0 and t.qmax > 0 then
+                barra:setVisible(false)
+                escolha:setVisible(true)
+                escolha:setRange(t.qmin / 50, t.qmax / 50)
+                escolha:setStep(1)
+                escolha:setValue(math.floor(q / 50 + 0.5))
+                local nomeT = t.nome
+                local function mostrar(qtd)
+                    local e, c, pd = recompensaPara(t, qtd)
+                    if botao:isEnabled() and botao:getText():find('^Pegar') then
+                        botao:setText('Pegar ' .. qtd)
+                    end
+                    w:getChildById('info'):setText(string.format('Recompensa: %s exp, %d crystal coin(s), %d pedra(s)', milhar(e), c, pd) ..
+                        ((t.porDia > 0) and string.format('   |   Hoje: %d/%d', t.hoje, t.porDia) or ''))
+                end
+                mostrar(q)
+                escolha.onValueChange = function(self, v)
+                    escolhas[nomeT] = v * 50
+                    mostrar(v * 50)
+                end
+            end
             if t.level > estado.level then
                 botao:setText('Level ' .. t.level)
                 botao:setEnabled(false)
+            elseif t.porDia > 0 and t.hoje >= t.porDia then
+                botao:setText('Feita hoje')
+                botao:setEnabled(false)
+                barra:setText(string.format('Ja fez %d/%d hoje', t.hoje, t.porDia))
             else
-                botao:setText('Pegar task')
+                botao:setText('Pegar ' .. (escolhas[t.nome] or t.qtd))
                 botao:setEnabled(estado.ativas < estado.max)
             end
-            botao.onClick = function() enviar('P;' .. id) end
+            local nomeP = t.nome
+            local padraoP = t.qtd
+            botao.onClick = function() enviar('P;' .. id .. ';' .. (escolhas[nomeP] or padraoP)) end
         end
     end
     if msg then
         janela:getChildById('resultado'):setText(msg)
     end
+end
+
+function remontar()
+    montar()
 end
 
 function abrir()
@@ -162,7 +285,8 @@ local function aoReceber(protocol, opcode, buffer)
             nova = {}
         elseif p[1] == 'T' and nova then
             nova[#nova + 1] = { id = tonumber(p[2]), nome = p[3], level = tonumber(p[4]) or 0, qtd = tonumber(p[5]) or 0, exp = tonumber(p[6]) or 0,
-                crystal = tonumber(p[7]) or 0, pedras = tonumber(p[8]) or 0, look = tonumber(p[9]) or 0, ativa = p[10] == '1', prog = tonumber(p[11]) or 0, monstros = p[12] or '' }
+                crystal = tonumber(p[7]) or 0, pedras = tonumber(p[8]) or 0, look = tonumber(p[9]) or 0, ativa = p[10] == '1', prog = tonumber(p[11]) or 0, monstros = p[12] or '', hoje = tonumber(p[13]) or 0, porDia = tonumber(p[14]) or 0,
+                qmin = tonumber(p[15]) or 0, qmax = tonumber(p[16]) or 0, padrao = tonumber(p[17]) or 0 }
         elseif p[1] == 'U' then
             local id, prog = tonumber(p[2]), tonumber(p[3]) or 0
             for _, t in ipairs(estado.tasks) do
@@ -170,6 +294,9 @@ local function aoReceber(protocol, opcode, buffer)
             end
             if janela and not nova then
                 montar()
+            end
+            if not nova then
+                atualizarPainel()
             end
         elseif p[1] == 'N' then
             estado.achados = tonumber(p[2]) or 0
@@ -180,6 +307,7 @@ local function aoReceber(protocol, opcode, buffer)
     if nova then
         estado.tasks = nova
         montar(msg)
+        atualizarPainel()
     end
 end
 
@@ -201,6 +329,8 @@ local function colocarBotao()
     t:setColor('#6ec8ff')
     b:setTooltip('Tasks: pegue e acompanhe ate 3 de qualquer lugar')
     b.onClick = function() modules.kotter_tasks.abrir() end
+    b.onMousePress = function() return true end
+    b.onMouseRelease = function() return true end
     local ref = barra:getChildById('abrirDungeons') or barra:getChildById('abrir')
     if ref then
         barra:moveChildToIndex(b, barra:getChildIndex(ref) + 1)
@@ -209,10 +339,14 @@ end
 
 local function aoEntrar()
     scheduleEvent(colocarBotao, 900)
+    carregarAcompanhadas()
+    -- pede a lista sem abrir a janela, para o painel de acompanhamento aparecer
+    scheduleEvent(function() if g_game.isOnline() then enviar('L') end end, 3000)
 end
 
 local function aoSair()
     fechar()
+    if painel then painel:destroy() painel = nil end
     estado = { ativas = 0, max = 3, level = 0, busca = '', achados = nil, tasks = {} }
 end
 

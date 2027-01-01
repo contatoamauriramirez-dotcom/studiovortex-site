@@ -84,6 +84,9 @@ local function criarBarra()
         w:getChildById('icone'):setImageSource('/kotter_boosts/icones/' .. chave)
         w:setTooltip((ROTULO[chave] or chave) .. ' - clique para comprar')
         w.onClick = function() modules.kotter_boosts.abrirJanela() end
+        -- o clique fica no botao e nao passa para o mapa (o boneco nao anda)
+        w.onMousePress = function() return true end
+        w.onMouseRelease = function() return true end
     end
     -- botao "abrir" escondido: os outros mods (Tasks) se posicionam depois dele
     local ancora = g_ui.createWidget('UIWidget', barra)

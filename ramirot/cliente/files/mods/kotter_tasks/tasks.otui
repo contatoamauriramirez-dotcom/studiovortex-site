@@ -1,5 +1,5 @@
 TaskLinha < UIWidget
-  height: 62
+  height: 78
   background-color: #1a1a1acc
   border-width: 1
   border-color: #3a3a3a
@@ -43,6 +43,17 @@ TaskLinha < UIWidget
     margin-right: 6
     height: 14
 
+  HorizontalScrollBar
+    id: escolha
+    anchors.top: info.bottom
+    anchors.left: nome.left
+    anchors.right: botao.left
+    margin-top: 4
+    margin-right: 6
+    height: 14
+    visible: false
+    !tooltip: tr('Escolha quantos monstros (50 a 1000). A recompensa acompanha.')
+
   Button
     id: botao
     anchors.right: parent.right
@@ -59,6 +70,16 @@ TaskLinha < UIWidget
     margin-right: 6
     size: 96 20
     !text: tr('Cancelar')
+    visible: false
+
+  Button
+    id: acompanhar
+    anchors.right: parent.right
+    anchors.top: cancelar.bottom
+    margin-top: 2
+    margin-right: 6
+    size: 96 20
+    !text: tr('Acompanhar')
     visible: false
 
 TasksJanela < MainWindow
@@ -135,7 +156,7 @@ TasksJanela < MainWindow
     anchors.right: parent.right
     margin-top: 6
     margin-bottom: 6
-    step: 65
+    step: 81
     pixels-scroll: true
 
   Label
@@ -156,3 +177,63 @@ TasksJanela < MainWindow
     size: 80 24
     !text: tr('Fechar')
     @onClick: modules.kotter_tasks.fechar()
+
+TaskPainelLinha < UIWidget
+  height: 34
+  margin-bottom: 2
+
+  Label
+    id: nome
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: tirar.left
+    height: 14
+    font: verdana-11px-rounded
+    color: #ffd84a
+
+  UIButton
+    id: tirar
+    anchors.top: parent.top
+    anchors.right: parent.right
+    size: 14 14
+    text: x
+    color: #d0d0d0
+    font: verdana-11px-rounded
+    !tooltip: tr('Parar de acompanhar')
+
+  ProgressBar
+    id: barra
+    anchors.top: nome.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 16
+
+TaskPainel < UIWidget
+  width: 200
+  height: 60
+  background-color: #000000aa
+  border-width: 1
+  border-color: #b8860b
+  padding: 4
+  focusable: false
+
+  Label
+    id: titulo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 14
+    font: verdana-11px-rounded
+    color: #6ec8ff
+    !text: tr('Tasks')
+
+  UIWidget
+    id: linhas
+    anchors.top: titulo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 2
+    layout:
+      type: verticalBox
