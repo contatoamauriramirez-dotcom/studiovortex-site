@@ -421,6 +421,7 @@ function onMarketReadOffer(action, amount, counter, itemId, playerName, price, s
 end
 
 function onParseStoreGetCoin(coins, transferableCoins)
+    KotterKoinsTransferiveis = transferableCoins or 0 -- KotterOT: guarda o saldo vendavel
     if not marketWindow or not marketWindow:isVisible() then
         return
     end
@@ -447,6 +448,9 @@ function onParseStoreGetCoin(coins, transferableCoins)
         local widgetItem = widget.item:getItem()
         if widgetItem and widgetItem:getId() == 22118 then
             widgetItem:setCount(transferableCoins)
+            if widget.grayHover then
+                widget.grayHover:setOpacity(transferableCoins > 0 and '0.0' or '0.5')
+            end
             break
         end
     end

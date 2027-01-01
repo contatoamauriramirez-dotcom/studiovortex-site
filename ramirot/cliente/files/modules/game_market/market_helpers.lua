@@ -29,7 +29,12 @@ function getTransferableTibiaCoins()
     if not player then
         return 0
     end
-    return player:getResourceBalance(91) or 0
+    local v = player:getResourceBalance(91) or 0
+    -- KotterOT: o servidor manda o saldo vendavel pelo pacote da Store, nao pelo recurso 91
+    if v <= 0 and KotterKoinsTransferiveis then
+        v = KotterKoinsTransferiveis
+    end
+    return v
 end
 
 function convertGold(amount, showSign)
