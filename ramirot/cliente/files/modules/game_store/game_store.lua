@@ -284,7 +284,8 @@ local function getCoinsBalance()
     local normalCoins = lblNormal and extractNumber(lblNormal:getText()) or 0
     local transferableCoins = lblTransfer and extractNumber(lblTransfer:getText()) or 0
 
-    return normalCoins, transferableCoins
+    -- KotterOT: o numero grande mostra o total (normais + transferiveis)
+    return math.max(0, normalCoins - transferableCoins), transferableCoins
 end
 
 local function fixServerNoSend0xF2()
@@ -294,7 +295,7 @@ local function fixServerNoSend0xF2()
         local coinBalance = g_game.getLocalPlayer():getResourceBalance(ResourceTypes.COIN_NORMAL)
         local transferBalance = player:getResourceBalance(ResourceTypes.COIN_TRANSFERRABLE)
         if not coin or not transfer or coin ~= coinBalance or transfer ~= transferBalance then
-            controllerShop.ui.lblCoins.lblTibiaCoins:setText(formatNumberWithCommas(coinBalance))
+            controllerShop.ui.lblCoins.lblTibiaCoins:setText(formatNumberWithCommas(coinBalance + transferBalance))
     
             if transfer ~= transferBalance then
                 controllerShop.ui.lblCoins.lblTibiaTransfer:setText(
@@ -577,7 +578,7 @@ end
 
 function onParseStoreGetCoin(getTibiaCoins, getTransferableCoins)
     a0xF2 = false
-    controllerShop.ui.lblCoins.lblTibiaCoins:setText(formatNumberWithCommas(getTibiaCoins))
+    controllerShop.ui.lblCoins.lblTibiaCoins:setText(formatNumberWithCommas(getTibiaCoins + getTransferableCoins))
     controllerShop.ui.lblCoins.lblTibiaTransfer:setText(string.format("(Including: %s",
         formatNumberWithCommas(getTransferableCoins)))
 end

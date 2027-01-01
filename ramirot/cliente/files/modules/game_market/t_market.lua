@@ -350,6 +350,10 @@ function myOffersButton(widget)
 end
 
 function getDepotItemCount(itemId, tier)
+    -- KotterOT: Koin usa sempre o saldo transferivel atual (a lista do depot pode vir com 0)
+    if itemId == 22118 then
+        return getTransferableTibiaCoins()
+    end
     for _, data in pairs(depotLockerItems) do
         -- Old protocol: data = {itemId, count}
         -- New protocol: data = {itemId, tier, count}
@@ -1964,7 +1968,7 @@ function onSearchItem(textField)
             for _, data in ipairs(marketItem) do
                 if checkSortMarketOptions(data) and
                     not (showLockerOnly and getDepotItemCount(data.thingType:getId(), tier) == 0) then
-                    if matchText(data.marketData.name, textField:getText()) then
+                    if matchText(data.marketData.name, textField:getText()) or (data.thingType:getId() == 22118 and matchText("koin koins kotter coin coins tibia coin coins moeda", textField:getText())) then
                         table.insert(cache.SCROLL_MARKET_ITEMS.listData, data)
                     end
                 end
