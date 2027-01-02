@@ -120,7 +120,7 @@ local function atualizarPainel()
             if janela then modules.kotter_tasks.remontar() end
         end
     end
-    painel:setContentHeight(#lista * 36 + 8)
+    painel:setContentHeight(#lista * 36 + 16)
 end
 
 local function enviar(t)
