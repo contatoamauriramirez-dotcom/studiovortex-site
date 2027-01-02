@@ -128,8 +128,48 @@ TasksJanela < MainWindow
     @onClick: modules.kotter_tasks.limparBusca()
 
   Label
-    id: buscaInfo
+    id: filtroRotulo
     anchors.top: busca.bottom
+    anchors.left: parent.left
+    margin-top: 9
+    font: verdana-11px-rounded
+    color: #cfcfcf
+    !text: tr('Level:')
+    text-auto-resize: true
+
+  ComboBox
+    id: filtroLevel
+    anchors.top: busca.bottom
+    anchors.left: busca.left
+    margin-top: 5
+    size: 220 20
+    menu-scroll: true
+    menu-height: 260
+    menu-scroll-step: 20
+
+  Button
+    id: filtroAnterior
+    anchors.top: busca.bottom
+    anchors.left: filtroLevel.right
+    margin-top: 5
+    margin-left: 4
+    size: 24 20
+    text: <
+    @onClick: modules.kotter_tasks.passoFiltro(-1)
+
+  Button
+    id: filtroProximo
+    anchors.top: busca.bottom
+    anchors.left: filtroAnterior.right
+    margin-top: 5
+    margin-left: 2
+    size: 24 20
+    text: >
+    @onClick: modules.kotter_tasks.passoFiltro(1)
+
+  Label
+    id: buscaInfo
+    anchors.top: filtroLevel.bottom
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 3

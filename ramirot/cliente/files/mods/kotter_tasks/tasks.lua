@@ -10,7 +10,9 @@
 -- =====================================================================
 local OPCODE = 98
 local janela = nil
-local estado = { ativas = 0, max = 3, level = 0, busca = '', achados = nil, tasks = {} }
+local estado = { ativas = 0, max = 3, level = 0, busca = '', achados = nil, tasks = {}, filtro = 0, niveis = {} }
+local mexendoFiltro = false
+local ignorarTexto = false
 local buscaEvento = nil
 local painel = nil
 -- tasks acompanhadas na tela (pelo nome, porque o numero da task muda quando o servidor reinicia)
@@ -159,7 +161,29 @@ local function montar(msg)
     if not janela then return end
     janela:getChildById('topo'):setText(string.format('Tasks ativas: %d de %d   (pegue, acompanhe e receba de qualquer lugar)', estado.ativas, estado.max))
     local info = janela:getChildById('buscaInfo')
-    if estado.busca ~= '' then
+    -- filtro por level
+    local combo = janela:getChildById('filtroLevel')
+    if combo then
+        mexendoFiltro = true
+        combo:clearOptions()
+        combo:addOption('Perto do meu level', 0)
+        local atual = 'Perto do meu level'
+        for _, v in ipairs(estado.niveis) do
+            local txt = string.format('Level %d  (%d tasks)', v.level, v.qtd)
+            combo:addOption(txt, v.level)
+            if v.level == estado.filtro then atual = txt end
+        end
+        combo:setCurrentOption(atual, true)
+        mexendoFiltro = false
+        combo.onOptionChange = function(_, _, data)
+            if mexendoFiltro then return end
+            modules.kotter_tasks.filtrarLevel(tonumber(data) or 0)
+        end
+    end
+    if estado.filtro > 0 then
+        local n = estado.achados or 0
+        info:setText(string.format('%d task(s) de level %d. Use < e > para trocar de level, ou busque pelo nome.', n, estado.filtro))
+    elseif estado.busca ~= '' then
         local n = estado.achados or 0
         if n == 0 then
             info:setText('Nenhuma task encontrada para "' .. estado.busca .. '".')
@@ -169,7 +193,7 @@ local function montar(msg)
             info:setText(string.format('%d task(s) encontrada(s).', n))
         end
     else
-        info:setText('Digite o nome de um monstro para achar a task dele. Sem busca: tasks do seu level.')
+        info:setText('Busque pelo nome do monstro ou escolha um level. Sem filtro: tasks perto do seu level.')
     end
     local lista = janela:getChildById('lista')
     lista:destroyChildren()
@@ -286,6 +310,7 @@ function abrir()
     local campo = janela:getChildById('busca')
     campo:setText('')
     campo.onTextChange = function(widget, texto)
+        if ignorarTexto then return end
         if buscaEvento then removeEvent(buscaEvento) end
         buscaEvento = scheduleEvent(function()
             buscaEvento = nil
@@ -303,6 +328,36 @@ function buscar(texto)
     else
         enviar('B;' .. texto)
     end
+end
+
+function filtrarLevel(lv)
+    if janela and lv > 0 then
+        ignorarTexto = true
+        janela:getChildById('busca'):setText('')
+        ignorarTexto = false
+        if buscaEvento then removeEvent(buscaEvento) buscaEvento = nil end
+    end
+    enviar('F;' .. tostring(lv or 0))
+end
+
+-- < e >: vai para o level anterior ou o proximo que tem task
+function passoFiltro(d)
+    local n = #estado.niveis
+    if n == 0 then return end
+    local idx = 0
+    for i, v in ipairs(estado.niveis) do
+        if v.level == estado.filtro then idx = i end
+    end
+    if idx == 0 then
+        -- sem filtro: comeca no level mais alto liberado para o jogador
+        for i, v in ipairs(estado.niveis) do
+            if v.level <= estado.level then idx = i end
+        end
+        if idx == 0 then idx = 1 end
+        if d < 0 then idx = idx + 1 end
+    end
+    idx = math.max(1, math.min(n, idx + d))
+    filtrarLevel(estado.niveis[idx].level)
 end
 
 function limparBusca()
@@ -329,6 +384,7 @@ local function aoReceber(protocol, opcode, buffer)
             estado.max = tonumber(p[3]) or 3
             estado.level = tonumber(p[4]) or 0
             estado.busca = p[5] or ''
+            estado.filtro = tonumber(p[6]) or 0
             estado.achados = nil
             nova = {}
         elseif p[1] == 'T' and nova then
@@ -345,6 +401,12 @@ local function aoReceber(protocol, opcode, buffer)
             end
             if not nova then
                 atualizarPainel()
+            end
+        elseif p[1] == 'V' then
+            estado.niveis = {}
+            for _, par in ipairs(dividir(p[2] or '', ';')) do
+                local lv, n = par:match('(%d+):(%d+)')
+                if lv then estado.niveis[#estado.niveis + 1] = { level = tonumber(lv), qtd = tonumber(n) } end
             end
         elseif p[1] == 'N' then
             estado.achados = tonumber(p[2]) or 0
@@ -397,7 +459,7 @@ local function aoSair()
     if painel then painel:destroy() painel = nil end
     fechadoPeloJogador = false
     posicionado = false
-    estado = { ativas = 0, max = 3, level = 0, busca = '', achados = nil, tasks = {} }
+    estado = { ativas = 0, max = 3, level = 0, busca = '', achados = nil, tasks = {}, filtro = 0, niveis = {} }
 end
 
 function init()
