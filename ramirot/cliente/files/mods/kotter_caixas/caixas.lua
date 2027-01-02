@@ -156,8 +156,10 @@ local function aoReceber(protocol, opcode, buffer)
             portais = {}
             for _, t in ipairs(dividir(p[2] or '', ';')) do
                 local c = dividir(t, ',')
-                if #c == 3 then
-                    portais[#portais + 1] = { x = tonumber(c[1]), y = tonumber(c[2]), z = tonumber(c[3]) }
+                if #c >= 3 then
+                    -- x,y,z[,palavra,cor]: sem palavra e o "Reward" do Salao das Caixas
+                    portais[#portais + 1] = { x = tonumber(c[1]), y = tonumber(c[2]), z = tonumber(c[3]),
+                        texto = c[4], cor = c[5] }
                 end
             end
         end
@@ -206,8 +208,8 @@ local function rewardSobe(mapa, pos)
     if not px then return end
     local w = g_ui.createWidget('Label', mapa)
     w:setFont('Verdana Bold-11px-outline')
-    w:setColor('#ff9a1a')
-    w:setText('Reward')
+    w:setColor(pos.cor or '#ff9a1a')
+    w:setText(pos.texto or 'Reward')
     w:resizeToText()
     w:setPhantom(true)
     local inicio, dur, sobe = g_clock.millis(), 1300, math.floor(tile * 0.9)
