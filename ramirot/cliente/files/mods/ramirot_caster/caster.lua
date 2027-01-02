@@ -356,6 +356,132 @@ local function abrirEscolha(titulo, itens, aoEscolher)
     escolha:focus()
 end
 
+-- KotterOT: escolha da pocao igual ao Tibia: "Nas suas bags" (com a
+-- quantidade) e "Fora das suas bags"; embaixo, o nome e quantas voce tem
+local popupPocao = nil
+
+local function quantasPocoes(id)
+    local player = g_game.getLocalPlayer()
+    if not player then return 0 end
+    if player.getInventoryCount then
+        local ok, n = pcall(player.getInventoryCount, player, id, 0)
+        if ok and n and n > 0 then return n end
+    end
+    local ok, n = pcall(function() return player:getItemsCount(id) end)
+    return (ok and n) or 0
+end
+
+function abrirPocoes(ancora, atual, aoEscolher)
+    if popupPocao then popupPocao:destroy() popupPocao = nil end
+    fecharEscolha()
+    local pop = g_ui.createWidget('CasterPocaoPopup', rootWidget)
+    popupPocao = pop
+    local tem, falta = {}, {}
+    for _, p in ipairs(POCOES) do
+        local n = quantasPocoes(p.id)
+        if n > 0 then tem[#tem + 1] = { p = p, n = n } else falta[#falta + 1] = { p = p, n = 0 } end
+    end
+    local COL, TAM, ESP = 6, 36, 4
+    local y = 0
+    local nome, conta
+    local function secao(texto)
+        local lb = g_ui.createWidget('CasterPocaoSecao', pop)
+        lb:setText(texto)
+        lb:addAnchor(AnchorTop, 'parent', AnchorTop)
+        lb:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+        lb:setMarginTop(y)
+        local linha = g_ui.createWidget('UIWidget', pop)
+        linha:setHeight(1)
+        linha:setBackgroundColor('#8a8a8a')
+        linha:addAnchor(AnchorVerticalCenter, 'prev', AnchorVerticalCenter)
+        linha:addAnchor(AnchorLeft, 'prev', AnchorRight)
+        linha:addAnchor(AnchorRight, 'parent', AnchorRight)
+        linha:setMarginLeft(6)
+        linha:setPhantom(true)
+        y = y + 20
+    end
+    local function mostrar(e)
+        if not e then
+            nome:setText('')
+            conta:setText('')
+            return
+        end
+        nome:setText(e.p.nome)
+        if e.n > 0 then
+            conta:setText(e.n .. ' nas suas bags')
+            conta:setColor('#5fe05f')
+        else
+            conta:setText('Nenhuma nas suas bags')
+            conta:setColor('#a0a0a0')
+        end
+    end
+    local function grade(lista)
+        for i, e in ipairs(lista) do
+            local w = g_ui.createWidget('CasterPocaoSlot', pop)
+            w:setItemId(e.p.id)
+            if e.n > 1 then w:setItemCount(math.min(e.n, 65535)) end
+            w:addAnchor(AnchorTop, 'parent', AnchorTop)
+            w:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+            w:setMarginTop(y + math.floor((i - 1) / COL) * (TAM + ESP))
+            w:setMarginLeft(((i - 1) % COL) * (TAM + ESP))
+            if e.n == 0 then w:setOpacity(0.55) end
+            if e.p.id == atual then w:setBorderColor('#e0c030') end
+            w.onHoverChange = function(_, dentro) mostrar(dentro and e or nil) end
+            w.onClick = function()
+                aoEscolher(e.p.id)
+                pop:destroy()
+                return true
+            end
+        end
+        y = y + math.max(1, math.ceil(#lista / COL)) * (TAM + ESP) + 4
+    end
+    if #tem > 0 then
+        secao('Nas suas bags')
+        grade(tem)
+    end
+    if #falta > 0 then
+        secao('Fora das suas bags')
+        grade(falta)
+    end
+    local sep = g_ui.createWidget('UIWidget', pop)
+    sep:setHeight(1)
+    sep:setBackgroundColor('#8a8a8a')
+    sep:addAnchor(AnchorTop, 'parent', AnchorTop)
+    sep:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    sep:addAnchor(AnchorRight, 'parent', AnchorRight)
+    sep:setMarginTop(y)
+    nome = g_ui.createWidget('CasterPocaoSecao', pop)
+    nome:addAnchor(AnchorTop, 'parent', AnchorTop)
+    nome:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    nome:setMarginTop(y + 6)
+    conta = g_ui.createWidget('Label', pop)
+    conta:setFont('Verdana Bold-11px')
+    conta:setTextAutoResize(true)
+    conta:addAnchor(AnchorTop, 'parent', AnchorTop)
+    conta:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    conta:setMarginTop(y + 22)
+    pop:setHeight(y + 48)
+    -- mostra a escolhida (ou a primeira que voce tem) ao abrir
+    local inicial
+    for _, e in ipairs(tem) do if e.p.id == atual then inicial = e end end
+    for _, e in ipairs(falta) do if e.p.id == atual then inicial = e end end
+    mostrar(inicial or tem[1])
+    -- logo abaixo do icone; se nao couber, acima
+    local pos = ancora:getPosition()
+    local x = math.min(pos.x, rootWidget:getWidth() - pop:getWidth() - 4)
+    local yy = pos.y + ancora:getHeight() + 2
+    if yy + pop:getHeight() > rootWidget:getHeight() then yy = math.max(0, pos.y - pop:getHeight() - 2) end
+    pop:setPosition({ x = x, y = yy })
+    pop.onFocusChange = function(self, foco)
+        if not foco and not self:isDestroyed() then
+            scheduleEvent(function() if not self:isDestroyed() and not self:isFocused() and not self:hasChild(rootWidget:getFocusedChild()) then self:destroy() end end, 100)
+        end
+    end
+    pop.onDestroy = function() if popupPocao == pop then popupPocao = nil end end
+    pop:raise()
+    pop:focus()
+end
+
 local function itensDeMagias(grupo, filtro)
     local itens = {}
     local player = g_game.getLocalPlayer()
@@ -534,11 +660,7 @@ local function criarLinhas()
                 atualizarJanela()
                 return true
             end
-            local itens = {}
-            for _, p in ipairs(POCOES) do
-                itens[#itens + 1] = { texto = p.nome, item = p.id, valor = p.id }
-            end
-            abrirEscolha('Pocao', itens, function(v)
+            abrirPocoes(l:getChildById('icone'), d().item, function(v)
                 d().item = v or 0
                 for _, p in ipairs(POCOES) do
                     if p.id == v then
@@ -1014,6 +1136,64 @@ end
 -- ---------------------------------------------------------------------
 -- Teclas
 -- ---------------------------------------------------------------------
+-- ---------------------------------------------------------------------
+-- KotterOT: aviso de ligado/desligado embaixo do personagem, na tela do
+-- jogo (nome em branco + "ativado." verde ou "desativado." rosa)
+-- ---------------------------------------------------------------------
+local avisoAtual = nil
+
+local function avisoBot(nome, ligado, plural)
+    if avisoAtual and not avisoAtual:isDestroyed() then avisoAtual:destroy() end
+    avisoAtual = nil
+    local ok, mapa = pcall(function() return modules.game_interface.getMapPanel() end)
+    if not ok or not mapa then
+        modules.game_textmessage.displayStatusMessage(nome .. ' ' .. (ligado and 'Ativo' or 'Desativado'))
+        return
+    end
+    local caixa = g_ui.createWidget('UIWidget', mapa)
+    caixa:setPhantom(true)
+    caixa:setFocusable(false)
+    local a = g_ui.createWidget('Label', caixa)
+    a:setFont('Verdana Bold-11px-outline')
+    a:setColor('#ffffff')
+    a:setText(nome .. ' ')
+    a:resizeToText()
+    a:setPhantom(true)
+    local b = g_ui.createWidget('Label', caixa)
+    b:setFont('Verdana Bold-11px-outline')
+    local palavra = ligado and 'Ativo' or 'Desativado'
+    if plural then palavra = palavra .. 's' end
+    b:setColor(ligado and '#5cff5c' or '#ff7aa8')
+    b:setText(palavra)
+    b:resizeToText()
+    b:setPhantom(true)
+    caixa:setSize({ width = a:getWidth() + b:getWidth(), height = math.max(a:getHeight(), b:getHeight()) })
+    avisoAtual = caixa
+    local inicio, dur = g_clock.millis(), 2200
+    local function passo()
+        if caixa:isDestroyed() then return end
+        local t = (g_clock.millis() - inicio) / dur
+        if t >= 1 then caixa:destroy() return end
+        local r = mapa:getRect()
+        local vis = mapa:getVisibleDimension()
+        local tile = math.min(r.width / vis.width, r.height / vis.height)
+        local ox = r.x + (r.width - tile * vis.width) / 2
+        local oy = r.y + (r.height - tile * vis.height) / 2
+        local cx, cy = math.floor(vis.width / 2), math.floor(vis.height / 2)
+        -- centro do sqm do personagem, logo abaixo dele
+        local x = ox + cx * tile + tile / 2
+        local y = oy + (cy + 1) * tile + 2
+        caixa:setPosition({ x = math.floor(x - caixa:getWidth() / 2), y = math.floor(y) })
+        a:setPosition({ x = caixa:getX(), y = caixa:getY() })
+        b:setPosition({ x = caixa:getX() + a:getWidth(), y = caixa:getY() })
+        local op = t < 0.7 and 1 or (1 - (t - 0.7) / 0.3)
+        a:setOpacity(op)
+        b:setOpacity(op)
+        scheduleEvent(passo, 16)
+    end
+    passo()
+end
+
 function alternarLigado()
     if not cfg then
         return
@@ -1021,7 +1201,7 @@ function alternarLigado()
     cfg.ligado = not cfg.ligado
     salvar()
     atualizarStatus()
-    modules.game_textmessage.displayStatusMessage('KotterBOT ' .. (cfg.ligado and 'LIGADO' or 'desligado'))
+    avisoBot('Kaster', cfg.ligado)
 end
 
 function alternarLigadoClique()
@@ -1033,7 +1213,7 @@ local function alternarCampo(campo, nome)
     p[campo] = not p[campo]
     salvar()
     atualizarJanela()
-    modules.game_textmessage.displayStatusMessage('KotterBOT: ' .. nome .. ' ' .. (p[campo] and 'LIGADO' or 'desligado'))
+    avisoBot((nome:gsub('(%a)(%a*)', function(x, y) return x:upper() .. y end)), p[campo])
 end
 
 local function alternarAmbos()
@@ -1042,7 +1222,7 @@ local function alternarAmbos()
     p.shooter, p.autoAlvo = ligar, ligar
     salvar()
     atualizarJanela()
-    modules.game_textmessage.displayStatusMessage('KotterBOT: alvo + ataque ' .. (ligar and 'LIGADOS' or 'desligados'))
+    avisoBot('Alvo + Ataque', ligar, true)
 end
 
 local ACOES_TECLA = {

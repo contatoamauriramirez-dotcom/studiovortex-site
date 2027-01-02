@@ -1833,3 +1833,25 @@ KasterAjuda < UIWidget
     text-auto-resize: true
     margin-left: 2
     margin-bottom: 3
+
+CasterPocaoSlot < Item
+  size: 36 36
+  virtual: true
+  border-width: 1
+  border-color: #00000000
+
+CasterPocaoSecao < Label
+  font: Verdana Bold-11px
+  color: #e8e8e8
+  height: 16
+  text-auto-resize: true
+
+CasterPocaoPopup < UIWidget
+  width: 252
+  height: 100
+  background-color: #2e2e2ef4
+  border-width: 1
+  border-color: #8a8a8a
+  padding: 6
+  focusable: true
+  @onEscape: self:destroy()

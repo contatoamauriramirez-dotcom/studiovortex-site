@@ -133,7 +133,7 @@ local function atualizar(dados)
             slots[tonumber(c[2])] = c[3]
         elseif c[1] == 'P' then
             pedras[#pedras + 1] = { chave = c[2], nome = c[3], hex = c[4], qtd = tonumber(c[5]) or 0,
-                                    alvo = c[6], desc = c[7], id = tonumber(c[8]) }
+                                    alvo = c[6], desc = c[7], id = tonumber(c[8]), guardado = tonumber(c[9]) or 0 }
         elseif c[1] == 'M' then
             msg = { ok = c[2] == '1', texto = c[3] }
         end
@@ -223,8 +223,22 @@ local function atualizar(dados)
         b.onClick = function(w)
             usarPedra(w.info)
         end
+        -- KotterOT: pedras guardadas na bolsa podem voltar para a mochila
         local tirar = b:getChildById('tirar')
-        if tirar then tirar:setVisible(false) end
+        if tirar then
+            local g = p.guardado or 0
+            tirar:setVisible(g > 0)
+            tirar:setTooltip(g > 0 and (g .. ' na bolsa de pedras. Clique para tirar ' .. math.min(g, 100) .. ' para a mochila.') or '')
+            tirar.onClick = function()
+                local q = math.min(g, 100)
+                if alvo then
+                    enviar(string.format('T;%s;%d;%d;%d;%d;%d', p.chave, q, alvo.x, alvo.y, alvo.z, alvo.id))
+                else
+                    enviar(string.format('T;%s;%d', p.chave, q))
+                end
+                return true
+            end
+        end
         b.onHoverChange = function(w, hover)
             if hover and janela then
                 local extra = w.info.alvo == 'slot' and ' (escolha o bonus antes)' or ''

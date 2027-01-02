@@ -1,0 +1,11 @@
+Module
+  name: kotter_quiver
+  description: KotterOT - numero de flechas dentro do quiver, no slot do inventario
+  author: KotterOT
+  website: https://kotterot.com.br
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1020
+  scripts: [ quiver ]
+  @onLoad: init()
+  @onUnload: terminate()
