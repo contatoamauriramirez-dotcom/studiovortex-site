@@ -1037,14 +1037,28 @@ function onContainerOpen(container, previousContainer)
     local name = container:getName()
     name = name:sub(1, 1):upper() .. name:sub(2)
 
-    if name:len() > 14 then
-        name = name:sub(1, 14) .. "..."
-    end
-
     -- Set the title in the new miniwindowTitle element
     local titleWidget = containerWindow:getChildById('miniwindowTitle')
     if titleWidget then
+        -- KotterOT: corta o nome para nao passar por baixo dos botoes do topo
+        local ocupado = false
+        local function caber()
+            if ocupado or titleWidget:isDestroyed() then return end
+            ocupado = true
+            local largura = titleWidget:getWidth()
+            if largura <= 0 then ocupado = false return end
+            local t = name
+            titleWidget:setText(t)
+            while #t > 1 and titleWidget:getTextSize().width > largura do
+                t = t:sub(1, #t - 1)
+                titleWidget:setText(t:gsub('%s+$', '') .. '...')
+            end
+            ocupado = false
+        end
         titleWidget:setText(name)
+        caber()
+        scheduleEvent(caber, 50)
+        titleWidget.onGeometryChange = function() caber() end
     else
         -- Fallback to old method if miniwindowTitle doesn't exist
         containerWindow:setText(name)

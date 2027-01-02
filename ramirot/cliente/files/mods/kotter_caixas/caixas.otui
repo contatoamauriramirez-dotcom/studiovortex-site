@@ -101,10 +101,10 @@ CaixasJanela < UIWindow
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    margin-top: 252
+    margin-top: 244
     margin-left: 20
     margin-right: 20
-    height: 30
+    height: 18
     text-align: center
     text-wrap: true
     font: Verdana Bold-13px
@@ -113,9 +113,8 @@ CaixasJanela < UIWindow
   Label
     id: chances
     anchors.top: parent.top
-    anchors.left: parent.left
-    margin-top: 309
-    margin-left: 22
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 264
     font: verdana-11px-antialised
     color: #c9c2b2
     text-auto-resize: true
@@ -124,7 +123,7 @@ CaixasJanela < UIWindow
     id: girar
     anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
-    margin-top: 282
+    margin-top: 284
     size: 154 40
     image-source: /kotter_caixas/img/botao_join
     font: Verdana Bold-13px
