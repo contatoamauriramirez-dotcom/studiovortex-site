@@ -21,7 +21,7 @@ UIWidget
       id: battleSoundOwnBattle
       anchors.left: parent.left
       anchors.right: parent.right
-      &minimumScrollValue: 1
+      &minimumScrollValue: 0
       &maximumScrollValue: 100
       &scrollSize: 21
       margin-left: -15
@@ -75,7 +75,7 @@ UIWidget
       id: battleSoundOtherPlayers
       anchors.left: parent.left
       anchors.right: parent.right
-      &minimumScrollValue: 1
+      &minimumScrollValue: 0
       &maximumScrollValue: 100
       &scrollSize: 21
       margin-left: -15
@@ -131,7 +131,7 @@ UIWidget
       id: battleSoundCreature
       anchors.left: parent.left
       anchors.right: parent.right
-      &minimumScrollValue: 1
+      &minimumScrollValue: 0
       &maximumScrollValue: 100
       &scrollSize: 21
       margin-left: -15

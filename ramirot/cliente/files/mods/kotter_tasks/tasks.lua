@@ -33,6 +33,7 @@ end
 -- janela lateral (igual Analyzer / Quest Tracker) com as tasks acompanhadas
 local mexendo = false
 local fechadoPeloJogador = false
+local posicionado = false
 
 function aoAbrirRastreador() end
 function aoFecharRastreador()
@@ -76,10 +77,21 @@ local function atualizarPainel()
     end
     criarRastreador()
     if not painel:isVisible() and not fechadoPeloJogador then
-        if not painel:getParent() then
+        if not posicionado then
+            -- por padrao vai para a coluna da esquerda dos paineis, logo abaixo do Quest Tracker
+            posicionado = true
             local gi = modules.game_interface
-            local p = gi.findContentPanelAvailable and gi.findContentPanelAvailable(painel, painel:getMinimumHeight()) or gi.getRightPanel()
-            if p then p:addChild(painel) end
+            local alvo = gi.getRightExtraPanel and gi.getRightExtraPanel()
+            if not alvo or not alvo:isVisible() then alvo = gi.getRightPanel() end
+            if alvo and painel:getParent() ~= alvo then
+                local idx = 2
+                local quest = alvo:getChildById('QuestLogTracker')
+                if quest then idx = alvo:getChildIndex(quest) + 1 end
+                idx = math.min(idx, alvo:getChildCount() + 1)
+                local antigo = painel:getParent()
+                if antigo then antigo:removeChild(painel) end
+                alvo:insertChild(idx, painel)
+            end
         end
         mexendo = true
         painel:open(true)
@@ -384,6 +396,7 @@ local function aoSair()
     fechar()
     if painel then painel:destroy() painel = nil end
     fechadoPeloJogador = false
+    posicionado = false
     estado = { ativas = 0, max = 3, level = 0, busca = '', achados = nil, tasks = {} }
 end
 

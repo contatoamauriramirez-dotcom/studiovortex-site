@@ -167,7 +167,7 @@ end
 -- Toggles mute without discarding the user's previously saved master volume
 local function toggleMute()
     local current = getOption('soundMaster')
-    if current <= 1 then
+    if current <= 0 then
         local restoreVolume = options.soundMaster.lastVolume or g_settings.getNumber('soundMasterLastVolume', 25)
         if not restoreVolume or restoreVolume <= 1 then
             restoreVolume = 25
@@ -176,7 +176,7 @@ local function toggleMute()
     else
         options.soundMaster.lastVolume = current
         g_settings.set('soundMasterLastVolume', current)
-        setOption('soundMaster', 1)
+        setOption('soundMaster', 0)
     end
 end
 

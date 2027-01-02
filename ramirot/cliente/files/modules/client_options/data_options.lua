@@ -883,7 +883,7 @@ return {
                     channel:setGain(channelVolume / 100 * value / 100)
                 end
             end
-            local shouldDisable = value <= 1
+            local shouldDisable = value <= 0
             local hasChanged = shouldDisable ~= (options.soundMaster.aux or false)
             if not hasChanged then
                 return
@@ -928,7 +928,7 @@ return {
                 local masterVolume = (options.soundMaster.value or 100) / 100
                 musicChannel:setGain(value / 100 * masterVolume)
             end
-            local shouldBeDisabled = value <= 1
+            local shouldBeDisabled = value <= 0
             if shouldBeDisabled ~= (not options.soundMusic.aux) then
                 options.soundMusic.aux = not shouldBeDisabled
                 if options.soundMusic.event ~= nil then
