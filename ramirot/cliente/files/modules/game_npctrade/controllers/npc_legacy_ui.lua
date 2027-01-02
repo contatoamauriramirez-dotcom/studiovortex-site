@@ -639,6 +639,7 @@ function refreshTradeItems()
     searchText:clearText()
     setupPanel:disable()
     itemsPanel:destroyChildren()
+    itemsPanel.kotterChaveOrdem = nil
 
     if radioItems then
         radioItems:destroy()
@@ -650,6 +651,7 @@ function refreshTradeItems()
       if not (getCurrentTradeType() == SELL and item.ptr and kotterNaoVenderBloqueado(item.ptr:getId())) then
         local itemBox = g_ui.createWidget('NPCItemBox', itemsPanel)
         itemBox.item = item
+        itemBox.kotterOrdem = key
 
         -- estilo RubinOT: "nome" e embaixo "Price: 950, 1.70"
         local text = item.name .. '\nPrice: ' .. tostring(item.price)
@@ -711,6 +713,35 @@ function refreshPlayerGoods()
 
     if not foundSelectedItem then
         clearSelectedItem()
+    end
+
+    -- KotterOT: na aba Sell, o que voce tem na mochila vai para o topo da
+    -- lista (aceso); o resto fica embaixo (apagado), na ordem de sempre
+    if currentTradeType == SELL then
+        local lista, chave = {}, {}
+        for i = 1, itemsPanel:getChildCount() do
+            local w = itemsPanel:getChildByIndex(i)
+            local tem = w.item and canTradeItemLegacy(w.item) or false
+            lista[#lista + 1] = { w = w, tem = tem, ordem = w.kotterOrdem or i }
+            if tem then chave[#chave + 1] = tostring(w.kotterOrdem or i) end
+        end
+        local novaChave = table.concat(chave, ',')
+        if novaChave ~= itemsPanel.kotterChaveOrdem then
+            itemsPanel.kotterChaveOrdem = novaChave
+            table.sort(lista, function(a, b)
+                if a.tem ~= b.tem then return a.tem end
+                return a.ordem < b.ordem
+            end)
+            local layout = itemsPanel:getLayout()
+            layout:disableUpdates()
+            for i, e in ipairs(lista) do
+                if itemsPanel:getChildIndex(e.w) ~= i then
+                    itemsPanel:moveChildToIndex(e.w, i)
+                end
+            end
+            layout:enableUpdates()
+            layout:update()
+        end
     end
 
     if selectedItem then
