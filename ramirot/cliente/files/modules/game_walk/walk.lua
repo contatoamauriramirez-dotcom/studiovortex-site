@@ -46,6 +46,17 @@ local function cancelWalkEvent()
 end
 
 --- Generalized floor change check.
+-- KotterOT: o sqm tem escada, rampa ou buraco? (lista em floorchange.lua)
+local function temEscada(tile)
+    if not tile or not KOTTER_FLOORCHANGE then return false end
+    for _, thing in ipairs(tile:getThings() or {}) do
+        if thing:isItem() and KOTTER_FLOORCHANGE[thing:getId()] then
+            return true
+        end
+    end
+    return false
+end
+
 local function canChangeFloor(pos, deltaZ)
     if deltaZ == 0 then
         return false
@@ -115,7 +126,7 @@ local function walk(dir)
             if not atravessar and not canChangeFloor(toPos, 1) and not canChangeFloor(toPos, -1) then
                 return false
             end
-        elseif toTile:hasFloorChange() then
+        elseif toTile:hasFloorChange() or temEscada(toTile) then
             -- KotterOT: escada, rampa ou buraco: nao adianta o passo no cliente.
             -- O servidor muda o andar e a posicao; com o pre-walk o boneco ficava
             -- desenhado no sqm errado ate o proximo passo.
