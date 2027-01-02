@@ -209,31 +209,48 @@ TaskPainelLinha < UIWidget
     margin-top: 2
     height: 16
 
-TaskPainel < UIWidget
-  width: 200
-  height: 60
-  background-color: #000000aa
-  border-width: 1
-  border-color: #b8860b
-  padding: 4
-  focusable: false
-
-  Label
-    id: titulo
-    anchors.top: parent.top
-    anchors.left: parent.left
-    anchors.right: parent.right
-    height: 14
-    font: verdana-11px-rounded
-    color: #6ec8ff
-    !text: tr('Tasks')
+TaskRastreador < MiniWindow
+  id: kotterTaskTracker
+  height: 90
+  @onOpen: modules.kotter_tasks.aoAbrirRastreador()
+  @onClose: modules.kotter_tasks.aoFecharRastreador()
 
   UIWidget
-    id: linhas
-    anchors.top: titulo.bottom
-    anchors.left: parent.left
-    anchors.right: parent.right
-    anchors.bottom: parent.bottom
+    id: miniwindowIcon
+    anchors.top: miniwindowHeader.top
+    anchors.left: miniwindowHeader.left
     margin-top: 2
+    margin-left: 4
+    size: 12 12
+    image-source: /images/icons/icon-bestiarytracker-widget
+    image-smooth: false
+
+  Label
+    id: miniwindowTitle
+    anchors.top: miniwindowHeader.top
+    anchors.left: miniwindowHeader.left
+    anchors.right: miniwindowHeader.right
+    margin-top: 2
+    margin-left: 20
+    margin-right: 50
+    font: verdana-11px-monochrome
+    height: 13
+    !text: tr('Task Tracker')
+    color: #9d9d9dff
+
+  MiniWindowContents
+    id: contentsPanel
+    anchors.top: miniwindowTopBar.bottom
+    anchors.left: parent.left
+    anchors.right: miniwindowScrollBar.left
+    anchors.bottom: parent.bottom
+    margin-left: 3
+    margin-top: -2
+    margin-right: 1
+    vertical-scrollbar: miniwindowScrollBar
+    padding-left: 5
+    padding-right: 5
+    padding-top: 4
+    padding-bottom: 3
     layout:
       type: verticalBox

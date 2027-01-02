@@ -30,28 +30,62 @@ local function salvarAcompanhadas()
     g_settings.set('kotter_tasks_acompanhar', table.concat(l, ';'))
 end
 
--- painel na tela com as tasks acompanhadas
+-- janela lateral (igual Analyzer / Quest Tracker) com as tasks acompanhadas
+local mexendo = false
+local fechadoPeloJogador = false
+
+function aoAbrirRastreador() end
+function aoFecharRastreador()
+    if not mexendo then fechadoPeloJogador = true end
+end
+
+local function criarRastreador()
+    if painel then return end
+    painel = g_ui.createWidget('TaskRastreador', modules.game_interface.getRightPanel())
+    for _, id in ipairs({ 'toggleFilterButton', 'newWindowButton', 'contextMenuButton' }) do
+        local b = painel:recursiveGetChildById(id)
+        if b then b:setVisible(false) end
+    end
+    local lock = painel:recursiveGetChildById('lockButton')
+    local mini = painel:recursiveGetChildById('minimizeButton')
+    if lock and mini then
+        lock:breakAnchors()
+        lock:addAnchor(AnchorTop, mini:getId(), AnchorTop)
+        lock:addAnchor(AnchorRight, mini:getId(), AnchorLeft)
+        lock:setMarginRight(2)
+    end
+    painel:setContentMinimumHeight(38)
+    painel:setup()
+    mexendo = true
+    painel:close(true)
+    mexendo = false
+end
+
 local function atualizarPainel()
     local lista = {}
     for _, t in ipairs(estado.tasks) do
         if t.ativa and acompanhadas[t.nome] then lista[#lista + 1] = t end
     end
     if #lista == 0 then
-        if painel then painel:destroy() painel = nil end
+        if painel and painel:isVisible() then
+            mexendo = true
+            painel:close(true)
+            mexendo = false
+        end
         return
     end
-    if not painel then
-        local gi = modules.game_interface
-        local mapa = gi and gi.getMapPanel and gi.getMapPanel() or rootWidget
-        painel = g_ui.createWidget('TaskPainel', mapa)
-        painel:addAnchor(AnchorTop, 'parent', AnchorTop)
-        painel:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-        painel:setMarginTop(40)
-        painel:setMarginLeft(8)
-        painel.onMousePress = function() return true end
-        painel.onMouseRelease = function() return true end
+    criarRastreador()
+    if not painel:isVisible() and not fechadoPeloJogador then
+        if not painel:getParent() then
+            local gi = modules.game_interface
+            local p = gi.findContentPanelAvailable and gi.findContentPanelAvailable(painel, painel:getMinimumHeight()) or gi.getRightPanel()
+            if p then p:addChild(painel) end
+        end
+        mexendo = true
+        painel:open(true)
+        mexendo = false
     end
-    local corpo = painel:getChildById('linhas')
+    local corpo = painel:getChildById('contentsPanel')
     corpo:destroyChildren()
     for _, t in ipairs(lista) do
         local w = g_ui.createWidget('TaskPainelLinha', corpo)
@@ -59,7 +93,7 @@ local function atualizarPainel()
         local barra = w:getChildById('barra')
         barra:setPercent(math.floor(t.prog * 100 / math.max(1, t.qtd)))
         if t.prog >= t.qtd then
-            barra:setText('Completa! Abra Tasks para receber')
+            barra:setText('Completa! Abra Tasks')
             barra:setBackgroundColor('#2e8b2e')
         else
             barra:setText(string.format('%d / %d', t.prog, t.qtd))
@@ -72,7 +106,7 @@ local function atualizarPainel()
             if janela then modules.kotter_tasks.remontar() end
         end
     end
-    painel:setHeight(24 + #lista * 36)
+    painel:setContentHeight(#lista * 36 + 8)
 end
 
 local function enviar(t)
@@ -161,10 +195,11 @@ local function montar(msg)
             seguir:setVisible(true)
             local nome = t.nome
             seguir:setChecked(acompanhadas[nome] == true)
-            seguir:setText(acompanhadas[nome] and 'Na tela' or 'Acompanhar')
-            seguir:setTooltip('Mostra o progresso desta task na tela enquanto voce caca')
+            seguir:setText(acompanhadas[nome] and 'No tracker' or 'Acompanhar')
+            seguir:setTooltip('Mostra o progresso desta task na janela Task Tracker, ao lado, enquanto voce caca')
             seguir.onClick = function()
                 acompanhadas[nome] = (not acompanhadas[nome]) or nil
+                if acompanhadas[nome] then fechadoPeloJogador = false end
                 salvarAcompanhadas()
                 atualizarPainel()
                 montar()
@@ -229,6 +264,7 @@ function remontar()
 end
 
 function abrir()
+    fechadoPeloJogador = false
     if not janela then
         janela = g_ui.createWidget('TasksJanela', rootWidget)
         janela:show()
@@ -347,6 +383,7 @@ end
 local function aoSair()
     fechar()
     if painel then painel:destroy() painel = nil end
+    fechadoPeloJogador = false
     estado = { ativas = 0, max = 3, level = 0, busca = '', achados = nil, tasks = {} }
 end
 
